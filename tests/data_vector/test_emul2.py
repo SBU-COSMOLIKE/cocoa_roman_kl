@@ -23,9 +23,19 @@ Repeatability checks still fail on changed numerical results. The report include
   E3. emul2 example2 (3x2pt): accuracy and agreement verdict.
   E4. emul2 example2: race check, required repeatability.
 
-E5 compares 50 frozen broad points and 25 frozen focused points. It
-reports the prediction errors and optionally overlays saved Fisher contours.
-Outputs go under chains/hybrid_emulator_tests/.
+E5 runs tests/compare_emulator_camb.py in a subprocess on the saved
+cosmic-shear benchmark (tests/fisher_reference/): 50 broad cosmologies
+(prior_50.txt) and 25 focused cosmologies drawn from the saved Fisher
+forecast (focused_25.txt). At each point it predicts the data vector with
+CAMB (the reference) and with the candidate emulator and scores their
+difference delta with the inverse survey covariance on the retained rows,
+E = delta^T C^-1 delta. The driver runs with --advisory: a large E is
+reported, not failed, and E5 fails only when the calculation is
+incomplete (a missing CAMB prediction, a focused table that cannot be
+read, or no finite E) or a table does not hold its 50 or 25 rows. A
+missing emulator installation skips E5. Outputs go under
+chains/hybrid_emulator_tests/; after a failure, read summary.txt there
+first. The saved Fisher contours only decorate the figure.
 
 What makes the accuracy difference meaningful in this project: the
 non-emulated NLA references are 0.000000 because each non-emulated
@@ -178,9 +188,10 @@ class TestEmul2Advisory(unittest.TestCase):
 
 
 class TestHybridEmulator(unittest.TestCase):
-    """E5: EV1 cosmic shear, 50 prior points, Fisher and 25 focused points.
+    """E5: cosmic shear, 50 broad prior points and 25 focused Fisher points.
 
-    This uses saved benchmark priors, not frozen E1--E4 reference vectors.
+    The points come from the saved benchmark tables in
+    tests/fisher_reference/, not from the frozen E1-E4 reference vectors.
     It runs when the candidate code and networks are installed. Broad-prior
     accuracy exceedances and individual nonfinite candidate predictions are
     advisory. Missing CAMB predictions or a comparison with no valid vectors
@@ -188,7 +199,11 @@ class TestHybridEmulator(unittest.TestCase):
     """
 
     def test_e5_hybrid_emulator_accuracy(self):
-        """Compare 50 saved broad points and 25 saved focused points."""
+        """Compare 50 saved broad points and 25 saved focused points.
+
+        The tables are passed explicitly with --points and --local-points;
+        the driver then reads those rows instead of drawing cosmologies.
+        """
         from datetime import datetime, timezone
         from pathlib import Path
         import subprocess
@@ -227,10 +242,15 @@ class TestHybridEmulator(unittest.TestCase):
         environment["MKL_NUM_THREADS"] = "1"
         environment["VECLIB_MAXIMUM_THREADS"] = "1"
         print("E5 hybrid emulator vector accuracy:", output, flush=True)
+        # frozen names the saved benchmark folder (fisher_reference/), not
+        # the tests/frozen/ reference state of E1-E4.
         frozen = project / "tests/fisher_reference"
         prior = frozen / "prior_50.txt"
         focused = frozen / "focused_25.txt"
-        # A missing row changes the denominator even when CAMB itself succeeds.
+        # The pass counts are quoted out of 50 and 25 points: a table with a
+        # missing row would change that denominator even when every CAMB
+        # evaluation succeeds. The list keeps the non-empty lines that are
+        # not the "#" column header.
         for path, count in ((prior, 50), (focused, 25)):
             rows = [s for s in path.read_text().splitlines() if s.strip() and not s.startswith("#")]
             self.assertEqual(len(rows), count, str(path))

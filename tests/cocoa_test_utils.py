@@ -152,7 +152,14 @@ ACCURACY_KNOBS = [
     ("camb k_per_logint -> 50", {}, {"k_per_logint": 50}),
 ]
 
-# The random-model test uses this current NLA analysis and its joint prior.
+# The N-random-models check (test_ax99_nmodels in data_vector/
+# test_accuracy.py) compares default and high-accuracy predictions at 50
+# points drawn from a prior. NMODELS_CURRENT_PRIOR = True draws them from
+# the current evaluation yaml of the listed example (its "provenance"
+# below, the 3x2pt NLA analysis EXAMPLE_EVALUATE2.yaml), with every sampled
+# prior and joint prior cut of that yaml. NMODELS_EXAMPLES pairs the
+# EXAMPLES key with the label printed on the report and the figure. No
+# NMODELS_LIMIT is set, so the check reports its deltas without a bound.
 NMODELS_CURRENT_PRIOR = True
 NMODELS_EXAMPLES = (("example2", "Roman kinematic lensing - 3×2pt"),)
 
@@ -173,8 +180,10 @@ NMODELS_EXAMPLES = (("example2", "Roman kinematic lensing - 3×2pt"),)
 #   "emulator"          = an EMUL2 configuration: machine-learning
 #                         emulators (the emulrdrag, emulbaosn, and emulmps
 #                         theory blocks) replace the Boltzmann code.
-#                         These are advisory (no pass/fail; see
-#                         test_emul2.py) and have no TATT variant;
+#                         Their accuracy checks (E1, E3) are advisory,
+#                         with no bound on the difference; their race
+#                         checks (E2, E4) must still be repeatable (see
+#                         test_emul2.py). They have no TATT variant;
 #   "exact_example"     = the non-emulated configuration this entry is
 #                         the emulated version of; its "nla_dataset" is
 #                         reused, so the emulated chi2 and the
