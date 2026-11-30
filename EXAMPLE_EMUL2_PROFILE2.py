@@ -30,7 +30,7 @@ lets each copy use several cores for cosmolike's OpenMP threads):
 
     python ./projects/roman_kl/EXAMPLE_EMUL2_PROFILE2.py --check
     mpirun -n 2 --bind-to none python ./projects/roman_kl/EXAMPLE_EMUL2_PROFILE2.py
-        --profile 0 --minfile ./projects/roman_kl/chains/<minimize run>.json
+        --profile ns --minfile ./projects/roman_kl/chains/<minimize run>.json
 
 (the second command is one shell line, broken here for width).
 
