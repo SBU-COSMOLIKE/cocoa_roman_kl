@@ -1,16 +1,17 @@
 """Advisory checks NL1-NL2: Halofit vs EuclidEmulator2.
 
 The likelihood can source the nonlinear matter power from CAMB's
-Takahashi halofit (non_linear_emul: 2, the setting of the frozen
-configurations) or from EuclidEmulator2 (EE2, non_linear_emul: 1, an
-emulator of the nonlinear boost P_nl/P_lin measured in N-body
-simulations). NL1 evaluates the cosmic-shear data vector and NL2 the
-3x2pt data vector with both at ten fixed cosmologies across the
-omegam/ns/As space (NONLINEAR_COMPARISON_POINTS; every other parameter
-stays at the frozen fiducial) and reports, at each cosmology, the chi2
-of the Halofit vector against the EE2 vector (delta^T C^-1 delta; the
-EE2 vector plays the data at that cosmology, so an EE2-vs-EE2
-comparison would give zero).
+Halofit class, here HMCode2020 (halofit_version: mead2020;
+non_linear_emul: 2, the setting of the frozen configurations) or from
+EuclidEmulator2 (EE2, non_linear_emul: 1, an emulator of the nonlinear
+boost P_nl/P_lin measured in N-body simulations). NL1 evaluates the
+cosmic-shear data vector and NL2 the 3x2pt data vector with both at
+ten fixed cosmologies across the omegam/ns/As space
+(NONLINEAR_COMPARISON_POINTS; every other parameter stays at the
+frozen fiducial) and reports, at each cosmology, the chi2 of the
+Halofit vector against the EE2 vector (delta^T C^-1 delta; the EE2
+vector plays the data at that cosmology, so an EE2-vs-EE2 comparison
+would give zero).
 
 There is no pass/fail: the numbers say how much of the statistical
 error budget the Halofit-vs-emulator difference consumes under the
