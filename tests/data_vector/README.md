@@ -191,12 +191,11 @@ clustering carries no intrinsic alignment, so the TATT tables are
 scored through galaxy-galaxy lensing alone.
 
 The masks `--mask` accepts here are `frozen` (each example's contract
-mask, the default) and `ones` (every data point kept). The 3x2pt
-frozen mask is already the all-ones mask (all 2,200 entries 1.0), so
-`--mask=ones` reproduces the frozen numbers in tests 16 and 17 by
-construction; in test 15 it weights the deviation with the full
-3,300-dimension inverse covariance (every row unmasked) instead of
-the shear-block masked inverse.
+mask, the default) and `ones` (every data point kept). Both contracts
+read the 2,200-entry 3x2pt layout with the all-ones mask (`ones.mask`),
+so `--mask=ones` reproduces the frozen numbers in tests 15 to 17 by
+construction; the probe choice of each test decides which rows carry a
+deviation.
 
 > [!NOTE]
 > Before the two-grid upgrade of the fastpt theory block (2026-09)
@@ -257,15 +256,14 @@ each with both nonlinear-power sources at the ten shared cosmologies
 The `--mask` option applies (`frozen` and `ones`). Measured on
 2026-09-23 (the figure below, frozen mask):
 
-- NL1 (cosmic shear): per-cosmology $\Delta\chi^2$ between 8.8 and
-  491.2 (median 64.4), largest at the high-omegam draws; under
-  `--mask=ones` (the full 3,300-dimension inverse covariance, every
-  row unmasked) the run reproduced the frozen numbers at the printed
-  four decimals: max $\Delta\chi^2 = 491.2244$, median 64.4280.
-- NL2 (3x2pt): between 375.0 and 3,092.8 (median 911.8); the frozen
-  3x2pt mask is already the all-ones mask, so `--mask=ones`
-  reproduces the frozen numbers by construction; the run printed
-  identical digits.
+- NL1 (cosmic shear): the same comparison scored through the shear
+  block alone. The 2026-09-23 values predate the cosmic-shear
+  contract's `roman_kl_3x2.dataset`, whose shear-block covariance
+  differs; rerun NL1 for current numbers.
+- NL2 (3x2pt): per-cosmology $\Delta\chi^2$ between 375.0 and 3,092.8
+  (median 911.8); the frozen 3x2pt mask is already the all-ones mask,
+  so `--mask=ones` reproduces the frozen numbers by construction; the
+  run printed identical digits.
 
 ![The ten cosmologies, colored by the Halofit-vs-EE2 difference](halofit_vs_ee2_points.png)
 
@@ -538,9 +536,8 @@ Galaxy clustering, measured on 2026-10-01
   preserved the old behavior when it was introduced. The shipped data
   vector `roman_kl_3x2.modelvector` was regenerated with the
   non-Limber default and the frozen references were refrozen from it;
-  `roman_kl_2.modelvector` (the `roman_kl_mcmc.dataset` vector of the
-  cosmic-shear configuration) does not depend on the clustering
-  spectra and is unchanged.
+  `roman_kl_2.modelvector` (the `roman_kl_mcmc.dataset` vector) does
+  not depend on the clustering spectra and is unchanged.
 
 ### The sector-ladder cache check (`test_cache_consistency.py`) <a name="cache_ladder"></a>
 

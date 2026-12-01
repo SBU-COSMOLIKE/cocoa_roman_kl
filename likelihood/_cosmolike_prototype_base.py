@@ -19,9 +19,10 @@ l = 20 to 4000 in the shipped datasets), in this order:
   galaxy-galaxy C_l^gg  (galaxy clustering), one per lens bin.
 The yaml files of this folder exclude every ggl pair whose source bin is
 not behind its lens bin (source index <= lens index), the first pair
-[0, 0] included; EXAMPLE_EVALUATE1.yaml keeps all 100 pairs
-(ggl_exclude: []) to match the layout of its cosmic-shear dataset, whose
-mask removes them instead.
+[0, 0] included, so the shipped 3x2pt layout holds 55 shear, 45 ggl and
+10 clustering rows (2,200 entries at 20 bands). EXAMPLE_EVALUATE1.yaml
+reads the same roman_kl_3x2.dataset and leaves ggl_exclude at this
+default; its cosmic-shear probe keeps only the shear block in the chi2.
 
 At every point the theory vector t comes from cosmolike, the C library
 compiled into cosmolike_roman_kl_interface (imported as ci), and the

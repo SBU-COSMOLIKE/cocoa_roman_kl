@@ -23,9 +23,15 @@ notebooks.
   `combo_xi_ggl`), each a .py + .yaml pair, with `params_lens.yaml` and
   `params_source.yaml`. The yaml headers document every accuracy key with its
   measured convergence.
-- EXAMPLE families at the project root: `EXAMPLE_EVALUATE1-2` (1 with a
-  notebook), `EXAMPLE_EVALUATE_COVARIANCE.*`, `EXAMPLE_MCMC1-2` and
-  `EXAMPLE_EMUL2_*` (hybrid).
+- EXAMPLE files at the project root: `EXAMPLE_EVALUATE1-3.yaml` (1 with a
+  notebook), `EXAMPLE_EVALUATE_COVARIANCE.*` and the hybrid evaluates
+  `EXAMPLE_EMUL2_EVALUATE1-3.yaml`; configuration 3 is configuration 2 with
+  w0waCDM dark energy sampled. The samplers live in subfolders: mcmc/
+  (`EXAMPLE_MCMC1-3.yaml`, `EXAMPLE_EMUL2_MCMC1-3.yaml`,
+  `EXAMPLE_EMUL2_NAUTILUS1-3.py`), min/ (`EXAMPLE_EMUL2_MINIMIZE1-3.py`),
+  prof/ (`EXAMPLE_EMUL2_PROFILE1-3.py`) and post/ (`EXAMPLE_POST1-3.yaml`,
+  the CAMB reweighting every EMUL2 chain needs before constraints are
+  quoted).
 - interface/: `interface.cpp`, the compiled stub
   `cosmolike_roman_kl_interface.py` and one wrappers module
   `cosmolike_roman_kl_notebook_wrappers.py` — never a third wrapper file.

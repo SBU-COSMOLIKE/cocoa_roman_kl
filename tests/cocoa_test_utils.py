@@ -97,14 +97,15 @@ TATT_GENERATORS = {
     "tatt_roman_kl_3x2.dataset": "example2",
 }
 
-# The shipped roman_kl modelvectors sit away from the minimum of the
-# current code (chi2 10-12 at the fiducial), where the chi2 responds
-# linearly to tiny numerical changes and every chi2 comparison (reference
-# or accuracy alike) comes out inflated. The NLA variants therefore
-# evaluate against synthetic data vectors generated with the default
-# (NLA) model at the fiducial during the freeze, one per data set, like
-# the TATT vectors. Each entry maps a dataset file the generator writes
-# to (the example that generates it, True for the TATT model).
+# A chi2 reference must sit at its minimum, where it responds
+# quadratically to tiny numerical changes; any offset between a shipped
+# modelvector and the current code makes the chi2 respond linearly, and
+# every chi2 comparison (reference or accuracy alike) comes out
+# inflated. The NLA variants therefore evaluate against synthetic data
+# vectors generated with the default (NLA) model at the fiducial during
+# the freeze, one per data set, like the TATT vectors. Each entry maps
+# a dataset file the generator writes to (the example that generates
+# it, True for the TATT model).
 SYNTHETIC_VECTORS = {
     "synthetic_roman_kl_shear.dataset": ("example1", False),
     "synthetic_roman_kl_3x2.dataset": ("example2", False),

@@ -114,6 +114,12 @@ python ./projects/roman_kl/min/EXAMPLE_EMUL2_MINIMIZE1.py --check
 python ./projects/roman_kl/min/EXAMPLE_EMUL2_MINIMIZE2.py --check
 ```
 
+**Step :three:**: check configuration 3.
+
+```bash
+python ./projects/roman_kl/min/EXAMPLE_EMUL2_MINIMIZE3.py --check
+```
+
 Two numerical studies of the hybrid examples have their own sections in
 the data-vector guide:
 

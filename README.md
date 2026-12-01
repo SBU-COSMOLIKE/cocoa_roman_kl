@@ -108,6 +108,11 @@ and
         mpirun -n 4 --oversubscribe \
           cobaya-run ./projects/roman_kl/mcmc/EXAMPLE_MCMC1.yaml -f
 
+`EXAMPLE_EVALUATE2.yaml` and `mcmc/EXAMPLE_MCMC2.yaml` run the 3×2pt
+configuration; `EXAMPLE_EVALUATE3.yaml` and `mcmc/EXAMPLE_MCMC3.yaml` add
+w0waCDM dark energy to it (`w` ($`w_0`$) in $`U[-2, -0.01]`$ and `w0pwa`
+($`w_0+w_a`$) in $`U[-3, -0.4)`$).
+
 
 # Baryonic feedback on EXAMPLE_EVALUATE1 <a name="roman_kl_baryonic_feedback"></a>
 
@@ -235,11 +240,15 @@ BLAS limits before importing numerical libraries.
 
 Configuration **1** uses `roman_kl.cosmic_shear`, NLA, and `roman_kl_3x2.dataset`.
 Configuration **2** uses `roman_kl.combo_3x2pt`, NLA, and `roman_kl_3x2.dataset`.
-Configuration **3** is configuration 2 with `w` and `w0pwa` sampled (w0wa dark energy).
+Configuration **3** is configuration 2 with `w` ($`w_0`$) and `w0pwa`
+($`w_0+w_a`$) sampled: w0waCDM dark energy with $`w_0`$ in $`U[-2, -0.01]`$
+and $`w_0+w_a`$ in $`U[-3, -0.4)`$.
 
-The minimization, profile and Nautilus scripts read the corresponding
-`EXAMPLE_EMUL2_EVALUATE1.yaml`, `2.yaml` or `3.yaml`; `--input` selects another evaluate
-YAML. They require `cocoa_hybrid_sampling.py` from the matching shared core
+The minimization, profile and Nautilus scripts live in `min/`, `prof/` and
+`mcmc/` and read the corresponding `EXAMPLE_EMUL2_EVALUATE1.yaml`, `2.yaml` or
+`3.yaml` at the project root; `--input` selects another evaluate YAML. A
+finished Nautilus chain is reweighted with the same `post/` YAMLs as the MCMC
+chains (the note under the hybrid MCMC steps). They require `cocoa_hybrid_sampling.py` from the matching shared core
 revision. They do not maintain separate embedded cosmologies. `--check` evaluates
 the specified fiducial and prints the sampled parameter order without sampling.
 Use an unused `--outroot` for a new run. Nautilus can continue a matching
@@ -248,8 +257,8 @@ unfinished checkpoint at the same prefix with `--resume`.
 ### Cobaya MCMC
 
 With Cocoa activated in Bash from `cocoa/Cocoa/`, run the first MCMC
-example. Use configuration
-2 for the second likelihood listed above. Check chain convergence before
+example. Use configuration 2 for the second likelihood listed above and
+configuration 3 for its w0waCDM variant. Check chain convergence before
 interpreting posterior constraints.
 
 **Step :one:**: Select the number of OpenMP cores (below, we set it to 8).
@@ -289,6 +298,16 @@ export CUDA_VISIBLE_DEVICES=""
 
 **Step :four:**: reweight the finished chain with CAMB.
 
+`post/EXAMPLE_POST1.yaml` recomputes every saved sample with CAMB at the
+settings of `EXAMPLE_EVALUATE1.yaml`, multiplies its weight by the
+new-to-old posterior ratio, and writes the result beside the chain with
+the suffix `.post.camb`. The chain must be finished, and the source
+chain's priors (the emulator caps and, for configurations 2 and 3, the
+amplitude cut) stay in force. Reweight every EMUL2 chain of this project
+before quoting constraints: the emulator moves the 3×2pt $`\chi^2`$ by
+0.63 at the fiducial, above the $`\Delta\chi^2 < 0.2`$ accuracy rule.
+Replace 1 with 2 or 3 to choose the configuration.
+
 - Linux
 
       "${CONDA_PREFIX}"/bin/mpirun -n 1 --oversubscribe \
@@ -302,6 +321,13 @@ export CUDA_VISIBLE_DEVICES=""
       mpirun -n 1 --oversubscribe \
         cobaya-run ./projects/roman_kl/post/EXAMPLE_POST1.yaml
 
+> [!NOTE]
+> To reweight a Nautilus chain, edit the `output:` key of the post YAML to
+> `./projects/roman_kl/chains/EXAMPLE_EMUL2_NAUTILUS1` (or the run's
+> `--outroot`). Do not pass `--output`: it names the destination of the
+> reweighted rows, not the source chain. Samples far from the fiducial can
+> receive reweighted weights that round to zero; cobaya drops those rows,
+> so check the post log's "Effective number of weighted samples".
 
 ### Minimization, profiles and Nautilus
 
@@ -563,7 +589,7 @@ jupyter notebook --no-browser --port=8888
 
 | Notebook | Contents |
 |---|---|
-| [EXAMPLE_EVALUATE1.ipynb](EXAMPLE_EVALUATE1.ipynb) | Kinematic-lensing cosmic shear with the settings of `EXAMPLE_EVALUATE1.yaml`: the 20 band powers of each of the 55 source-bin pairs and their $`\chi^2`$ over the 1,100 entries the mask keeps (sections 1-4), then six `bfmt` feedback methods with a table of $`\chi^2`$, $`\Delta\chi^2`$ and the $`\chi^2`$ of each shift (section 5). |
+| [EXAMPLE_EVALUATE1.ipynb](EXAMPLE_EVALUATE1.ipynb) | Kinematic-lensing cosmic shear with the settings of `EXAMPLE_EVALUATE1.yaml`: the 20 band powers of each of the 55 source-bin pairs and their $`\chi^2`$ over the 1,100 cosmic-shear entries of the 2,200-entry 3×2pt layout (sections 1-4), then six `bfmt` feedback methods with a table of $`\chi^2`$, $`\Delta\chi^2`$ and the $`\chi^2`$ of each shift (section 5). |
 | [EXAMPLE_EVALUATE_COVARIANCE.ipynb](EXAMPLE_EVALUATE_COVARIANCE.ipynb) | G, SSC, cNG, total, separate 1h–4h matter trispectra and matrix diagnostics. |
 
 > [!NOTE]
