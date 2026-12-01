@@ -101,12 +101,12 @@ and
           --mca pml ob1 --mca btl vader,tcp,self \
           --bind-to core:overload-allowed --report-bindings \
           --rank-by slot --map-by numa:pe=${OMP_NUM_THREADS} \
-          cobaya-run ./projects/roman_kl/EXAMPLE_MCMC1.yaml -f
+          cobaya-run ./projects/roman_kl/mcmc/EXAMPLE_MCMC1.yaml -f
 
   - macOS (arm)
 
         mpirun -n 4 --oversubscribe \
-          cobaya-run ./projects/roman_kl/EXAMPLE_MCMC1.yaml -f
+          cobaya-run ./projects/roman_kl/mcmc/EXAMPLE_MCMC1.yaml -f
 
 
 # Baryonic feedback on EXAMPLE_EVALUATE1 <a name="roman_kl_baryonic_feedback"></a>
@@ -224,19 +224,21 @@ per MPI rank (`OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1`); on macOS also
 use `VECLIB_MAXIMUM_THREADS=1`. The Python sampler entry points set these
 BLAS limits before importing numerical libraries.
 
-| Example | Configuration 1 | Configuration 2 |
-|---|---|---|
-| Fixed evaluation | [EXAMPLE_EMUL2_EVALUATE1.yaml](EXAMPLE_EMUL2_EVALUATE1.yaml) | [EXAMPLE_EMUL2_EVALUATE2.yaml](EXAMPLE_EMUL2_EVALUATE2.yaml) |
-| Cobaya MCMC | [EXAMPLE_EMUL2_MCMC1.yaml](EXAMPLE_EMUL2_MCMC1.yaml) | [EXAMPLE_EMUL2_MCMC2.yaml](EXAMPLE_EMUL2_MCMC2.yaml) |
-| Annealed minimization | [EXAMPLE_EMUL2_MINIMIZE1.py](EXAMPLE_EMUL2_MINIMIZE1.py) | [EXAMPLE_EMUL2_MINIMIZE2.py](EXAMPLE_EMUL2_MINIMIZE2.py) |
-| Parameter profile | [EXAMPLE_EMUL2_PROFILE1.py](EXAMPLE_EMUL2_PROFILE1.py) | [EXAMPLE_EMUL2_PROFILE2.py](EXAMPLE_EMUL2_PROFILE2.py) |
-| Nautilus sampling | [EXAMPLE_EMUL2_NAUTILUS1.py](EXAMPLE_EMUL2_NAUTILUS1.py) | [EXAMPLE_EMUL2_NAUTILUS2.py](EXAMPLE_EMUL2_NAUTILUS2.py) |
+| Example | Configuration 1 | Configuration 2 | Configuration 3 |
+|---|---|---|---|
+| Fixed evaluation | [EXAMPLE_EMUL2_EVALUATE1.yaml](EXAMPLE_EMUL2_EVALUATE1.yaml) | [EXAMPLE_EMUL2_EVALUATE2.yaml](EXAMPLE_EMUL2_EVALUATE2.yaml) | [EXAMPLE_EMUL2_EVALUATE3.yaml](EXAMPLE_EMUL2_EVALUATE3.yaml) |
+| Cobaya MCMC | [EXAMPLE_EMUL2_MCMC1.yaml](mcmc/EXAMPLE_EMUL2_MCMC1.yaml) | [EXAMPLE_EMUL2_MCMC2.yaml](mcmc/EXAMPLE_EMUL2_MCMC2.yaml) | [EXAMPLE_EMUL2_MCMC3.yaml](mcmc/EXAMPLE_EMUL2_MCMC3.yaml) |
+| Annealed minimization | [EXAMPLE_EMUL2_MINIMIZE1.py](min/EXAMPLE_EMUL2_MINIMIZE1.py) | [EXAMPLE_EMUL2_MINIMIZE2.py](min/EXAMPLE_EMUL2_MINIMIZE2.py) | [EXAMPLE_EMUL2_MINIMIZE3.py](min/EXAMPLE_EMUL2_MINIMIZE3.py) |
+| Parameter profile | [EXAMPLE_EMUL2_PROFILE1.py](prof/EXAMPLE_EMUL2_PROFILE1.py) | [EXAMPLE_EMUL2_PROFILE2.py](prof/EXAMPLE_EMUL2_PROFILE2.py) | [EXAMPLE_EMUL2_PROFILE3.py](prof/EXAMPLE_EMUL2_PROFILE3.py) |
+| Nautilus sampling | [EXAMPLE_EMUL2_NAUTILUS1.py](mcmc/EXAMPLE_EMUL2_NAUTILUS1.py) | [EXAMPLE_EMUL2_NAUTILUS2.py](mcmc/EXAMPLE_EMUL2_NAUTILUS2.py) | [EXAMPLE_EMUL2_NAUTILUS3.py](mcmc/EXAMPLE_EMUL2_NAUTILUS3.py) |
+| CAMB reweighting | [EXAMPLE_POST1.yaml](post/EXAMPLE_POST1.yaml) | [EXAMPLE_POST2.yaml](post/EXAMPLE_POST2.yaml) | [EXAMPLE_POST3.yaml](post/EXAMPLE_POST3.yaml) |
 
 Configuration **1** uses `roman_kl.cosmic_shear`, NLA, and `roman_kl_3x2.dataset`.
 Configuration **2** uses `roman_kl.combo_3x2pt`, NLA, and `roman_kl_3x2.dataset`.
+Configuration **3** is configuration 2 with `w` and `w0pwa` sampled (w0wa dark energy).
 
 The minimization, profile and Nautilus scripts read the corresponding
-`EXAMPLE_EMUL2_EVALUATE1.yaml` or `2.yaml`; `--input` selects another evaluate
+`EXAMPLE_EMUL2_EVALUATE1.yaml`, `2.yaml` or `3.yaml`; `--input` selects another evaluate
 YAML. They require `cocoa_hybrid_sampling.py` from the matching shared core
 revision. They do not maintain separate embedded cosmologies. `--check` evaluates
 the specified fiducial and prints the sampled parameter order without sampling.
@@ -278,12 +280,27 @@ export CUDA_VISIBLE_DEVICES=""
         --mca pml ob1 --mca btl vader,tcp,self \
         --bind-to core:overload-allowed --report-bindings \
         --rank-by slot --map-by numa:pe=${OMP_NUM_THREADS} \
-        cobaya-run ./projects/roman_kl/EXAMPLE_EMUL2_MCMC1.yaml
+        cobaya-run ./projects/roman_kl/mcmc/EXAMPLE_EMUL2_MCMC1.yaml
 
 - macOS (arm)
 
       mpirun -n 4 --oversubscribe \
-        cobaya-run ./projects/roman_kl/EXAMPLE_EMUL2_MCMC1.yaml
+        cobaya-run ./projects/roman_kl/mcmc/EXAMPLE_EMUL2_MCMC1.yaml
+
+**Step :four:**: reweight the finished chain with CAMB.
+
+- Linux
+
+      "${CONDA_PREFIX}"/bin/mpirun -n 1 --oversubscribe \
+        --mca pml ob1 --mca btl vader,tcp,self \
+        --bind-to core:overload-allowed --report-bindings \
+        --rank-by slot --map-by numa:pe=${OMP_NUM_THREADS} \
+        cobaya-run ./projects/roman_kl/post/EXAMPLE_POST1.yaml
+
+- macOS (arm)
+
+      mpirun -n 1 --oversubscribe \
+        cobaya-run ./projects/roman_kl/post/EXAMPLE_POST1.yaml
 
 
 ### Minimization, profiles and Nautilus
@@ -314,7 +331,7 @@ export CUDA_VISIBLE_DEVICES=""
 **Step :three:**: check the hybrid setup before a long run.
 
 ```bash
-python ./projects/roman_kl/EXAMPLE_EMUL2_MINIMIZE1.py --check
+python ./projects/roman_kl/min/EXAMPLE_EMUL2_MINIMIZE1.py --check
 ```
 
 **Step :four:**: search for a minimum.
@@ -330,12 +347,12 @@ python ./projects/roman_kl/EXAMPLE_EMUL2_MINIMIZE1.py --check
         --mca btl_tcp_if_exclude lo,docker0,virbr0,ib0,eno1,enp1s0f0np0 \
         --bind-to core:overload-allowed --report-bindings \
         --rank-by slot --map-by numa:pe=${OMP_NUM_THREADS} \
-        python ./projects/roman_kl/EXAMPLE_EMUL2_MINIMIZE1.py --nstw 200 --outroot hybrid_min1
+        python ./projects/roman_kl/min/EXAMPLE_EMUL2_MINIMIZE1.py --nstw 200 --outroot hybrid_min1
 
 - macOS (arm)
 
       mpirun -n 12 --oversubscribe \
-        python ./projects/roman_kl/EXAMPLE_EMUL2_MINIMIZE1.py --nstw 200 --outroot hybrid_min1
+        python ./projects/roman_kl/min/EXAMPLE_EMUL2_MINIMIZE1.py --nstw 200 --outroot hybrid_min1
 
 
 **Step :five:**: profile `ns` using that saved minimum.
@@ -351,12 +368,12 @@ python ./projects/roman_kl/EXAMPLE_EMUL2_MINIMIZE1.py --check
         --mca btl_tcp_if_exclude lo,docker0,virbr0,ib0,eno1,enp1s0f0np0 \
         --bind-to core:overload-allowed --report-bindings \
         --rank-by slot --map-by numa:pe=${OMP_NUM_THREADS} \
-        python ./projects/roman_kl/EXAMPLE_EMUL2_PROFILE1.py --profile ns --nstw 200 --numpts 11 --factor 1 --minfile ./projects/roman_kl/chains/hybrid_min1.json --outroot hybrid_profile1
+        python ./projects/roman_kl/prof/EXAMPLE_EMUL2_PROFILE1.py --profile ns --nstw 200 --numpts 11 --factor 1 --minfile ./projects/roman_kl/chains/hybrid_min1.json --outroot hybrid_profile1
 
 - macOS (arm)
 
       mpirun -n 12 --oversubscribe \
-        python ./projects/roman_kl/EXAMPLE_EMUL2_PROFILE1.py --profile ns --nstw 200 --numpts 11 --factor 1 --minfile ./projects/roman_kl/chains/hybrid_min1.json --outroot hybrid_profile1
+        python ./projects/roman_kl/prof/EXAMPLE_EMUL2_PROFILE1.py --profile ns --nstw 200 --numpts 11 --factor 1 --minfile ./projects/roman_kl/chains/hybrid_min1.json --outroot hybrid_profile1
 
 
 **Step :six:**: run Nautilus as an independent sampling example.
@@ -372,12 +389,12 @@ python ./projects/roman_kl/EXAMPLE_EMUL2_MINIMIZE1.py --check
         --mca btl_tcp_if_exclude lo,docker0,virbr0,ib0,eno1,enp1s0f0np0 \
         --bind-to core:overload-allowed --report-bindings \
         --rank-by slot --map-by numa:pe=${OMP_NUM_THREADS} \
-        python ./projects/roman_kl/EXAMPLE_EMUL2_NAUTILUS1.py --nlive 1000 --neff 15000 --outroot hybrid_nautilus1
+        python ./projects/roman_kl/mcmc/EXAMPLE_EMUL2_NAUTILUS1.py --nlive 1000 --neff 15000 --outroot hybrid_nautilus1
 
 - macOS (arm)
 
       mpirun -n 12 --oversubscribe \
-        python ./projects/roman_kl/EXAMPLE_EMUL2_NAUTILUS1.py --nlive 1000 --neff 15000 --outroot hybrid_nautilus1
+        python ./projects/roman_kl/mcmc/EXAMPLE_EMUL2_NAUTILUS1.py --nlive 1000 --neff 15000 --outroot hybrid_nautilus1
 
 > [!Warning]
 > A Nautilus proposal is a candidate parameter point. Nautilus can reject
@@ -472,7 +489,7 @@ Omit optional CLIK exports if those variables are not set.
   -x ROOTDIR -x PATH -x LD_LIBRARY_PATH -x PYTHONPATH -x CONDA_PREFIX \
   -x OMP_NUM_THREADS -x OMP_PROC_BIND -x OMP_PLACES -x OMP_DYNAMIC \
   -x OPENBLAS_NUM_THREADS -x MKL_NUM_THREADS -x CUDA_VISIBLE_DEVICES \
-  python ./projects/roman_kl/EXAMPLE_EMUL2_MINIMIZE1.py --nstw 200 --outroot hybrid_multinode
+  python ./projects/roman_kl/min/EXAMPLE_EMUL2_MINIMIZE1.py --nstw 200 --outroot hybrid_multinode
 ```
 
 For a Planck likelihood add `-x CLIK_PATH -x CLIK_DATA -x CLIK_PLUGIN` when
@@ -554,7 +571,7 @@ jupyter notebook --no-browser --port=8888
 > [baryonic feedback section](#roman_kl_baryonic_feedback). Its figures set
 > `text.usetex = True`, which needs a LaTeX installation.
 
-The data-vector notebook reads `data/roman_kl_mcmc.dataset`, the
+The data-vector notebook reads `data/roman_kl_3x2.dataset`, the
 `data_file` of `EXAMPLE_EVALUATE1.yaml`; the default of
 `likelihood/cosmic_shear.yaml`, `roman_kl.dataset`, is not shipped. The
 covariance notebook calls the survey adapter
