@@ -38,8 +38,8 @@ params:
     renames: A
   ns:
     prior:
-      min: 0.5
-      max: 1.1
+      min: 0.87
+      max: 1.07
     ref:
       dist: norm
       loc: 0.9645
@@ -48,7 +48,7 @@ params:
     latex: n_\mathrm{s}
   H0:
     prior:
-      min: 40
+      min: 55
       max: 84.99999999999999
     ref:
       dist: norm
@@ -58,8 +58,8 @@ params:
     latex: H_0
   omegab:
     prior:
-      min: 0.005
-      max: 0.095
+      min: 0.03
+      max: 0.07
     ref:
       dist: norm
       loc: 0.0491685

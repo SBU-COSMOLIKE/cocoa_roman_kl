@@ -57,8 +57,8 @@ params:
     renames: A
   ns:
     prior:
-      min: 0.5
-      max: 1.1
+      min: 0.87
+      max: 1.07
     ref:
       dist: norm
       loc: 0.9645
@@ -67,7 +67,7 @@ params:
     latex: n_\mathrm{s}
   H0:
     prior:
-      min: 40
+      min: 55
       max: 84.99999999999999
     ref:
       dist: norm
@@ -77,8 +77,8 @@ params:
     latex: H_0
   omegab:
     prior:
-      min: 0.005
-      max: 0.095
+      min: 0.03
+      max: 0.07
     ref:
       dist: norm
       loc: 0.0491685
@@ -100,26 +100,11 @@ params:
   mnu:
     value: 0.06
   w0pwa:
-    prior:
-      min: -3 # w0 + wa > -3: below it the early phantom regime needs a costlier CAMB
-      # Exclusive w0 + wa < -0.4 in Cobaya's float64 prior.
-      max: -0.40000000000000013
-    ref:
-      dist: norm
-      loc: -0.99
-      scale: 0.05
-    proposal: 0.05
+    value: -1.0
     latex: w_{0,\mathrm{DE}}+w_{a,\mathrm{DE}}
     drop: true
   w:
-    prior:
-      min: -1.9999999999999998
-      max: -0.01
-    ref:
-      dist: norm
-      loc: -0.99
-      scale: 0.05
-    proposal: 0.05
+    value: -1.0
     latex: w_{0,\mathrm{DE}}
   tau:
     value: 0.0697186
@@ -207,8 +192,6 @@ sampler:
       H0: 67.27
       omegab: 0.0491685
       omegam: 0.3156
-      w0pwa: -1.0
-      w: -1.0
       ROMAN_KL_DZ_S1: 0.0
       ROMAN_KL_DZ_S2: 0.0
       ROMAN_KL_DZ_S3: 0.0

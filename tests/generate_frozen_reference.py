@@ -49,7 +49,7 @@ VECTORS = u.SYNTHETIC_VECTORS
 # in cocoa_testing.CocoaTestHarness). variant -> (base, mask).
 TATT_MASK_VARIANTS = {
     "tatt_roman_kl_3x2_ones.dataset": ("tatt_roman_kl_3x2.dataset", "ones.mask"),
-    "tatt_roman_kl_shear_ones.dataset": ("tatt_roman_kl_shear.dataset", "ones_shear.mask"),
+    "tatt_roman_kl_shear_ones.dataset": ("tatt_roman_kl_shear.dataset", "ones.mask"),
 }
 
 
