@@ -35,17 +35,18 @@ likelihood:
 # with A_s the primordial amplitude (sampled as As_1e9 = 10^9 A_s) and b_i the
 # bin's linear galaxy bias (ROMAN_KL_B1_i). The galaxy power of a bin scales as
 # A_s b_i^2, and a fixed relative numerical error of the data vector grows
-# with it against the fiducial covariance (the N-random-models check of
-# lsst_y1, projects/lsst_y1/tests/data_vector/README.md). A point outside
+# with it against the fiducial covariance (the prior-box measurements in
+# projects/roman_kl/tests/data_vector/README.md). A point outside
 # the cut has prior -inf, so cobaya never evaluates its likelihood.
 prior:
+  emulator_omegabh2_cap: "lambda omegab, H0: 0.0 if omegab*(H0/100)**2 < 0.035 else -np.inf"
   amplitude_cut: "lambda As_1e9, ROMAN_KL_B1_1, ROMAN_KL_B1_2, ROMAN_KL_B1_3, ROMAN_KL_B1_4, ROMAN_KL_B1_5, ROMAN_KL_B1_6, ROMAN_KL_B1_7, ROMAN_KL_B1_8, ROMAN_KL_B1_9, ROMAN_KL_B1_10: 0.0 if (As_1e9/2.128048)*max((ROMAN_KL_B1_1/1.24)**2, (ROMAN_KL_B1_2/1.36)**2, (ROMAN_KL_B1_3/1.48)**2, (ROMAN_KL_B1_4/1.6)**2, (ROMAN_KL_B1_5/1.72)**2, (ROMAN_KL_B1_6/1.84)**2, (ROMAN_KL_B1_7/1.96)**2, (ROMAN_KL_B1_8/2.08)**2, (ROMAN_KL_B1_9/2.2)**2, (ROMAN_KL_B1_10/2.32)**2) <= 8 else -np.inf"
 
 params:
   As_1e9:
     prior:
-      min: 0.5
-      max: 5
+      min: 1.0000000000000002
+      max: 3.5
     ref:
       dist: norm
       loc: 2.1
@@ -67,7 +68,7 @@ params:
   H0:
     prior:
       min: 40
-      max: 90
+      max: 84.99999999999999
     ref:
       dist: norm
       loc: 67.27
@@ -87,8 +88,8 @@ params:
     drop: true
   omegam:
     prior:
-      min: 0.2
-      max: 0.5
+      min: 0.20000000000000004
+      max: 0.4999999999999999
     ref:
       dist: norm
       loc: 0.3156
@@ -97,18 +98,12 @@ params:
     latex: \Omega_\mathrm{m}
     drop: true
   mnu:
-    prior:
-      min: 0.0
-      max: 0.6
-    ref:
-      dist: norm
-      loc: 0.25
-      scale: 0.1
-    proposal: 0.06
+    value: 0.06
   w0pwa:
     prior:
       min: -3 # w0 + wa > -3: below it the early phantom regime needs a costlier CAMB
-      max: -0.01
+      # Exclusive w0 + wa < -0.4 in Cobaya's float64 prior.
+      max: -0.40000000000000013
     ref:
       dist: norm
       loc: -0.99
@@ -118,7 +113,7 @@ params:
     drop: true
   w:
     prior:
-      min: -3
+      min: -1.9999999999999998
       max: -0.01
     ref:
       dist: norm
@@ -187,7 +182,7 @@ theory:
     stop_at_error: False
     use_renames: True
     extra_args:
-      halofit_version: takahashi
+      halofit_version: mead2020
       # k_per_logint 50: the tests/ accuracy scan shows the default 10 carries
       # ~0.26 of chi2 error in 3x2pt, converged by 25-50, and the knob is cheap.
       # CAMB AccuracyBoost stays at its old value: its apparent ~0.8 sensitivity
@@ -195,6 +190,10 @@ theory:
       # jitters (under investigation), and raising it is expensive; revisit
       # after the jitter is fixed.
       AccuracyBoost: 1.05
+      lens_potential_accuracy: 1.0
+      num_massive_neutrinos: 1
+      nnu: 3.046
+      standard_neutrino_neff: 3.046
       dark_energy_model: ppf
       accurate_massive_neutrino_transfers: false
       k_per_logint: 50
@@ -208,7 +207,6 @@ sampler:
       H0: 67.27
       omegab: 0.0491685
       omegam: 0.3156
-      mnu: 0.06
       w0pwa: -1.0
       w: -1.0
       ROMAN_KL_DZ_S1: 0.0
