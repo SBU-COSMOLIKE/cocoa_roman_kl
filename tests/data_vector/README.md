@@ -43,6 +43,7 @@ kinematic-lensing project (roman_kl) runs and what it measured.
     11. [The non-Limber early-exit tolerance checks](#nonlimber_tolerance)
     12. [The non-Limber radial grid](#nonlimber_grid)
 3. [Hybrid-emulator accuracy test](#hybrid-emulator-accuracy-test)
+    1. [Regenerating the saved reference](#fisher_reference_regeneration)
 4. [FoM convergence](#fom-convergence)
 5. [Appendix](#appendix)
     1. [FAQ: What does this project's snapshot hold?](#frozen_copy)
@@ -257,9 +258,10 @@ The `--mask` option applies (`frozen` and `ones`). Measured on
 2026-09-23 (the figure below, frozen mask):
 
 - NL1 (cosmic shear): the same comparison scored through the shear
-  block alone. The 2026-09-23 values predate the cosmic-shear
-  contract's `roman_kl_3x2.dataset`, whose shear-block covariance
-  differs; rerun NL1 for current numbers.
+  block alone. The 2026-09-23 values were measured with an earlier
+  cosmic-shear dataset; the shear-block covariance of
+  `roman_kl_3x2.dataset`, the one dataset of the project, differs;
+  rerun NL1 for current numbers.
 - NL2 (3x2pt): per-cosmology $\Delta\chi^2$ between 375.0 and 3,092.8
   (median 911.8); the frozen 3x2pt mask is already the all-ones mask,
   so `--mask=ones` reproduces the frozen numbers by construction; the
@@ -377,8 +379,8 @@ python -m pytest -s projects/roman_kl/tests \
 ### N-random-models accuracy check <a name="nmodels_check"></a>
 
 [**Mechanism**](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_nmodels).
-Use NLA for Roman kinematic-lensing 3×2pt with the priors in
-`EXAMPLE_EVALUATE2.yaml`.
+Use Roman kinematic-lensing 3×2pt as `EXAMPLE_EVALUATE2.yaml` runs
+it in its samplers (IA modeling: NLA), with its priors.
 Draw 50 points over the sampled cosmological and
 nuisance parameters, starting model $`m`$ at seed $`137+m`$ with $`m=0`$
 for the first model. A draw that fails a joint prior cut is replaced
@@ -397,23 +399,29 @@ rows of the survey mask, weighted by the inverse survey covariance; it
 is zero when they agree. The measured Δχ² values are reported against
 the advisory target of 0.2.
 
-The test replaces the CAMB settings of the evaluation YAML with these
-ordinary values:
+The ordinary prediction keeps the CAMB settings of the evaluation YAML,
+as its samplers run them:
 
 | Ordinary CAMB control | Value |
 | --- | ---: |
 | `AccuracyBoost` | 1.05 |
-| `k_per_logint` | 10 |
+| `k_per_logint` | 50 |
 | Requested `kmax` (Mpc⁻¹) | 10 |
 
-The effective ordinary cutoff is 10 Mpc⁻¹. `EXAMPLE_EVALUATE2.yaml`
-itself uses `k_per_logint: 50`.
-The pushed model requests `kmax: 50` Mpc⁻¹ in CAMB and reaches 120 Mpc⁻¹
-because CosmoLike requests power to `kmax_boltzmann × accuracyboost`.
+The effective ordinary cutoff is 10 Mpc⁻¹.
+The pushed model takes each numerical CAMB control as the larger of the
+example's value and the pushed one, so it never lowers a control. It
+requests `kmax: 50` Mpc⁻¹ in CAMB and reaches 120 Mpc⁻¹ because
+CosmoLike requests power to `kmax_boltzmann × accuracyboost`.
 
 `tests/frozen/nmodels_example2.npz` stores the accepted points, the
 pushed predictions and the masked precision. Each test run evaluates
 the ordinary predictions and reads that saved file.
+
+Pending (regeneration): the counts and the figure below were measured
+with the earlier ordinary side (NLA with CAMB `AccuracyBoost: 1.05`,
+`k_per_logint: 10` and `kmax: 10`), not with the example as its samplers
+run it.
 
 Of the 50 predictions, 16 met the target. The median Δχ² was 0.58 and
 the largest was 19 at seed 151.
@@ -653,7 +661,7 @@ routes, so only the emulated matter power spectra differ in them.
 
 [compare_emulator_camb.py](../compare_emulator_camb.py) compares the candidate
 matter-spectrum emulator with fresh CAMB predictions at the saved 50
-broad and 25 focused cosmologies. Its fixed [benchmark](../fisher_reference/)
+broad and 25 focused cosmologies. Its saved [benchmark](../fisher_reference/)
 supplies the nuisance point, mask and covariance, enforces
 $0.2<\Omega_m<0.5$, and fixes $\sum m_\nu=0.06$ eV. Both routes use plain
 `mead2020`. This example uses the total-matter
@@ -724,12 +732,15 @@ here is only the best sampled point. These are a fixed-nuisance prior slice,
 not posterior samples or a marginalized observational exclusion test.
 
 The Roman KL cosmological priors extend beyond the coordinate ranges in
-both emulator metadata files. Keep these draws: this test measures the
-candidate over the project's requested prior, including extrapolation.
-For interpretation, compare each point with both the linear and nonlinear
+both emulator metadata files. The test box below narrows them with the
+EMUL2 support caps, and draws outside the other EMUL2 support cuts or
+the $`\sigma_8`$ window are drawn again. For interpretation, compare each point with both the linear and nonlinear
 scaler bounds. Their seventh coordinate is `w0pwa`: the emulator internally
 converts its public `wa` argument to `w + wa` before scaling. Being inside
 both bounding boxes does not certify training support or predictive accuracy.
+
+Pending (regeneration): the results in the rest of this section come
+from the saved tables, which E5 refuses until they are regenerated.
 
 The 24 November 2026 run with seed 137 passed the prediction-distance
 criterion at 1 of 50 draws; 20 candidate evaluations were nonfinite. The
@@ -756,14 +767,22 @@ posterior or justify changing the production theory defaults.
 | Early-time dark-energy equation of state | w₀ + wₐ < −0.4 |
 | Physical baryon density | Ωb (H₀ / 100)² < 0.035 |
 
-The saved tables keep every drawn cosmology that satisfies the
-$`w_0+w_a`$ cap; each row outside it is replaced by a deterministic
-redraw. The focused replacements use the saved Fisher matrix integrated
-over the capped priors.
+The benchmark also carries the support caps of the EMUL2 examples, and
+the test folds them into the same box:
 
-Other sampled coordinates retain the project priors.
+    emulator_ns_cap:     ns <= 1.0625
+    emulator_w_cap:      w0 >= -1.35
+    emulator_w0pwa_cap:  w0 + wa <= -0.7
 
-The fixed tables intersect this range with the benchmark priors. CAMB uses
+The Fisher matrix, its bounded samples, the contours and the focused
+points therefore stay inside the emulator range. Other sampled
+coordinates retain the project priors. A supplied point table with a row
+outside the box, caps included, is refused. Rows outside the other EMUL2
+support cuts, or with CAMB $`\sigma_8`$ outside $`[0.6, 1.0]`$, are
+listed as not scored; random and focused draws outside them are drawn
+again.
+
+The saved tables intersect this range with the benchmark priors. CAMB uses
 one massive species with $\sum m_\nu=0.06$ eV. Both model routes evaluate
 the same 50 broad points (open symbols) and 25 focused points (filled symbols).
 The solid and dashed curves show the saved 68% and 95%
@@ -798,7 +817,22 @@ E5 reads the saved `benchmark.yaml` in [fisher_reference/](../fisher_reference/)
 The benchmark fixes the likelihood, data selection, sampled parameters,
 fiducial and normal numerical controls.
 
-The accuracy test evaluates CAMB and the candidate at the fixed
+**Physics guard.** The benchmark carries the CAMB block of its example:
+plain `mead2020` with `nnu: 3.046` and `standard_neutrino_neff: 3.046`.
+Before any model is built, E5, the [FoM screen](#fom-convergence) and the
+[regeneration](#fisher_reference_regeneration) refuse the benchmark if its
+CAMB block differs. E5 also refuses a saved reference, or a focused
+table taken from one, whose recorded physics differs or is missing. The
+error names the file, each difference and the regeneration command.
+
+> [!NOTE]
+> The saved reference in `tests/fisher_reference/` records Halofit
+> `takahashi`, and its broad table holds points with $`n_s > 1.0625`$.
+> E5 refuses it, with or without `--no-fisher`, until it is
+> regenerated; see
+> [Regenerating the saved reference](#fisher_reference_regeneration).
+
+The accuracy test evaluates CAMB and the candidate at the saved
 [50 broad and 25 focused points](../fisher_reference/) and stores both
 vectors, the covariance-weighted error, and point status. Nuisance inputs are
 held at the evaluate fiducial. Missing CAMB predictions or a comparison
@@ -851,6 +885,39 @@ network installation.
 ```bash
 python projects/roman_kl/tests/compare_emulator_camb.py --plot-only /path/to/run
 ```
+
+### Regenerating the saved reference <a name="fisher_reference_regeneration"></a>
+
+`check_fom_convergence.py --save-fisher-contours` rebuilds the saved
+reference of the benchmark. It runs the [quick FoM screen](#fom-convergence)
+and then draws both point tables anew:
+
+| Table | How the run draws it |
+| --- | --- |
+| `prior_50.txt` | 50 uniform draws, seed 137, inside the test box (support caps included), with $`\Omega_b h^2 < 0.035`$, inside the EMUL2 support cuts and with CAMB $`\sigma_8`$ in $`[0.6, 1.0]`$ |
+| `focused_25.txt` | 25 draws from the bounded samples of the new Fisher matrix, seed 10137 |
+
+`reference.json` records the physics of the run and how both tables were
+drawn. The run refuses `--ladder` and does not use a `--points` or
+`--local-points` table. E5 comparisons read the saved tables; only this
+run replaces them.
+
+Use the activated `Cocoa/` directory and the thread settings of
+[FoM convergence](#fom-convergence). The commands below use the macOS
+launcher; on Linux, use the `mpirun` options of that section.
+
+**Step :one:** Compute a candidate reference.
+
+      mpirun -n 2 --bind-to none python -m mpi4py \
+        projects/roman_kl/tests/check_fom_convergence.py --mpi \
+        --save-fisher-contours \
+        --output projects/roman_kl/chains/fisher_reference_candidate/3x2pt
+
+The run writes the candidate to `reference/` inside the output folder;
+`tests/fisher_reference/` is not changed.
+
+**Step :two:** Review the candidate's tables and contours, then replace
+the files of `tests/fisher_reference/` with them.
 
 ## FoM convergence <a name="fom-convergence"></a>
 
@@ -971,6 +1038,16 @@ below and passes when the estimated FoM change between the last two
 at its example value, so it cannot find the Fisher setting for probes
 with galaxy clustering; it is a quick check only. The Fisher setting
 comes from the `--ladder` runs above.
+
+Right after Default, the screen (and every `--ladder` run) computes
+"MCMC (as run)": the full Fisher matrix at the example settings with the
+yaml's non-Limber early exit, as an MCMC runs them. Its row in
+`fom_accuracy.tsv` gives the exact FoM ratio to Default for each target
+and has no verdict. The row is the Default calculation, not recomputed,
+where the early exit cannot act: cosmic shear alone, Fourier-space
+spectra, or a benchmark with both tolerances at 0;
+the row says which. The screen reports the three targets of the Result
+block and passes only when every target passes.
 
 | Control | Default | Higher | Highest | Highest+1 |
 | --- | ---: | ---: | ---: | ---: |
