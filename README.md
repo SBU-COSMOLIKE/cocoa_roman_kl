@@ -597,11 +597,9 @@ jupyter notebook --no-browser --port=8888
 > [baryonic feedback section](#roman_kl_baryonic_feedback). Its figures set
 > `text.usetex = True`, which needs a LaTeX installation.
 
-The data-vector notebook reads `data/roman_kl_3x2.dataset`, the
-`data_file` of `EXAMPLE_EVALUATE1.yaml`; the default of
-`likelihood/cosmic_shear.yaml`, `roman_kl.dataset`, is not shipped. The
-covariance notebook calls the survey adapter
-`covariance/roman_kl_covariance.py`. Read the notebooks in this order:
+The data-vector notebook reads `data/roman_kl_3x2.dataset`, the one
+dataset of the project. The covariance notebook calls the survey
+adapter `covariance/roman_kl_covariance.py`. Read the notebooks in this order:
 
 ```mermaid
 flowchart TD

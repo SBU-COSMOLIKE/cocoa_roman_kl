@@ -535,9 +535,7 @@ Galaxy clustering, measured on 2026-10-01
   exact projection: clustering had stayed Limber only because the key
   preserved the old behavior when it was introduced. The shipped data
   vector `roman_kl_3x2.modelvector` was regenerated with the
-  non-Limber default and the frozen references were refrozen from it;
-  `roman_kl_2.modelvector` (the `roman_kl_mcmc.dataset` vector) does
-  not depend on the clustering spectra and is unchanged.
+  non-Limber default and the frozen references were refrozen from it.
 
 ### The sector-ladder cache check (`test_cache_consistency.py`) <a name="cache_ladder"></a>
 

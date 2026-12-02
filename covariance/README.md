@@ -30,20 +30,18 @@ The example has 2,200 entries before cuts and 2,200 after the dataset mask.
 The shared reader applies that mask to both axes of every component and to
 the supplied total; the notebook plots their correlation matrices together.
 
-The primary example is the 20-band Fourier 3×2pt configuration in
-`roman_kl_3x2.dataset`, also used by `EXAMPLE_EVALUATE2.yaml`. It has ten lens
+The example is the 20-band Fourier 3×2pt configuration in
+`roman_kl_3x2.dataset`, the dataset of every example yaml. It has ten lens
 and ten source bins and retains only galaxy–shear pairs with source index
 greater than lens index. The low shape dispersion is the kinematic-lensing
-forecast choice. The cosmic-shear-only `roman_kl_mcmc.dataset` is a different
-configuration.
+forecast choice.
 
 The default computes the native measurement at boost 1. Users can request a
 second boost for numerical comparisons and a companion measurement space.
 The supplied matrix is read only for comparison; no likelihood files are changed.
 
-The supplied covariances (`data/Roman_3x2pt_cov_Ncl20_Ntomo10.cv` and
-the cosmic-shear `data/Roman_cov_Ncl20_Ntomo10.cv`) were computed with
-the Takahashi nonlinear power (CAMB Halofit
+The supplied covariance (`data/Roman_3x2pt_cov_Ncl20_Ntomo10.cv`) was
+computed with the Takahashi nonlinear power (CAMB Halofit
 `halofit_version: takahashi`). The project's theory, in its data
 vectors and examples, uses `halofit_version: mead2020`. The
 [evaluate YAML](../EXAMPLE_EVALUATE_COVARIANCE.yaml) also sets

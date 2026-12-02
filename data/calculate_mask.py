@@ -1,22 +1,19 @@
-"""Write the Fourier-space mask files of the roman_kl datasets.
+"""Write the Fourier-space mask file of the roman_kl dataset.
 
 A mask file has one line per data-vector entry, "index value", with
 value 1.0 for an entry the likelihood uses and 0.0 for one it ignores
 (chi2 sums over the 1.0 entries only). Run in data/, this script
-rewrites roman_kl.mask, ones_shear.mask and ones.mask byte for byte;
-the copies under tests/frozen/data/ are pinned by the test manifest and
-change only when the frozen state is regenerated.
+rewrites ones.mask byte for byte; tests/frozen/data/ keeps its own
+copies, pinned by the test manifest, which change only when the frozen
+state is regenerated.
 
-The project uses two data-vector layouts. Both have n_cl = 20 multipole
-bands, log-spaced between l = 20 and 4000, 10 lens and 10 source
-tomographic bins, and no per-band scale cuts. The entries are ordered
-shear blocks, then galaxy-galaxy lensing (ggl) blocks, then clustering
-blocks, 20 bands per block:
+The layout of roman_kl_3x2.dataset has n_cl = 20 multipole bands,
+log-spaced between l = 20 and 4000, 10 lens and 10 source tomographic
+bins, and no per-band scale cuts. The entries are ordered shear blocks,
+then galaxy-galaxy lensing (ggl) blocks, then clustering blocks, 20
+bands per block. ggl_exclude drops every pair whose lens index >=
+source index:
 
-  shear family (roman_kl_mcmc.dataset, ggl_exclude = []):
-    55 shear + 100 ggl + 10 clustering = 165 blocks x 20 = 3300 entries
-  3x2pt family (roman_kl_3x2.dataset, ggl_exclude = every pair whose
-  lens index >= source index):
     55 shear + 45 ggl + 10 clustering = 110 blocks x 20 = 2200 entries
 
 To run (from projects/roman_kl/data/, any Python with numpy):
@@ -62,24 +59,11 @@ def save_mask(filename, mask):
     np.column_stack((np.arange(0, len(mask)), mask)),
     fmt='%d %1.1f')
 
-# ---- shear family: 3300 entries = 165 blocks x 20 bands, ggl_exclude = []
-NDATA_SHEAR_FAMILY = nblocks([]) * N_CL
-
-# roman_kl.mask: the cosmic-shear-only analysis on the shear-family layout;
-# the 55 shear blocks are kept and every ggl and clustering block is zeroed
-mask = np.zeros(NDATA_SHEAR_FAMILY)
-mask[0 : N_SHEAR * N_CL] = 1.0
-save_mask("roman_kl.mask", mask)
-
-# ones_shear.mask: every entry of the shear-family layout kept (the
-# no-scale-cut variant the tests read through --mask=ones)
-save_mask("ones_shear.mask", np.ones(NDATA_SHEAR_FAMILY))
-
-# ---- 3x2pt family: 2200 entries = 110 blocks x 20 bands
+# ---- 2200 entries = 110 blocks x 20 bands
 # ggl_exclude of the likelihood yamls: the list comprehension gives [i, j]
 # for every lens i and every source j <= i, 1 + 2 + ... + 10 = 55 pairs
 GGL_EXCLUDE = [[i, j] for i in range(N_LENS) for j in range(i + 1)]
-NDATA_3X2PT_FAMILY = nblocks(GGL_EXCLUDE) * N_CL
+NDATA = nblocks(GGL_EXCLUDE) * N_CL
 
-# ones.mask: every entry of the 3x2pt layout kept (roman_kl_3x2.dataset)
-save_mask("ones.mask", np.ones(NDATA_3X2PT_FAMILY))
+# ones.mask: every entry of the layout kept (roman_kl_3x2.dataset)
+save_mask("ones.mask", np.ones(NDATA))

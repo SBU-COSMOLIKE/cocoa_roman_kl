@@ -1,7 +1,7 @@
 # path: the folder with this project's data (the .dataset file and the files it names)
 path: null
 # data_file: the .dataset file naming the data vector, covariance, n(z) files and mask
-data_file: roman_kl.dataset
+data_file: roman_kl_3x2.dataset
 
 # numerical accuracy
 # accuracyboost: the global CosmoLike accuracy knob. It multiplies the density of

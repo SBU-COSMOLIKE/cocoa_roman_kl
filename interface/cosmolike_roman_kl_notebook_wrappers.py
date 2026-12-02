@@ -14,19 +14,14 @@ here means kinematic lensing, not a Karhunen-Loeve compression.
 The data vector holds angular power spectra C_l averaged over
 n_cl = 20 logarithmic multipole bands between l = 20 and l = 4000,
 evaluated at the logarithmic center of each band (the band centers).
-Two datasets ship with the project, both on the same n(z) file, used
-as lens and as source sample:
+The project ships one dataset, roman_kl_3x2.dataset, whose n(z) file
+serves as both the lens and the source sample. Its 2200 entries are
+C_ss of the 55 source pairs, C_gs of the 45 lens-source pairs whose
+source bin lies behind the lens bin, and C_gg of the 10 lens bins, 20
+bands each:
 
-  roman_kl_mcmc.dataset  cosmic shear (EXAMPLE_EVALUATE1.yaml): the
-                         3300-entry layout of a Fourier 3x2pt vector
-                         with every lens-source pair kept
-                         (ggl_exclude = []), whose mask keeps the 1100
-                         shear entries (55 source-bin pairs x 20);
-  roman_kl_3x2.dataset   3x2pt (EXAMPLE_EVALUATE2.yaml): C_ss of the
-                         55 source pairs, C_gs of the 45 lens-source
-                         pairs whose source bin lies behind the lens
-                         bin, and C_gg of the 10 lens bins, 2200
-                         entries.
+- cosmic shear (EXAMPLE_EVALUATE1.yaml) uses the 1100 C_ss entries;
+- 3x2pt (EXAMPLE_EVALUATE2.yaml) uses all of them.
 
 The EXAMPLE_EVALUATE notebooks drive the compiled interface
 (cosmolike_roman_kl_interface, imported as ci) through the steps of
@@ -77,8 +72,8 @@ get_chi2, the response and the scale-cut wrappers):
   baryon_sims = name of a hydrodynamical simulation whose baryonic
           suppression multiplies the matter power, or None for none.
   allsims = HDF5 file of the hydro simulations, or None for the file
-          init_cosmolike read from the dataset (roman_kl_mcmc.dataset
-          names none: pass data/baryons_logPkR.h5).
+          init_cosmolike read from the dataset (data/baryons_logPkR.h5
+          for roman_kl_3x2.dataset).
   AccuracyBoost, kmax (1/Mpc), k_per_logint, CAMBAccuracyBoost,
   CLAccuracyBoost, CLIntegrationAccuracy = accuracy settings
           (_set_state); kmax, k_per_logint and CAMBAccuracyBoost
@@ -196,9 +191,9 @@ ZEROS = np.zeros(NBINS)
 
 
 def _ggl_exclude_3x2pt():
-    """Return the lens-source pairs the 3x2pt yamls exclude.
+    """Return the lens-source pairs the likelihood yamls exclude.
 
-    likelihood/combo_3x2pt.yaml and EXAMPLE_EVALUATE2.yaml drop every
+    The likelihood yamls (cosmic_shear, combo_*) and the examples drop every
     (lens, source) pair whose source bin is not behind its lens bin:
     source index <= lens index, counted from 0, [0, 0] included. That
     leaves 45 of the 100 pairs, the layout of roman_kl_3x2.dataset.
@@ -221,8 +216,7 @@ GGL_EXCLUDE_3X2PT = _ggl_exclude_3x2pt()
 # The likelihood options of the roman_kl.cosmic_shear block of
 # EXAMPLE_EVALUATE1.yaml, with the defaults of likelihood/cosmic_shear.yaml
 # for the options the example leaves out, and the camb block of that
-# yaml. A 3x2pt session configures data_file = "roman_kl_3x2.dataset",
-# ggl_exclude = GGL_EXCLUDE_3X2PT and nonlimber_accuracyboost = 4.0
+# yaml. A 3x2pt session configures nonlimber_accuracyboost = 4.0
 # (likelihood/combo_3x2pt.yaml) before init_cosmolike.
 _CONFIG = {
     # Base early-exit tolerances; Fisher reads temporarily use zero.
@@ -234,10 +228,10 @@ _CONFIG = {
     "nonlimber_zmax": 4.5,
     # external_modules/data/roman_kl is a link to this project's data/
     "path": os.environ["ROOTDIR"] + "/external_modules/data/roman_kl",
-    "data_file": "roman_kl_mcmc.dataset",
-    # every galaxy-shear pair stays in the cosmic-shear layout; the mask
-    # of roman_kl_mcmc.dataset removes them instead
-    "ggl_exclude": [],
+    "data_file": "roman_kl_3x2.dataset",
+    # the layout of roman_kl_3x2.dataset: the galaxy-shear pairs whose
+    # source bin is not behind the lens bin are excluded
+    "ggl_exclude": GGL_EXCLUDE_3X2PT,
     "IA_model": 0,              # 0 = NLA, 1 = TATT
     "IA_redshift_evolution": 3,  # power law in (1 + z)
     "IA_code": 0,               # 0 = C FASTPT (NLA always uses 0)
@@ -296,7 +290,7 @@ def configure(**overrides):
 
     Arguments:
       overrides = keyword form of any _CONFIG entry, e.g.
-                  configure(data_file="roman_kl_3x2.dataset").
+                  configure(nonlimber_accuracyboost=4.0).
 
     Returns:
       nothing; later wrapper calls read the stored values.
@@ -1514,7 +1508,7 @@ def compute_probes(sup=None):
         log10k_grid = log10 of their wavenumbers k in 1/Mpc, [n_k], the
                       unit get_baryon_suppression takes.
       legend: n_bands = band powers per pair (20), n_bins = source bins
-      (10), n_data = data-vector entries (3300 for roman_kl_mcmc), n_z
+      (10), n_data = data-vector entries (2200 for roman_kl_3x2), n_z
       and n_k = sizes of the CAMB table grid.
 
     Raises:
