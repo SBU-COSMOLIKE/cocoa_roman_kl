@@ -1,0 +1,23 @@
+# FoM convergence ladder record: roman_kl, shear
+# Three targets from one Fisher matrix: w0_wa = (w0, wa); As_Om_w0wa = (10^9 A_s, Omega_m)
+# marginalized over w0, wa; As_Om_lcdm = (10^9 A_s, Omega_m) with w0 = -1, wa = 0 fixed.
+# Run 2026-12-01/02, from Cocoa/ with the cocoa environment:
+#   OMP_NUM_THREADS=2 mpirun -n 2 --bind-to none python -m mpi4py projects/roman_kl/tests/check_fom_convergence.py --mpi --ladder joint --output projects/roman_kl/chains/fom_ladder_20261201_overnight/shear
+# Code: cosmolike_core cc670ab, roman_kl 6e74f22 (tests/check_fom_convergence.py).
+# Copy of the run's fisher/fom_accuracy.tsv; its own comment lines follow.
+# Same selected stencil columns and full ordinary Fisher at every setting.
+# Unmeasured higher-accuracy contributions are unknown.
+# One block per FoM target; the verdict compares the last two settings (relative tolerance 0.01).
+target	pair	setting	stage	likelihood_accuracyboost	integration_accuracy	nonlimber_accuracyboost	CAMB_AccuracyBoost	k_per_logint	estimated_FoM_over_ordinary	estimated_fractional_change_from_previous	verdict	numerical_settings_file
+w0_wa	w,w0pwa	Default	default_accuracy	1.0	0	1.0	1.05	50	1	0	-	numerical_settings.txt
+w0_wa	w,w0pwa	Rung 1	rung_1	2.0	1	16	2.0	50	0.99999184740620406	-8.1525937959403549e-06	-	rung_1/numerical_settings.txt
+w0_wa	w,w0pwa	Rung 2	rung_2	3.0	2	32	3.0	75	0.99998734388638899	-4.5035565306994485e-06	-	rung_2/numerical_settings.txt
+w0_wa	w,w0pwa	Rung 3	rung_3	4.0	3	64	4.0	100	0.99998671491317759	-6.2898117181298119e-07	passed	rung_3/numerical_settings.txt
+As_Om_w0wa	As_1e9,omegam	Default	default_accuracy	1.0	0	1.0	1.05	50	1	0	-	numerical_settings.txt
+As_Om_w0wa	As_1e9,omegam	Rung 1	rung_1	2.0	1	16	2.0	50	0.9999444905839534	-5.5509416046595206e-05	-	rung_1/numerical_settings.txt
+As_Om_w0wa	As_1e9,omegam	Rung 2	rung_2	3.0	2	32	3.0	75	0.99992836861200507	-1.6122866919210388e-05	-	rung_2/numerical_settings.txt
+As_Om_w0wa	As_1e9,omegam	Rung 3	rung_3	4.0	3	64	4.0	100	0.99992727601983977	-1.0926704347991034e-06	passed	rung_3/numerical_settings.txt
+As_Om_lcdm	As_1e9,omegam	Default	default_accuracy	1.0	0	1.0	1.05	50	1	0	-	numerical_settings.txt
+As_Om_lcdm	As_1e9,omegam	Rung 1	rung_1	2.0	1	16	2.0	50	0.99995059921499285	-4.9400785007147618e-05	-	rung_1/numerical_settings.txt
+As_Om_lcdm	As_1e9,omegam	Rung 2	rung_2	3.0	2	32	3.0	75	0.99993833228781104	-1.2267533207599435e-05	-	rung_2/numerical_settings.txt
+As_Om_lcdm	As_1e9,omegam	Rung 3	rung_3	4.0	3	64	4.0	100	0.99993781910657631	-5.1321288341288351e-07	passed	rung_3/numerical_settings.txt
