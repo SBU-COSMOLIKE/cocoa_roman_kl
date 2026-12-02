@@ -5,7 +5,7 @@ likelihood:
   roman_kl.cosmic_shear:
     path: ./external_modules/data/roman_kl
     growth_k: 0.05
-    data_file: roman_kl_mcmc.dataset
+    data_file: roman_kl_3x2.dataset
     accuracyboost: 1.0
     internal_accuracyboost: 1.0
     nonlimber_accuracyboost: 1.0
@@ -28,7 +28,6 @@ likelihood:
     IA_redshift_evolution: 3
     IA_model: 0
     IA_code: 0
-    ggl_exclude: []
     add_baryons_on_dv: false
     which_bsims_add_on_dv: antilles-2
     use_baryon_pca: false
@@ -349,6 +348,12 @@ likelihood:
 prior:
   emulator_omegabh2_cap: 'lambda omegab, H0: 0.0 if omegab*(H0/100)**2 < 0.035 else
     -np.inf'
+  # ns inside the training box of emulmps/npce_emul and w0wa_mead2020 (metadata.joblib)
+  emulator_ns_cap: "lambda ns: 0.0 if ns <= 1.0625 else -np.inf"
+  # w0 inside the range where the w0wa H(z) network of emulbaosn (BAO_SN_RES/w0wa) is accurate
+  emulator_w_cap: "lambda w: 0.0 if w >= -1.35 else -np.inf"
+  # w0 + wa inside the range where the same network is accurate
+  emulator_w0pwa_cap: "lambda w0pwa: 0.0 if w0pwa <= -0.7 else -np.inf"
 params:
   As_1e9:
     prior:
@@ -364,8 +369,8 @@ params:
     renames: A
   ns:
     prior:
-      min: 0.5
-      max: 1.1
+      min: 0.87
+      max: 1.07
     ref:
       dist: norm
       loc: 0.9645
@@ -374,7 +379,7 @@ params:
     latex: n_\mathrm{s}
   H0:
     prior:
-      min: 40
+      min: 55
       max: 84.99999999999999
     ref:
       dist: norm
@@ -384,8 +389,8 @@ params:
     latex: H_0
   omegab:
     prior:
-      min: 0.005
-      max: 0.095
+      min: 0.03
+      max: 0.07
     ref:
       dist: norm
       loc: 0.0491685
