@@ -37,6 +37,7 @@ kinematic-lensing project (roman_kl) runs and what it measured.
     5. [The EE2 race test](#ee2_race)
     6. [Advisory checks](#advisory_checks)
     7. [Accuracy checks](#accuracy_checks)
+        1. [Why these accuracy defaults?](#accuracy_defaults)
     8. [N-random-models accuracy check](#nmodels_check)
         1. [Measured N-random-models results](#nmodels_results)
         2. [Running the N-random-models check](#nmodels_running)
@@ -458,6 +459,8 @@ The saved hybrid-emulator Fisher reference covers cosmic shear.
 Run from the activated `Cocoa/` directory with the thread settings in
 [Running the tests](#run_tests).
 
+**Compare with the saved vectors**
+
 **Step :one:** Compare the ordinary predictions with the saved vectors.
 
 ```bash
@@ -468,6 +471,8 @@ The run prints where it wrote the figure and its plotted values.
 `COCOA_ACCURACY_NMODELS_FIGURES` can set that directory.
 
 To refresh the pushed reference, use the same environment.
+
+**Refresh the saved vectors**
 
 **Step :one:** Recompute and save the 50 pushed predictions.
 
@@ -535,16 +540,14 @@ Galaxy-galaxy lensing, measured on 2026-10-01
 - The largest single-pair contributions (each pair's block alone) are
   (5,6), (4,5), (6,7), (3,4) with 0.024, 0.024, 0.022, 0.020: each
   lens bin with the source bin right behind it.
-- On 2026-09-28 the default switched from Limber to the exact
-  projection: the $\Delta\chi^2 = 1.63$ measured on 2026-09-27 was
-  judged too large to absorb. The shipped data vector was regenerated
-  with the non-Limber default and the frozen references were refrozen
-  from it.
-- That 1.63 was mostly the numerical error of the exact projection,
-  not the Limber error: the non-Limber chi grid had 512 points
-  (`nonlimber_accuracyboost: 1`), too few for the narrow lens bins.
-  With today's code the same comparison gives 1.42, 0.100 and 0.103
-  at 512, 1024 and 2048 points (measured 2026-10-01).
+- The default is the exact projection. The shipped data vector was
+  generated with the non-Limber default and the stored references
+  under `frozen/` were made from it.
+- With a 512-point non-Limber chi grid (`nonlimber_accuracyboost: 1`)
+  the comparison measures mostly the numerical error of the exact
+  projection, not the Limber error: 512 points are too few for the
+  narrow lens bins. The same comparison gives 1.42, 0.100 and 0.103
+  at 512, 1024 and 2048 points.
 
 Galaxy clustering, measured on 2026-10-01
 (`nonlimber_accuracyboost: 4`):
@@ -554,16 +557,14 @@ Galaxy clustering, measured on 2026-10-01
   comparison in galaxy-galaxy lensing.
 - The largest contributions are lens bins 6, 7, 5, 4 with 7.6, 7.5,
   7.1, 6.2 (each bin's block alone).
-- 57.4 on 2026-09-28, when the non-Limber chi grid had 512 points
-  (`nonlimber_accuracyboost: 1`) and cosmolike's 1% early exit
-  truncated the correction: the narrow lens bins need 2048 points (the
+- 57.4 with a 512-point non-Limber chi grid
+  (`nonlimber_accuracyboost: 1`) and cosmolike's 1% early exit, which
+  truncates the correction: the narrow lens bins need 2048 points (the
   3x2pt $\chi^2$ moves by 8.4, 0.09, $10^{-5}$ from 512 to 1024,
   2048, 4096).
-- On 2026-10-01 the clustering default switched from Limber to the
-  exact projection: clustering had stayed Limber only because the key
-  preserved the old behavior when it was introduced. The shipped data
-  vector `roman_kl_3x2.modelvector` was regenerated with the
-  non-Limber default and the frozen references were refrozen from it.
+- The default is the exact projection. The shipped data vector
+  `roman_kl_3x2.modelvector` was generated with the non-Limber default
+  and the stored references under `frozen/` were made from it.
 
 ### The sector-ladder cache check (`test_cache_consistency.py`) <a name="cache_ladder"></a>
 
