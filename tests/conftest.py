@@ -12,7 +12,7 @@ of the comparison sweeps:
                   scale-cut mask: "frozen" (the default) keeps the mask
                   of each frozen configuration, "ones" keeps every entry.
 
-The implementation lives in cosmolike_core/cocoa_testing.py
+The implementation lives in cosmolike_core/cocoa_testing/
 (conftest_addoption, conftest_configure), bound here the same way
 cocoa_test_utils.py binds the test harness; the --mask choices come from
 this project's harness (its fastpt_masks tuple).

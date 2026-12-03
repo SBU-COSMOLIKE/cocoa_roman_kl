@@ -23,7 +23,7 @@ the forecast by more than 1%. The run directory holds fisher/fom_accuracy.tsv,
 the effective settings and the measured and omitted columns: start there.
 
 This file only calls compare_emulator_camb.main(fisher=True), which runs
-the shared Fisher routine of cosmolike_core/cocoa_testing.py. Run from
+the shared Fisher routine of cosmolike_core/cocoa_testing/. Run from
 activated Cocoa with two MPI ranks:
     mpirun -n 2 --bind-to none python -m mpi4py \
       projects/roman_kl/tests/check_fom_convergence.py --mpi
