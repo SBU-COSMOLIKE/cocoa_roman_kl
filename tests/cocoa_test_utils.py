@@ -328,7 +328,7 @@ BARYON_POINT_OVERRIDES = _cct.BARYON_POINT_OVERRIDES
 # sampled-parameter prefix; the values are identical in every project.
 FASTPT_COMPARISON_POINTS = _cct.fastpt_comparison_points("ROMAN_KL")
 
-# The 10 Halofit-vs-EE2 comparison cosmologies (test_nonlinear.py);
+# The 10 Halofit-vs-EE2 comparison cosmologies (test_matter_power.py);
 # cosmology-level names, identical in every project.
 NONLINEAR_COMPARISON_POINTS = _cct.NONLINEAR_COMPARISON_POINTS
 

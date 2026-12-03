@@ -15,7 +15,7 @@ Repeatability checks still fail on changed numerical results. The report include
     "agrees at this configuration" when |emulator - non-emulated|
     chi2 < 0.2, "does not agree at this configuration" otherwise;
   - a race check with the structure of the race tests 2, 4, 6 and 8
-    (test_example1.py, test_example2.py), required to pass the ordinary
+    (the two frozen likelihoods in test_examples.py), required to pass the ordinary
     repeatability tolerance.
 
   E1. emul2 example1 (cosmic shear): accuracy and agreement verdict.

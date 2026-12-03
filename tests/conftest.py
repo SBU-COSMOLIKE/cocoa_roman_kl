@@ -4,11 +4,11 @@ pytest reads a file named conftest.py from the folders above the tests
 it collects, so this file must stay in tests/. It registers two options
 of the comparison sweeps:
 
-  --high=1        repeats the CFASTPT-vs-FASTPT sweep (test_fastpt.py) at
+  --high=1        repeats the CFASTPT-vs-FASTPT sweep (test_matter_power.py) at
                   the high-accuracy settings instead of the frozen
                   defaults (--high=0, the default);
   --mask=<name>   runs the CFASTPT-vs-FASTPT and Halofit-vs-EE2 sweeps
-                  (test_fastpt.py, test_nonlinear.py) under another
+                  (test_matter_power.py) under another
                   scale-cut mask: "frozen" (the default) keeps the mask
                   of each frozen configuration, "ones" keeps every entry.
 

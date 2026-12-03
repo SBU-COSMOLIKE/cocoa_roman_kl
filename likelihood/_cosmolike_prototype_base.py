@@ -406,8 +406,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
 
     # 0 = exact (non-Limber) projection below l = 150 for galaxy-galaxy
     # lensing (gs) and clustering (gg), Limber above it; 1 = Limber at
-    # every multipole (tests/data_vector/test_nonlimber_ggl.py and
-    # test_nonlimber_gg.py measure the difference)
+    # every multipole (tests/data_vector/test_nonlimber.py measures the difference)
     ci.init_adopt_limber_gs(
         adopt_limber_gs=int(getattr(
             self,
