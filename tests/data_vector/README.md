@@ -215,9 +215,9 @@ construction; the probe choice of each test decides which rows carry a
 deviation.
 
 > [!NOTE]
-> Before the two-grid upgrade of the fastpt theory block (2026-09)
-> there was no upsampling and the difference reached
-> $\Delta\chi^2 = 26409$ across the prior.
+> Without upsampling (one shared 1,100-point grid, the first row of
+> the table below), the difference reaches $\Delta\chi^2 = 26409$
+> across the prior.
 
 | output table (points) | internal grid (points) | max Δχ² | Runtime / first row |
 |---|---|---|---|
@@ -240,7 +240,7 @@ project; absolute runtimes depend on the machine.
 > density is visible, safely inside the band. cfastpt
 > (`IA_code: 0`) remains the reference implementation.
 
-Measured on 2026-09-23:
+Measured values:
 
 - Test 16 (3x2pt): max $\Delta\chi^2 = 0.174298$ at the default
   camb/cosmolike settings and 0.077547 with `--high=1` (advisory
@@ -270,14 +270,12 @@ every data point kept:
 NL1 evaluates the cosmic-shear data vector and NL2 the 3x2pt one,
 each with both nonlinear-power sources at the ten shared cosmologies
 (halofit, `non_linear_emul: 2`, is the frozen contracts' setting).
-The `--mask` option applies (`frozen` and `ones`). Measured on
-2026-09-23 (the figure below, frozen mask):
+The `--mask` option applies (`frozen` and `ones`). Measured with
+the frozen mask (the figure below):
 
 - NL1 (cosmic shear): the same comparison scored through the shear
-  block alone. The 2026-09-23 values were measured with an earlier
-  cosmic-shear dataset; the shear-block covariance of
-  `roman_kl_3x2.dataset`, the one dataset of the project, differs;
-  rerun NL1 for current numbers.
+  block alone of `roman_kl_3x2.dataset`, the one dataset of the
+  project; run NL1 for its numbers.
 - NL2 (3x2pt): per-cosmology $\Delta\chi^2$ between 375.0 and 3,092.8
   (median 911.8); the frozen 3x2pt mask is already the all-ones mask,
   so `--mask=ones` reproduces the frozen numbers by construction; the
@@ -292,7 +290,7 @@ the gate that compiles the pre-modification EuclidEmulator2 build
 (commit `ff59f66`) and compares the two builds' data vectors runs as
 the lsst_y1 project's test 18 (its `tests/test_ee2.py`) and is not
 repeated here. This project's test 18 is the race check with EE2 on
-(`non_linear_emul: 1`). Measured on 2026-09-23:
+(`non_linear_emul: 1`). Measured values:
 
 - Test 18: the fresh and 10th-in-a-row fiducial agree to all eight
   printed decimals.
@@ -506,7 +504,7 @@ Run them with
 
 [Mechanism](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_photoz):
 the frozen cosmic-shear fiducial under the default, each alternative
-convention, and the default again. Measured on 2026-09-25:
+convention, and the default again. Measured values:
 
 - default: $\chi^2 = 0.000000$ (the frozen reference exactly).
 - linear: $\Delta\chi^2 = 2.0\times10^{-5}$; Steffen:
@@ -532,8 +530,8 @@ Fourier-space data vector each band center takes its Limber value
 plus the non-Limber correction interpolated linearly between the two
 integer multipoles around it.
 
-Galaxy-galaxy lensing, measured on 2026-10-01
-(`nonlimber_accuracyboost: 4`):
+Galaxy-galaxy lensing, measured with
+`nonlimber_accuracyboost: 4`:
 
 - $\Delta\chi^2 = 0.103$ for the 3x2pt data vector (the test pins
   0.1029 to 5%).
@@ -549,8 +547,8 @@ Galaxy-galaxy lensing, measured on 2026-10-01
   narrow lens bins. The same comparison gives 1.42, 0.100 and 0.103
   at 512, 1024 and 2048 points.
 
-Galaxy clustering, measured on 2026-10-01
-(`nonlimber_accuracyboost: 4`):
+Galaxy clustering, measured with
+`nonlimber_accuracyboost: 4`:
 
 - $\Delta\chi^2 = 46.9$ for the 3x2pt data vector (the test pins
   46.89 to 5% at the production cap 200), against 0.103 for the same
@@ -632,7 +630,7 @@ use (test 8); and that the production state returns bit for bit (test
 of five evaluations spaced $h = 0.025$ apart, in $\sqrt{\chi^2}$ units,
 the jitter one evaluation adds to a derivative column.
 
-Measured on 2026-11-19 (OMP 6), $\sigma$ in $\sqrt{\chi^2}$ units:
+Measured with 6 OpenMP threads, $\sigma$ in $\sqrt{\chi^2}$ units:
 
 | stencil noise σ | w₀ | wₐ | `ROMAN_KL_B1_10` |
 |---|---|---|---|
@@ -767,7 +765,7 @@ both bounding boxes does not certify training support or predictive accuracy.
 > [Saved comparison figures](#emulator_figures), come from the saved
 > tables, which E5 refuses until they are regenerated.
 
-The 24 November 2026 run with seed 137 passed the prediction-distance
+The run with seed 137 passed the prediction-distance
 criterion at 1 of 50 draws; 20 candidate evaluations were nonfinite. The
 30 finite distances had median 4170.95 and maximum $8.72\times10^{22}$.
 Among the six draws inside both scaler boxes, five were finite (distances

@@ -50,8 +50,7 @@ is active, the shell is Bash, and the current folder is `cocoa/Cocoa/`.
 > $|\sigma(R) - 1| \le 10^{-3}$ and the patch at $10^{-7}$. The precise
 > stopping point moves this survey's galaxy clustering and galaxy-galaxy
 > lensing predictions: on stock CAMB the 3x2pt and 2x2pt references move by
-> $\Delta\chi^2 = 0.76$ and $0.75$ (measured 2026-11-04), beyond the 0.2
-> limit, while cosmic shear moves by 0.009.
+> $\Delta\chi^2 = 0.76$ and $0.75$, beyond the 0.2 limit, while cosmic shear moves by 0.009.
 >
 > `export PATCH_CAMB_HALOFIT_TOLERANCE=1` is set by default in
 > `set_installation_options.sh`, so a fresh installation has the patched
