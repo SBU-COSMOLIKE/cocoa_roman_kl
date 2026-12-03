@@ -53,9 +53,17 @@ REFERENCE_FILE = os.path.join(FROZEN_DIR, "reference_chi2.json")
 # holds external_modules/code/cosmolike_core) so it works before
 # start_cocoa.sh's python-path setup runs; insert(0, ...) puts the folder
 # first on Python's module search path.
-_CORE_DIR = os.path.abspath(os.path.join(
-    TESTS_DIR, "..", "..", "..", "external_modules", "code",
-    "cosmolike_core"))
+_CORE_DIR = os.path.abspath(
+    os.path.join(
+        TESTS_DIR,
+        "..",
+        "..",
+        "..",
+        "external_modules",
+        "code",
+        "cosmolike_core",
+    ),
+)
 if _CORE_DIR not in sys.path:
     sys.path.insert(0, _CORE_DIR)
 import cocoa_testing as _cct
@@ -143,14 +151,41 @@ HIGH_ACCURACY_LIKELIHOOD = {
 # kmax_boltzmann and camb kmax are one physical cutoff seen from the two
 # sides, so the scan moves them together.
 ACCURACY_KNOBS = [
-    ("accuracyboost -> 3", {"accuracyboost": 3.0}, {}),
-    ("accuracyboost -> 5 (stress)", {"accuracyboost": 5.0}, {}),
-    ("internal_accuracyboost 1->2", {"internal_accuracyboost": 2.0}, {}),
-    ("integration_accuracy -> 10", {"integration_accuracy": 10}, {}),
-    ("kmax_boltzmann -> 40 + camb kmax -> 50",
-     {"kmax_boltzmann": 40.0}, {"kmax": 50.0}),
-    ("camb AccuracyBoost -> 2", {}, {"AccuracyBoost": 2.0}),
-    ("camb k_per_logint -> 50", {}, {"k_per_logint": 50}),
+    (
+        "accuracyboost -> 3",
+        {"accuracyboost": 3.0},
+        {},
+    ),
+    (
+        "accuracyboost -> 5 (stress)",
+        {"accuracyboost": 5.0},
+        {},
+    ),
+    (
+        "internal_accuracyboost 1->2",
+        {"internal_accuracyboost": 2.0},
+        {},
+    ),
+    (
+        "integration_accuracy -> 10",
+        {"integration_accuracy": 10},
+        {},
+    ),
+    (
+        "kmax_boltzmann -> 40 + camb kmax -> 50",
+        {"kmax_boltzmann": 40.0},
+        {"kmax": 50.0},
+    ),
+    (
+        "camb AccuracyBoost -> 2",
+        {},
+        {"AccuracyBoost": 2.0},
+    ),
+    (
+        "camb k_per_logint -> 50",
+        {},
+        {"k_per_logint": 50},
+    ),
 ]
 
 # The N-random-models check (test_ax99_nmodels in data_vector/

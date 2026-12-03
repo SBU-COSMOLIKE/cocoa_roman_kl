@@ -44,8 +44,16 @@ dv_KL = np.loadtxt('Roman_Ntomo10_KL.datavector', usecols=(1))
 size_KL = len(dv_KL)
 datav[:size_KL] = dv_KL
 mask[:size_KL] = 1
-np.savetxt('roman_kl.datavector', np.column_stack((index, datav)), fmt='%d %1.6e')
-np.savetxt('roman_kl.mask', np.column_stack((index, mask)), fmt='%d %1.1f')
+np.savetxt(
+    'roman_kl.datavector',
+    np.column_stack((index, datav)),
+    fmt='%d %1.6e',
+)
+np.savetxt(
+    'roman_kl.mask',
+    np.column_stack((index, mask)),
+    fmt='%d %1.1f',
+)
 
 cov_fname = 'Roman_ssss_cov_Ncl20_Ntomo10'
 # each input line split into its 10 columns, kept as text so the copied
@@ -69,7 +77,21 @@ for r in rows:
 
 # placeholder ell and tomographic-bin columns of the padding lines; the
 # likelihood reads only i, j and the last two columns
-ell1, ell2, tomo1, tomo2, tomo3, tomo4 = (1.0, 1.0, 0, 0, 0, 0)
+(
+    ell1,
+    ell2,
+    tomo1,
+    tomo2,
+    tomo3,
+    tomo4,
+) = (
+    1.0,
+    1.0,
+    0,
+    0,
+    0,
+    0,
+)
 def fmt_float(x: float) -> str:
     """Format one number as the covariance file does: 6 decimals, exponent form."""
     return f"{float(x):.6e}"
@@ -84,9 +106,13 @@ with open(out_fname, 'w') as f:
                 f.write(' '.join(data[key]) + '\n')
             else:
                 if j != i:
-                    f.write(f'{i:d} {j:d} {fmt_float(ell1)} {fmt_float(ell2)} {tomo1:d} {tomo2:d} {tomo3:d} {tomo4:d} ' +
-                            f'{fmt_float(0.0)} {fmt_float(0.0)}\n')
+                    f.write(
+                        f'{i:d} {j:d} {fmt_float(ell1)} {fmt_float(ell2)} {tomo1:d} {tomo2:d} {tomo3:d} {tomo4:d} ' +
+                            f'{fmt_float(0.0)} {fmt_float(0.0)}\n',
+                    )
                 else:
-                    f.write(f'{i:d} {j:d} {fmt_float(ell1)} {fmt_float(ell2)} {tomo1:d} {tomo2:d} {tomo3:d} {tomo4:d} ' +
-                            f'{fmt_float(1.0)} {fmt_float(0.0)}\n')
+                    f.write(
+                        f'{i:d} {j:d} {fmt_float(ell1)} {fmt_float(ell2)} {tomo1:d} {tomo2:d} {tomo3:d} {tomo4:d} ' +
+                            f'{fmt_float(1.0)} {fmt_float(0.0)}\n',
+                    )
 

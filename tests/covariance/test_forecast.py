@@ -54,6 +54,8 @@ def test_forecast_adapter(tmp_path):
     # clustering blocks of 20 angular bins) and the Fourier
     # layout (55 + 45 + 10 blocks of 20 bands).
     check_project_forecast(
-        interface=ci, survey=survey, expected_sizes=(3300, 2200),
+        interface=ci,
+        survey=survey,
+        expected_sizes=(3300, 2200),
         directory=tmp_path,
     )

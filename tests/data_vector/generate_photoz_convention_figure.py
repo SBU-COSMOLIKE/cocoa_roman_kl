@@ -38,11 +38,21 @@ import cocoa_testing_figures as figs
 
 if __name__ == "__main__":
     figs.photoz_convention_figures(
-        u, out_dir=FIGURES, kind="fourier",
+        u,
+        out_dir=FIGURES,
+        kind="fourier",
         # 10 source bins, 20 log-spaced bands between the two
         # multipole values, the scale-cut mask of the frozen contract, and
         # the (rows, columns) panel grid the source pairs fill
-        ntomo=10, nlen=20, x_min=20.0, x_max=4000.0,
-        mask_file=os.path.join(TESTS, "frozen", "data",
-                               "roman_kl.mask"),
-        grid=(8, 7))
+        ntomo=10,
+        nlen=20,
+        x_min=20.0,
+        x_max=4000.0,
+        mask_file=os.path.join(
+            TESTS,
+            "frozen",
+            "data",
+            "roman_kl.mask",
+        ),
+        grid=(8, 7),
+    )

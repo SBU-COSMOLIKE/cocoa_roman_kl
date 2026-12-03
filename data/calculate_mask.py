@@ -42,7 +42,10 @@ def nblocks(ggl_exclude):
   """
   return N_SHEAR + (N_LENS * N_SRC - len(ggl_exclude)) + N_LENS
 
-def save_mask(filename, mask):
+def save_mask(
+    filename,  # output path relative to the working directory
+    mask,  # one zero or one per data-vector entry
+):
   """Write one mask file: "index value" lines, the value printed as 1.0 or 0.0.
 
   np.column_stack pairs the entry indices 0, 1, 2, ... with the mask
@@ -55,9 +58,11 @@ def save_mask(filename, mask):
   Returns:
     nothing; the file is overwritten.
   """
-  np.savetxt(filename,
-    np.column_stack((np.arange(0, len(mask)), mask)),
-    fmt='%d %1.1f')
+  np.savetxt(
+      filename,
+      np.column_stack((np.arange(0, len(mask)), mask)),
+      fmt='%d %1.1f',
+  )
 
 # ---- 2200 entries = 110 blocks x 20 bands
 # ggl_exclude of the likelihood yamls: the list comprehension gives [i, j]

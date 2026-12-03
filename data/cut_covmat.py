@@ -29,4 +29,9 @@ cov = cov[:ndim, :ndim]
 newline = ' '.join(first_line[1:ndim+1])
 
 # np.savetxt writes the kept names back as a "# ..." header line
-np.savetxt(output_fname, cov, header=newline, comments='#')
+np.savetxt(
+    output_fname,
+    cov,
+    header=newline,
+    comments='#',
+)

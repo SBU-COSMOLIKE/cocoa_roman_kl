@@ -62,5 +62,8 @@ from cosmolike_notebook_utils.covariance.command_line import run_covariance
 # cluster adapter's) and writes one .npz archive.
 if __name__ == "__main__":
     run_covariance(
-        interface=ci, survey=survey, default_space="fourier", joint=False,
+        interface=ci,
+        survey=survey,
+        default_space="fourier",
+        joint=False,
     )

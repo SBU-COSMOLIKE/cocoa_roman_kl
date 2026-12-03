@@ -56,4 +56,8 @@ from cocoa_hybrid_sampling import run
 # __name__ equals "__main__" only when this file runs as a script, so
 # importing it starts nothing
 if __name__ == "__main__":
-    run(mode="profile", project=project, example=1)
+    run(
+        mode="profile",
+        project=project,
+        example=1,
+    )
