@@ -178,18 +178,18 @@ The frozen configurations, the accuracy checks A0-A6, the cosmic-shear
 hybrid-emulator benchmark and the default tier of the FoM convergence
 check use the CAMB settings of the examples (`EXAMPLE_EVALUATE1.yaml`
 and `EXAMPLE_EVALUATE2.yaml`, which agree). The [N-random-models
-check](#nmodels_check) reads `EXAMPLE_EVALUATE2.yaml` but replaces its
-CAMB settings with the shared baseline of that check. The high-accuracy
+check](#nmodels_check) reads `EXAMPLE_EVALUATE2.yaml` with its CAMB
+settings unchanged. The high-accuracy
 side of the accuracy and N-random-models checks raises both to
 `AccuracyBoost` 2, `k_per_logint` 50 and `kmax` 50 Mpc⁻¹. The examples
-already use `k_per_logint` 50, so the accuracy checks leave the transfer
-sampling unchanged; the N-random-models check raises it from 10 to 50.
+already use `k_per_logint` 50, so the high-accuracy side leaves the
+transfer sampling unchanged.
 
-| Setting | Examples and benchmark | N-random-models check |
-| --- | ---: | ---: |
-| `AccuracyBoost` | 1.05 | 1.05 |
-| `k_per_logint` | 50 | 10 |
-| `kmax` (Mpc⁻¹) | 10 | 10 |
+| Setting | Examples and benchmark |
+| --- | ---: |
+| `AccuracyBoost` | 1.05 |
+| `k_per_logint` | 50 |
+| `kmax` (Mpc⁻¹) | 10 |
 
 ### The CFASTPT vs FASTPT comparison (`test_matter_power.py`, tests 15-17) <a name="cfastpt_fastpt"></a>
 

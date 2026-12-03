@@ -8,6 +8,17 @@ likelihood:
     # path: the folder with this project's data (the .dataset file and the files it names)
     path: ./external_modules/data/roman_kl
 
+    # numerical accuracy
+    # the options below are used only when use_emulator: 0 or 2
+    # integration_accuracy: how many quadrature nodes the line-of-sight integrals use.
+    # Each C_ell is an integral over comoving distance, computed as a weighted sum of the
+    # integrand at fixed Gauss-Legendre nodes. This integer is a level on a ladder of
+    # base node counts; every probe uses the same level, on its own ladder (cosmic
+    # shear: 0 -> 96, 1 -> 128, 2 -> 256, 3 -> 512, ...; galaxy-galaxy lensing: 0 -> 64,
+    # then the same). More nodes = more accurate, slower. accuracyboost, the global
+    # knob for CosmoLike's tables, does not change these node counts
+    integration_accuracy: 1
+
     # diagnostics
     # print_datavector_file: where the data vector is written;
     # used only when print_datavector: True
@@ -165,13 +176,13 @@ theory:
       # Not raised in this project: its apparent ~0.8 chi2 sensitivity cannot be separated
       # from the CosmoLike accuracyboost integration jitter, and raising it is
       # expensive
-      AccuracyBoost: 1.1
+      AccuracyBoost: 1.05
       # lens_potential_accuracy: raises CAMB's max_eta_k for lensed C_l; it also moves
       # the matter power at the 7e-4 level
       lens_potential_accuracy: 1.0
       # kmax: floor of the transfer-function k range [1/Mpc]; the likelihood raises the
       # effective value to kmax_boltzmann x accuracyboost when that is larger
-      kmax: 7.5
+      kmax: 10
       # k_per_logint: transfer-function k samples per log interval (0 = CAMB's optimized spacing)
       # 50 in this project: the tests/ accuracy scan shows that 10 carries ~0.26 of
       # chi2 error in 3x2pt, converged by 25-50, and the knob is cheap
