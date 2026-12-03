@@ -49,7 +49,7 @@ kinematic-lensing project (roman_kl) runs and what it measured.
     14. [The non-Limber radial grid](#nonlimber_grid)
 3. [Hybrid-emulator accuracy test](#hybrid-emulator-accuracy-test)
     1. [Reading the comparison results](#emulator_results)
-    2. [Emulator training range](#emulator_training_range)
+    2. [Analysis and emulator bounds](#emulator_training_range)
     3. [Saved comparison figures](#emulator_figures)
     4. [Running E5 and the MPI comparison](#emulator_running)
     5. [Regenerating the saved reference](#fisher_reference_regeneration)
@@ -612,7 +612,7 @@ Fisher switch to tolerance 0 changes nothing (test 3 checks that bit
 for bit).
 
 The production cap is `lmax_nonlimber: 200`, judged on 25 models drawn
-across the examples' prior box ($\Omega_m$ in $[0.2, 0.5]$,
+across the prior box used for this scan ($\Omega_m$ in $[0.2, 0.5]$,
 $w_0 + w_a$ in $[-3, -0.01]$; seed base 137) with the examples'
 amplitude cut, and 5 held models with $\Omega_m$, $A_s$ and the lens
 biases at the fiducial. The amplitude cut keeps the ratio
@@ -703,8 +703,9 @@ routes, so only the emulated matter power spectra differ in them.
 [compare_emulator_camb.py](../compare_emulator_camb.py) compares the candidate
 matter-spectrum emulator with fresh CAMB predictions at the saved 50
 broad and 25 focused cosmologies. Its saved [benchmark](../fisher_reference/)
-supplies the nuisance point, mask and covariance, enforces
-$0.2<\Omega_m<0.5$, and fixes $\sum m_\nu=0.06$ eV. Both routes use plain
+supplies the nuisance point, mask and covariance. The comparison imposes
+$0.2<\Omega_m<0.475$ and $0.89\le n_s\le1.04$, with $\sum m_\nu=0.06$ eV.
+Both routes use plain
 `mead2020`. This example uses the total-matter
 3x2pt predictions with `include_HOD_GX=0` and `include_halo_IA=0`, so the
 hybrid route's approximate cold-matter spectrum does not enter these means.
@@ -801,11 +802,16 @@ $\chi^2=73515.91$. These results do not establish the error near a forecast
 posterior or justify changing the production theory defaults.
 
 <!-- hybrid-emulator figure -->
-### Emulator training range <a name="emulator_training_range"></a>
+### Analysis and emulator bounds <a name="emulator_training_range"></a>
+
+Each comparison intersects the sampled priors with the analysis limits
+below and the emulator support cuts. Archived points and plots retain the
+ranges recorded when they were generated.
 
 | Parameter | Range |
 | --- | --- |
-| Total matter density | 0.2 < Ωm < 0.5 |
+| Total matter density | 0.2 < Ωm < 0.475 |
+| Scalar spectral index | 0.89 ≤ nₛ ≤ 1.04, within the example prior |
 | Primordial amplitude | 1 < 10⁹ Aₛ ≤ 3.5 |
 | Hubble constant | H₀ < 85 km/s/Mpc |
 | Present dark-energy equation of state in CPL | w₀ > −2 |
