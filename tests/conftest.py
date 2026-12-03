@@ -12,7 +12,7 @@ of the comparison sweeps:
                   scale-cut mask: "frozen" (the default) keeps the mask
                   of each frozen configuration, "ones" keeps every entry.
 
-The implementation lives in cosmolike_core/cocoa_testing/
+The implementation lives in cosmolike_core/shared_test_units/
 (conftest_addoption, conftest_configure), bound here the same way
 cocoa_test_utils.py binds the test harness; the --mask choices come from
 this project's harness (its fastpt_masks tuple).
@@ -32,7 +32,7 @@ def pytest_addoption(parser):
     """Register --high and --mask on pytest's parser.
 
     The shared implementation and its documentation live in
-    cocoa_testing.conftest_addoption.
+    shared_test_units.conftest_addoption.
 
     Arguments:
       parser = pytest's option parser (supplied by pytest).
@@ -51,7 +51,7 @@ def pytest_configure(config):
     methods cannot receive pytest fixtures, so they read the environment
     (with the defaults "0" and "frozen", which a run outside pytest
     also gets). The implementation lives in
-    cocoa_testing.conftest_configure.
+    shared_test_units.conftest_configure.
 
     Arguments:
       config = pytest's configuration object (supplied by pytest).

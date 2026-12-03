@@ -48,7 +48,7 @@ import cocoa_test_utils as u
 #
 #     python -m pytest ./projects/roman_kl/tests/data_vector
 
-# The shared factory (cosmolike_core/cocoa_testing_suites.py) builds
+# The shared factory (cosmolike_core/shared_test_units/suites.py) builds
 # the chi2 + race test class for one frozen example; assigning its
 # return value to the usual module-level name is what makes pytest
 # collect it here, under the original test class names. The numbers name the
@@ -98,7 +98,7 @@ TestExample1CosmicShear = u.example_suite(
 #
 #     python -m pytest ./projects/roman_kl/tests/data_vector
 
-# The shared factory (cosmolike_core/cocoa_testing_suites.py) builds
+# The shared factory (cosmolike_core/shared_test_units/suites.py) builds
 # the chi2 + race test class for one frozen example; assigning its
 # return value to the usual module-level name is what makes pytest
 # collect it here, under the original test class names. The numbers name the
@@ -141,7 +141,7 @@ TestExample2ThreeXTwo = u.example_suite(
 #
 #     python -m pytest ./projects/roman_kl/tests/data_vector
 
-# The shared factory (cosmolike_core/cocoa_testing_suites.py) builds
+# The shared factory (cosmolike_core/shared_test_units/suites.py) builds
 # the chi2 + race test class for one frozen example; assigning its
 # return value to the usual module-level name is what makes pytest
 # collect it here, under the original test class names. The numbers name the
