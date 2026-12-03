@@ -337,5 +337,5 @@ class TestHybridEmulator(unittest.TestCase):
 # idle under pytest. unittest.main runs every test method of the
 # classes above and prints one line per method (verbosity=2).
 
-if __name__ == "__main__":
+if "__main__" == __name__:
     unittest.main(verbosity=2)

@@ -60,7 +60,7 @@ from cosmolike_notebook_utils.covariance.command_line import run_covariance
 # computes G, SSC, cNG and total (Fourier space unless the yaml chooses
 # real space; joint=False selects the galaxy/shear layout, True is the
 # cluster adapter's) and writes one .npz archive.
-if __name__ == "__main__":
+if "__main__" == __name__:
     run_covariance(
         interface=ci,
         survey=survey,

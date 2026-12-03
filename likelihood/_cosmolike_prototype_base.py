@@ -249,7 +249,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
         "pk_z_refinement",
         1,
     )
-    if not (float(zref) == int(zref) and int(zref) >= 1):
+    if not (float(zref) == int(zref) and 1 <= int(zref)):
       raise LoggedError(
           self.log,
           "pk_z_refinement = %s: must be a positive "
@@ -484,7 +484,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     # hybrid, trained emulators supply them (the EXAMPLE_EMUL2 yamls); 1 =
     # emulators would supply the whole data vector, a mode this Fourier
     # project does not complete (get_datavector returns 0.0 for it)
-    if self.use_emulator == 1:
+    if 1 == self.use_emulator:
       ci.init_redshift_distributions_from_files(
           lens_multihisto_file=self.lens_file,
           lens_ntomo=int(self.lens_ntomo),
@@ -588,7 +588,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
           self.data_vector_file,
       )
 
-      if (int(self.IA_model) == 0) and (int(self.IA_code) == 1):
+      if (0 == int(self.IA_model)) and (1 == int(self.IA_code)):
         # NLA needs no Python FAST-PT tables: use the C path (IA_code 0),
         # so get_requirements does not request the fastpt theory block
         self.IA_code = 0
@@ -602,7 +602,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
           ia_code = int(self.IA_code),
       )
 
-      if self.probe != "xi":
+      if "xi" != self.probe:
         # bias_model = one model code per galaxy-bias term, in the order
         # [b1, b2, bs2, b3, bmag, bK] (cosmolike bias.h): 0 = one amplitude
         # per lens bin; the yamls set b3 to 1 (B3_FROM_B1, b3 follows from
@@ -611,7 +611,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
 
       # non_linear_emul = 1: EuclidEmulator2 corrects the nonlinear power
       # (set_cosmo_related); the emulator object is built once, here
-      if self.non_linear_emul == 1:
+      if 1 == self.non_linear_emul:
         self.emulator = ee2.PyEuclidEmulator()
 
       # external_baryon_suppression = 1: the bfmt theory block supplies the
@@ -685,12 +685,12 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     Returns:
       a dict {product name: options or None}, Cobaya's requirement format.
     """
-    if self.use_emulator == 1:
-      if self.probe == "xi":
+    if 1 == self.use_emulator:
+      if "xi" == self.probe:
         return {
           'ss': None
         }
-      elif self.probe == "3x2pt":
+      elif "3x2pt" == self.probe:
         return {
             "H0": None,
             'ss': None,
@@ -700,12 +700,12 @@ class _cosmolike_prototype_base(DataSetLikelihood):
             "z": self.z_interp_1D 
           }, # in Mpc
         }
-      elif self.probe == "xi_gg":
+      elif "xi_gg" == self.probe:
         return {
           'ss': None,
           'gg': None
         }
-      elif self.probe == "xi_ggl":
+      elif "xi_ggl" == self.probe:
         return {
             "H0": None,
             'ss': None,
@@ -714,7 +714,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
             "z": self.z_interp_1D
           }, # in Mpc
         }
-      elif self.probe == "2x2pt":
+      elif "2x2pt" == self.probe:
         return {
             "H0": None,
             'sg': None,
@@ -723,7 +723,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
             "z": self.z_interp_1D 
           }, # in Mpc
         }
-    elif self.use_emulator == 2:
+    elif 2 == self.use_emulator:
       _requirements_ = {
           "As": None,
           "H0": None,
@@ -743,10 +743,10 @@ class _cosmolike_prototype_base(DataSetLikelihood):
       }
       # IA_code = 1: the Python FAST-PT theory block supplies the
       # intrinsic-alignment and one-loop galaxy-bias tables
-      if (self.IA_code == 1):
+      if (1 == self.IA_code):
         _requirements_["IA_PS"] = None
         _requirements_["bias_PS"] = None
-      if self.non_linear_emul == 1:
+      if 1 == self.non_linear_emul:
         _requirements_["omegab"] = None
         _requirements_["mnu"] = None
         _requirements_["w"] = None
@@ -791,10 +791,10 @@ class _cosmolike_prototype_base(DataSetLikelihood):
           }
       # IA_code = 1: the Python FAST-PT theory block supplies the
       # intrinsic-alignment and one-loop galaxy-bias tables
-      if (self.IA_code == 1):
+      if (1 == self.IA_code):
         _requirements_["IA_PS"] = None
         _requirements_["bias_PS"] = None
-      if self.non_linear_emul == 1:
+      if 1 == self.non_linear_emul:
         _requirements_["omegab"] = None
         _requirements_["mnu"] = None
         _requirements_["w"] = None
@@ -843,7 +843,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
       LoggedError for a non_linear_emul other than 1 or 2.
     """
     h = self.provider.get_param("H0")/100.0
-    if not (self.use_emulator == 1):
+    if not (1 == self.use_emulator):
       PKL  = self.provider.get_Pk_interpolator(
           ("delta_tot", "delta_tot"),
           nonlinear=False,
@@ -859,7 +859,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
                           h**3,
                       )
 
-      if self.non_linear_emul == 1:
+      if 1 == self.non_linear_emul:
         params = {
             'Omm'  : self.provider.get_param("omegam"),
             'As'   : self.provider.get_param("As"),
@@ -875,7 +875,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
         # 10^0.973 h/Mpc), then interpolated in log10 k onto the table grid
         kbt, tmp_bt = ee2.get_boost2(
             params,
-            self.z_interp_2D[self.z_interp_2D < 10.0],
+            self.z_interp_2D[10.0 > self.z_interp_2D],
             self.emulator,
             10**np.linspace(
                 -2.0589,
@@ -894,9 +894,9 @@ class _cosmolike_prototype_base(DataSetLikelihood):
         )(self.log10k_interp_2D-np.log10(h)) #h/Mpc
         # below EE2's lowest k the boost is 1 (ln B = 0); above its highest
         # k the linear extrapolation of ln B in log10 k continues
-        tmp[:,10**(self.log10k_interp_2D-np.log10(h)) < 8.73e-3] = 0.0
+        tmp[:,8.73e-3 > 10**(self.log10k_interp_2D-np.log10(h))] = 0.0
         lnbt = np.zeros((self.len_z_interp_2D, self.len_log10k_interp_2D))
-        lnbt[self.z_interp_2D < 10.0, :] = tmp
+        lnbt[10.0 > self.z_interp_2D, :] = tmp
         # start from CAMB's Halofit, which covers every redshift, ...
         lnPNL = self.provider.get_Pk_interpolator(
             ("delta_tot", "delta_tot"),
@@ -911,7 +911,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
         # condition picks, row by row, the emulated or the Halofit table,
         # and ravel(order='F') flattens the result back with z fastest
         lnPNL = np.where(
-            (self.z_interp_2D<10)[:,None],
+            (10 > self.z_interp_2D)[:,None],
             lnPL.reshape(
                 self.len_z_interp_2D,
                 self.len_log10k_interp_2D,
@@ -925,7 +925,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
         ).ravel(
             order='F',
         )
-      elif self.non_linear_emul == 2:
+      elif 2 == self.non_linear_emul:
         lnPNL = self.provider.get_Pk_interpolator(
             ("delta_tot", "delta_tot"),
             nonlinear=True,
@@ -989,7 +989,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
           )
           raise ValueError("Missing or inconsistent baryon suppression rows") from error
         expected_shape = (self.len_z_interp_2D, self.len_log10k_interp_2D)
-        valid_factors = np.isfinite(factors) & (factors > 0)
+        valid_factors = np.isfinite(factors) & (0 < factors)
         if factors.shape != expected_shape or not np.all(valid_factors):
           self.log.warning(
               "Baryon suppression must be finite and positive at all %s grid nodes; got %s",
@@ -1027,7 +1027,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
       # key (cosmology.random). FPTIA rows: ten intrinsic-alignment terms,
       # then k [h/Mpc] (row -2) and P_lin (row -1), one column per k;
       # FPTbias ends with the same two rows.
-      if int(self.IA_code) == 1:
+      if 1 == int(self.IA_code):
         FPTIA, FPTIA_kcut  = self.provider.get_IA_PS()
         FPTbias, sigma4    = self.provider.get_bias_PS()
         FPT_kmin, FPT_kmax = FPTIA[-2,0], FPTIA[-2,-1]
@@ -1089,7 +1089,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     Returns:
       (omegan2, lnPL_cb): a float and a numpy array of lnPL's shape.
     """
-    if self.use_emulator == 2:
+    if 2 == self.use_emulator:
       mnu = self.provider.get_param("mnu")
       omegan2 = mnu*(3.046/3.0)**0.75/94.0708
     else:
@@ -1136,7 +1136,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     ci.set_nuisance_shear_calib(
         M=[params.get(p,0) for p in [survey+"_M"+str(i+1) for i in range(ntomo)]],
     )
-    if not (self.use_emulator == 1):
+    if not (1 == self.use_emulator):
       if self.external_nz_modeling: 
         # n(z) is sent at every evaluation, so a user function can change
         # it per point (for example to add outliers): copy the stored
@@ -1193,7 +1193,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
       nothing; changes the nuisance state behind ci.
     """
     ntomo = self.lens_ntomo
-    if not (self.use_emulator == 1):
+    if not (1 == self.use_emulator):
       ci.set_nuisance_bias(
           B1=[params.get(p,1) for p in [survey+"_B1_"+str(i+1) for i in range(ntomo)]],
           B2=[params.get(p,0) for p in [survey+"_B2_"+str(i+1) for i in range(ntomo)]],
@@ -1284,7 +1284,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
       (internal_get_datavector). use_emulator = 1 raises LoggedError:
       the emulator data-vector path is not implemented in this project.
     """
-    if self.use_emulator == 1:
+    if 1 == self.use_emulator:
       # The emulator data-vector path was never ported to this project:
       # returning a placeholder here would feed a zero data vector to the
       # likelihood, so refuse the mode instead.
@@ -1327,7 +1327,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
         params.get(p,0)
         for p in [survey+"_PM"+str(i+1) for i in range(self.lens_ntomo)]
     ]
-    if self.probe not in ("xi", "xi_gg") and not all(v == 0 for v in PM):
+    if self.probe not in ("xi", "xi_gg") and not all(0 == v for v in PM):
       self.set_lens_related(**params)
       self.set_cosmo_related()
     self.set_source_related(**params)
@@ -1337,12 +1337,12 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     total_size = int(np.sum(sizes))
     dv = np.zeros(total_size, dtype='float64') 
     
-    if self.probe == "xi":
+    if "xi" == self.probe:
       tmp = self.provider.get_cosmic_shear()
       if (len(tmp) != sizes[0]):
         raise ValueError(f'Incompatible Sizes (Emulator Cosmic Shear)')
       dv[0:sizes[0]] = tmp[0:sizes[0]]
-    elif self.probe == "xi_ggl":
+    elif "xi_ggl" == self.probe:
       tmp1 = self.provider.get_cosmic_shear()
       tmp2 = self.provider.get_ggl()
       if (len(tmp1) != sizes[0] or 
@@ -1355,7 +1355,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
       istart = sizes[0]
       iend = sizes[0]+sizes[1]
       dv[istart:iend] = tmp2[0:sizes[1]]
-    elif self.probe == "3x2pt":
+    elif "3x2pt" == self.probe:
       tmp1 = self.provider.get_cosmic_shear()
       tmp2 = self.provider.get_ggl()
       tmp3 = self.provider.get_wtheta()
@@ -1374,7 +1374,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
       istart = sizes[0]+sizes[1]
       iend = sizes[0]+sizes[1]+sizes[2]
       dv[istart:iend] = tmp3[0:sizes[2]]
-    elif self.probe == "xi_gg":
+    elif "xi_gg" == self.probe:
       tmp1 = self.provider.get_cosmic_shear()
       tmp3 = self.provider.get_wtheta()
       if (len(tmp1) != sizes[0] or 
@@ -1387,7 +1387,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
       istart = sizes[0]+sizes[1]
       iend = sizes[0]+sizes[1]+sizes[2]
       dv[istart:iend] = tmp3[0:sizes[2]]
-    elif self.probe == "2x2pt": 
+    elif "2x2pt" == self.probe:
       tmp2 = self.provider.get_ggl()
       tmp3 = self.provider.get_wtheta()
       if (len(tmp2) != sizes[1] or
@@ -1404,7 +1404,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
       raise ValueError(f'Unknown probe')
 
     if not self.use_baryon_pca: 
-      if not all(v == 0 for v in PM):
+      if not all(0 == v for v in PM):
         dv = ci.compute_add_fpm_3x2pt_real_any_order(datavector=dv,
                                                      force_exclude_pm=0)
       else:
@@ -1415,7 +1415,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
           params.get(p,0)
           for p in [survey+"_BARYON_Q"+str(i+1) for i in range(self.npcs)]
       ]
-      if not all(v == 0 for v in PM):
+      if not all(0 == v for v in PM):
         dv = ci.compute_add_fpm_3x2pt_real_any_order_with_pcs(
             datavector=dv,
             Q=Q,
@@ -1468,7 +1468,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
       list of floats the interface returns (get_datavector converts it).
     """
     self.set_cosmo_related()
-    if self.probe != "xi":
+    if "xi" != self.probe:
       self.set_lens_related(**params)
     self.set_source_related(**params)
     
