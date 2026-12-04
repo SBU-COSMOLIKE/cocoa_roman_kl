@@ -1144,6 +1144,7 @@ prediction distances, with one probe changed at a time.
   value within 5%.
 
 Switching clustering to FKEM with cap 225 gives $`\Delta\chi^2=0.43`$.
+[Saved fiducial comparison](figures/nonlimber_lowrank_fiducial.json)
 Each test verifies an exact return to SVD and unchanged shear and
 galaxy–shear blocks.
 

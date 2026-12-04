@@ -1,0 +1,10 @@
+{
+  "command": "python -m pytest -s -v projects/roman_kl/tests/data_vector/test_nonlimber.py::TestNonLimberLowrankGG",
+  "configuration": "frozen example2, NLA, HMCode2020, N_eff 3.046",
+  "comparison": "SVD rank 2, clustering cap 4000; FKEM cap 225; galaxy-shear cap 225",
+  "openmp_threads": 4,
+  "blas_threads": 1,
+  "delta_chi2": 0.4320983,
+  "stored_regression_target": 0.4320984,
+  "test_passed": true
+}
