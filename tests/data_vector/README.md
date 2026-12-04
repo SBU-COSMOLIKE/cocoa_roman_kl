@@ -89,13 +89,13 @@ measured.
 Use Bash in the main `cocoa/Cocoa/` directory with the Cocoa Conda
 environment activated.
 
-**Step :one:**: Load Cocoa.
+**Step 1:** Load Cocoa.
 
 ```bash
 source start_cocoa.sh
 ```
 
-**Step :two:**: Set four OpenMP threads and one BLAS thread.
+**Step 2:** Set four OpenMP threads and one BLAS thread.
 
 - Linux
 
@@ -109,7 +109,7 @@ source start_cocoa.sh
         OMP_PROC_BIND=disabled OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
         OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 
-**Step :three:**: Run the data-vector tests.
+**Step 3:** Run the data-vector tests.
 
 ```bash
 python -m pytest -s -v projects/roman_kl/tests/data_vector
@@ -156,13 +156,13 @@ The script redraws the native figure from `$run_dir/native` and gives
 refinement `$run_dir/native/native_integration_selection.txt`. To
 redraw after the job, replace `JOB_ID` with the ID printed by `sbatch`.
 
-**Step :one:**: Redraw the native integration figure:
+**Step 1:** Redraw the native integration figure:
 
 ```bash
 python projects/roman_kl/tests/data_vector/test_accuracy.py --redraw-native projects/roman_kl/chains/mpi_accuracy/JOB_ID/native
 ```
 
-**Step :two:**: Redraw the refined cost figure:
+**Step 2:** Redraw the refined cost figure:
 
 ```bash
 python projects/roman_kl/tests/data_vector/test_accuracy.py diagnose --replot projects/roman_kl/chains/mpi_accuracy/JOB_ID/cost_refined
@@ -314,14 +314,14 @@ calculation doubles both FAST-PT grid boosts, from 1 to 2.
 | 3×2pt | 0.18 | 0.17 |
 | 2×2pt | 1.2×10⁻⁵ | 1.1×10⁻⁵ |
 
-**Step :one:**: Compare the two implementations at the default CAMB and CosmoLike settings.
+**Step 1:** Compare the two implementations at the default CAMB and CosmoLike settings.
 
 ```bash
 python -m pytest -s -v projects/roman_kl/tests/data_vector/test_matter_power.py \
   -k "TestCfastptVsFastptSweep"
 ```
 
-**Step :two:**: Repeat the comparison with the higher accuracy settings.
+**Step 2:** Repeat the comparison with the higher accuracy settings.
 
 ```bash
 python -m pytest -s -v projects/roman_kl/tests/data_vector/test_matter_power.py \
@@ -360,7 +360,7 @@ cosmologies with the frozen survey mask.
 [Cosmic shear values](figures/nonlinear_example1.txt) ·
 [3×2pt values](figures/nonlinear_example2.txt)
 
-**Step :one:**: From the activated `Cocoa/` directory, run both probes with
+**Step 1:** From the activated `Cocoa/` directory, run both probes with
 the frozen survey mask.
 
 ```bash
@@ -373,7 +373,7 @@ retain $`\Omega_m`$, $`n_s`$, $`10^9 A_s`$ and both distances for each
 cosmology. The `--mask=ones` option repeats the check with every
 data-vector element and writes a separate pair of tables under `ones/`.
 
-**Step :two:**: Redraw the prediction distances from the two saved tables.
+**Step 2:** Redraw the prediction distances from the two saved tables.
 
 ```bash
 python projects/roman_kl/tests/data_vector/test_matter_power.py \
@@ -675,7 +675,7 @@ Use Bash in the main `cocoa/Cocoa/` directory with Cocoa loaded
 (`source start_cocoa.sh`). The broad-prior timing comparison requires
 eight OpenMP threads and one BLAS thread.
 
-**Step :one:**: Set eight OpenMP threads and one BLAS thread.
+**Step 1:** Set eight OpenMP threads and one BLAS thread.
 
 - Linux
 
@@ -689,13 +689,13 @@ eight OpenMP threads and one BLAS thread.
         OMP_PROC_BIND=disabled OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
         OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 
-**Step :two:**: Check the MCMC settings on the four focused probe and IA combinations.
+**Step 2:** Check the MCMC settings on the four focused probe and IA combinations.
 
 ```bash
 python -m pytest -s -v projects/roman_kl/tests/data_vector/test_accuracy.py -k focused_native_accuracy
 ```
 
-**Step :three:**: Measure the targeted tail errors and native costs.
+**Step 3:** Measure the targeted tail errors and native costs.
 
 ```bash
 python -m pytest -s -v projects/roman_kl/tests/data_vector/test_accuracy.py::TestNativeIntegrationAccuracy
@@ -704,7 +704,7 @@ python -m pytest -s -v projects/roman_kl/tests/data_vector/test_accuracy.py::Tes
 The check writes the six per-likelihood tables, `native_integration_selection.txt`
 and `native_integration_candidates.png` in `projects/roman_kl/chains/native_integration`.
 
-**Step :four:**: Redraw the broad-prior figure from a saved selection table.
+**Step 4:** Redraw the broad-prior figure from a saved selection table.
 
 ```bash
 python projects/roman_kl/tests/data_vector/test_accuracy.py --redraw-native projects/roman_kl/tests/data_vector/figures
@@ -757,13 +757,13 @@ cutoff to 50 gives 0.0058. Raising CAMB's accuracy boost to 2 gives
 0.0030, and increasing its samples per logarithmic wavenumber interval
 to 50 gives 0.00020.
 
-**Step :one:**: Run the fiducial checks.
+**Step 1:** Run the fiducial checks.
 
 ```bash
 python -m pytest -s -v projects/roman_kl/tests/data_vector/test_accuracy.py::TestAccuracyAdvisory -k 'not nmodels'
 ```
 
-**Step :two:**: Confirm that the native setup accepts valid integration levels and
+**Step 2:** Confirm that the native setup accepts valid integration levels and
 rejects values outside its range.
 
 ```bash
@@ -779,13 +779,13 @@ To diagnose one broad point, use four OpenMP threads and one BLAS thread as in
 the [combined numerical-accuracy check](#nmodels_results). Inspect
 the selected controls before timing.
 
-**Step :one:**: Check the parameter point and controls without building models.
+**Step 1:** Check the parameter point and controls without building models.
 
 ```bash
 python projects/roman_kl/tests/data_vector/test_accuracy.py diagnose --seed 140 --dry-run
 ```
 
-**Step :two:**: Measure the control grid against the high-controls local ×1 vector
+**Step 2:** Measure the control grid against the high-controls local ×1 vector
 and time ten changing points after warm-up. Use a fresh directory.
 
 ```bash
@@ -793,7 +793,7 @@ python projects/roman_kl/tests/data_vector/test_accuracy.py diagnose \
   --seed 140 --output /tmp/roman_kl_accuracy_base
 ```
 
-**Step :three:**: Rescore the saved vectors against a high-controls local ×4
+**Step 3:** Rescore the saved vectors against a high-controls local ×4
 reference, check local ×8 independently, and measure the native-selected
 setting with raised other controls. This reproduces the published numerical
 record without rerunning the original control grid.
@@ -805,7 +805,7 @@ python projects/roman_kl/tests/data_vector/test_accuracy.py diagnose \
   --output /tmp/roman_kl_accuracy_refined
 ```
 
-**Step :four:**: Redraw the published figure from saved scores and timings.
+**Step 4:** Redraw the published figure from saved scores and timings.
 
 ```bash
 python projects/roman_kl/tests/data_vector/test_accuracy.py diagnose --replot projects/roman_kl/tests/data_vector/figures/accuracy_diagnostic
@@ -913,7 +913,7 @@ separate point banks.
 Use the activated `Cocoa/` directory and the thread settings in
 [Running the tests](#run_tests).
 
-**Step :one:**: Compare predictions at the MCMC settings with the saved vectors.
+**Step 1:** Compare predictions at the MCMC settings with the saved vectors.
 
 ```bash
 python -m pytest -s -v projects/roman_kl/tests/data_vector/test_accuracy.py -k nmodels
@@ -927,7 +927,7 @@ must also identify those new source hashes.
 
 **Refresh the saved vectors**
 
-**Step :one:**: Recompute and save the pushed predictions.
+**Step 1:** Recompute and save the pushed predictions.
 
 ```bash
 python projects/roman_kl/tests/generate_frozen_reference.py --nmodels example2
@@ -940,7 +940,7 @@ focused inputs to the new hashes.
 python -m pytest -s -v projects/roman_kl/tests/data_vector/test_accuracy.py::TestAccuracyAdvisory::test_ax99_nmodels
 ```
 
-**Step :two:**: Refresh the refined predictions for the 25 focused inputs.
+**Step 2:** Refresh the refined predictions for the 25 focused inputs.
 
 ```bash
 python projects/roman_kl/tests/generate_frozen_reference.py --nmodels-focused example2
@@ -1000,14 +1000,14 @@ the accuracy checks (BF) report the default-versus-pushed
 $\Delta\chi^2$ with each feedback method on; the drift tests (BD) pin
 each method's frozen prediction.
 
-**Step :one:**: Compare the accuracy settings for each feedback model.
+**Step 1:** Compare the accuracy settings for each feedback model.
 
 ```bash
 python -m pytest -s -v projects/roman_kl/tests/data_vector/test_matter_power.py \
   -k TestBaryonAccuracyAdvisory
 ```
 
-**Step :two:**: Check the frozen feedback predictions.
+**Step 2:** Check the frozen feedback predictions.
 
 ```bash
 python -m pytest -s -v projects/roman_kl/tests/data_vector/test_matter_power.py \
@@ -1054,14 +1054,14 @@ matters at this precision.
 Use the activated Cocoa directory and the thread settings in
 [Running the tests](#run_tests).
 
-**Step :one:**: Run the convention and restoration assertions.
+**Step 1:** Run the convention and restoration assertions.
 
 ```bash
 python -m pytest -s -v \
   projects/roman_kl/tests/data_vector/test_photoz_conventions.py::TestPhotozConventions::test_photoz_conventions
 ```
 
-**Step :two:** (optional): Regenerate both figures in a new output
+**Step 2 (optional):** Regenerate both figures in a new output
 directory, which keeps the published images intact.
 
 ```bash
@@ -1148,7 +1148,7 @@ galaxy–shear blocks.
 Use the activated Cocoa directory and the thread settings in
 [Running the tests](#run_tests).
 
-**Step :one:**: Run the projection comparisons.
+**Step 1:** Run the projection comparisons.
 
 ```bash
 python -m pytest -s -v projects/roman_kl/tests/data_vector/test_nonlimber.py -k 'TestNonLimberGG or TestNonLimberGGL or TestNonLimberLowrankGG'
@@ -1172,13 +1172,13 @@ draws, with maxima 20 and 16. The cap-1500 broad counts are 22/25 and
 measured bands lie above 2000, so that cap is a finite comparator.
 
 
-**Step :one:**: Reevaluate the archived coordinates with the six clustering caps.
+**Step 1:** Reevaluate the archived coordinates with the six clustering caps.
 
 ```bash
 python projects/roman_kl/tests/data_vector/nonlimber_settings_scan.py --clustering-caps --archived-points projects/roman_kl/tests/data_vector/figures/nonlimber_clustering_caps.npz --output /tmp/roman_kl_clustering_caps.npz
 ```
 
-**Step :two:**: Redraw the six-cap comparison from saved scores.
+**Step 2:** Redraw the six-cap comparison from saved scores.
 
 ```bash
 python projects/roman_kl/tests/data_vector/nonlimber_settings_scan.py --redraw-engine-caps projects/roman_kl/tests/data_vector/figures/nonlimber_clustering_caps.npz --output /tmp/roman_kl_clustering_caps.png
@@ -1188,7 +1188,7 @@ The [four-cap comparison](figures/nonlimber_engine_caps.png) changes the
 clustering and galaxy–shear caps together. Its [saved vectors and scores](figures/nonlimber_engine_caps.npz)
 contain both diagonal-block contributions and their signed covariance cross term.
 
-**Step :three:**: Reproduce that matched-cap comparison at the same archived points.
+**Step 3:** Reproduce that matched-cap comparison at the same archived points.
 
 ```bash
 python projects/roman_kl/tests/data_vector/nonlimber_settings_scan.py --engine-caps --archived-points projects/roman_kl/tests/data_vector/figures/nonlimber_engine_caps.npz --output /tmp/roman_kl_engine_caps.npz
@@ -1225,13 +1225,13 @@ measured clustering bands at negligible measured extra cost in this workload,
 providing robustness beyond the focused acceptance floor.
 [Saved cap timings](figures/nonlimber_bias/rank2_limit_timing_summary.json)
 
-**Step :one:**: Evaluate the two FKEM caps and three SVD settings.
+**Step 1:** Evaluate the two FKEM caps and three SVD settings.
 
 ```bash
 python projects/roman_kl/tests/data_vector/nonlimber_settings_scan.py --radial-ranks --archived-points projects/roman_kl/tests/data_vector/figures/nonlimber_reference_summary.npz --output /tmp/roman_kl_reference.npz
 ```
 
-**Step :two:**: Redraw the four-panel summary from its saved archive.
+**Step 2:** Redraw the four-panel summary from its saved archive.
 
 ```bash
 python projects/roman_kl/tests/data_vector/nonlimber_settings_scan.py --redraw-engine-caps projects/roman_kl/tests/data_vector/figures/nonlimber_reference_summary.npz --output /tmp/roman_kl_reference.png
@@ -1261,21 +1261,21 @@ maximum distance of 0.0016 over the focused draws. Three broad draws exceed
 0.0029 relative to boost 16. Quadratic bias changes galaxy physics, rank sets
 the number of separable terms and radial boost controls integration resolution.
 
-**Step :one:**: Copy the measured point bank and Fisher contours into a fresh
+**Step 1:** Copy the measured point bank and Fisher contours into a fresh
 working directory.
 
 ```bash
 cp -R projects/roman_kl/tests/data_vector/figures/nonlimber_bias /tmp/roman_kl_free_bias
 ```
 
-**Step :two:**: Compare FKEM and SVD at clustering cap 4000 with the same
+**Step 2:** Compare FKEM and SVD at clustering cap 4000 with the same
 galaxy–shear prediction at 225.
 
 ```bash
 python projects/roman_kl/tests/data_vector/test_nonlimber.py --bias-study all-gg --output /tmp/roman_kl_free_bias
 ```
 
-**Step :three:**: Redraw the saved FKEM–SVD comparison.
+**Step 3:** Redraw the saved FKEM–SVD comparison.
 
 ```bash
 python projects/roman_kl/tests/data_vector/test_nonlimber.py --bias-study redraw-all-gg --output /tmp/roman_kl_free_bias
@@ -1364,7 +1364,7 @@ exercise the FAST-PT tables that NLA never uses.
 Use the activated Cocoa directory and the thread settings in
 [Running the tests](#run_tests).
 
-**Step :one:**: Run the cache checks.
+**Step 1:** Run the cache checks.
 
 ```bash
 python -m pytest -s -v projects/roman_kl/tests/data_vector/test_cache_consistency.py \
@@ -1397,7 +1397,7 @@ model begins from its own settings in the same process.
 Use the activated Cocoa directory and the thread settings in
 [Running the tests](#run_tests).
 
-**Step :one:**: Run the setting sequences.
+**Step 1:** Run the setting sequences.
 
 ```bash
 python -m pytest -s -v projects/roman_kl/tests/data_vector/test_cache_consistency.py \
@@ -1440,7 +1440,7 @@ raised comparison (maximum 0.0054), and its complete-evaluation time is
 0.069% above cap 600 on the saved timed workload.
 [Saved timing record](figures/nonlimber_bias/rank2_limit_timing_summary.json)
 
-**Step :one:**: Run the independent tolerance, stencil and return-to-baseline checks.
+**Step 1:** Run the independent tolerance, stencil and return-to-baseline checks.
 
 ```bash
 python -m pytest -s -v projects/roman_kl/tests/data_vector/test_nonlimber.py::TestNonLimberTolerance
@@ -1608,7 +1608,7 @@ Use the activated `Cocoa/` directory and the thread settings of
 [FoM convergence](#fom-convergence). The commands below use the macOS
 launcher; on Linux, use the `mpirun` options of that section.
 
-**Step :one:**: Compute a candidate reference for one probe.
+**Step 1:** Compute a candidate reference for one probe.
 
 - shear
 
@@ -1627,7 +1627,7 @@ launcher; on Linux, use the `mpirun` options of that section.
 The run writes the candidate to `reference/` inside the output folder;
 `tests/fisher_reference/` is not changed.
 
-**Step :two:**: Review the candidate calibration against the probe's physics,
+**Step 2:** Review the candidate calibration against the probe's physics,
 selection and priors before installing its contour files. Preserve the saved
 joint comparison points and their provenance separately.
 
@@ -1764,7 +1764,7 @@ The joint calculation also varies the galaxy biases and uses its own Fisher matr
 
 Run from the main `Cocoa/` directory with the Cocoa environment activated.
 
-**Step :one:**: Set four OpenMP threads and one BLAS thread per rank.
+**Step 1:** Set four OpenMP threads and one BLAS thread per rank.
 
 - Linux
 
@@ -1780,7 +1780,7 @@ Run from the main `Cocoa/` directory with the Cocoa environment activated.
         OPENBLAS_NUM_THREADS=1 \
           OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 
-**Step :two:**: Reproduce the shear forecast at the Evaluate fiducial.
+**Step 2:** Reproduce the shear forecast at the Evaluate fiducial.
 
 - Linux
 
@@ -1796,7 +1796,7 @@ Run from the main `Cocoa/` directory with the Cocoa environment activated.
         projects/roman_kl/tests/check_fom_convergence.py --mpi \
         --probe shear --output projects/roman_kl/chains/fom_ladder/shear
 
-**Step :three:**: Reproduce the 3×2pt forecast with the same short global ladder.
+**Step 3:** Reproduce the 3×2pt forecast with the same short global ladder.
 
 - Linux
 
@@ -1856,7 +1856,7 @@ generated.
 
 From the [activated Cocoa directory](#run_tests):
 
-**Step :one:**: Rebuild the snapshot.
+**Step 1:** Rebuild the snapshot.
 
     python ./projects/roman_kl/tests/generate_frozen_reference.py --overwrite
 
@@ -1868,7 +1868,7 @@ vectors of `test_matter_power.py`, and it keeps the stored vectors of the
 archives](#nmodels_running) when their refined settings or input coordinates change. E5 reads its benchmark and joint point tables
 from the separate `tests/fisher_reference/` directories.
 
-**Step :two:**: Write the baryonic-feedback vectors.
+**Step 2:** Write the baryonic-feedback vectors.
 
     python ./projects/roman_kl/tests/generate_frozen_reference.py --baryons
 
