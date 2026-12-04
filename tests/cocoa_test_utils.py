@@ -198,6 +198,30 @@ ACCURACY_KNOBS = [
 # NMODELS_LIMIT is set, so the check reports its deltas without a bound.
 NMODELS_CURRENT_PRIOR = True
 NMODELS_EXAMPLES = (("example2", "Roman kinematic lensing - 3×2pt"),)
+# The fixed table retains 31 prior-valid rows and replaces the other 19
+# using seeds 187 through 205. It is independent of the reference vectors,
+# so regenerating those vectors does not redraw the tested parameters.
+NMODELS_POINT_TABLES = {
+    "example2": (
+        "nmodels_points_example2.npz",
+        "427b4b7fdb346ce11a9872a07ae391189ccae3991e46d0cf7acb6480406cbddc",
+    ),
+}
+# At fixed dark energy, vary all 35 sampled coordinates inside the joint
+# 95% Fisher ellipsoid and the analysis priors. Each of these 25 draws
+# must satisfy the prediction-distance test against its refined vector.
+NMODELS_FOCUSED_POINT_TABLES = {
+    "example2": (
+        "nmodels_focused_example2.npz",
+        "5647febeb3585e7608aab5cc55be6048c4e2483e0a3b67c7092d06b9948ff9ff",
+    ),
+}
+
+NATIVE_SCAN_CAMB = {
+    "AccuracyBoost": 1.05,
+    "k_per_logint": 10,
+    "kmax": 10.0,
+}
 
 
 # Keys of each EXAMPLES entry:
@@ -241,6 +265,8 @@ EXAMPLES = {
         "frozen_module": "frozen_config_example2.py",
         "provenance": "EXAMPLE_EVALUATE2.yaml",
         "likelihood": "roman_kl.combo_3x2pt",
+        "nmodels_focused_fisher": "fisher_reference/3x2pt/lcdm_accuracy_contours.json",
+        "nmodels_broad_scores": "data_vector/figures/accuracy_nmodels_example2_seed137.txt",
         "tatt_dataset": "tatt_roman_kl_3x2.dataset",
         "nla_dataset": "synthetic_roman_kl_3x2.dataset",
     },

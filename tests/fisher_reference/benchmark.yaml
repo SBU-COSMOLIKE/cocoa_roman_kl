@@ -13,7 +13,7 @@ likelihood:
     pk_z_refinement: 1
     nonlimber_tolerance_gg: 0.002
     nonlimber_tolerance_gs: 0.01
-    lmax_nonlimber: 200
+    lmax_nonlimber: 225
     integration_accuracy: 0
     photoz_histogram_akima: 0
     photoz_histogram_akima_factor: 3
@@ -369,8 +369,8 @@ params:
     renames: A
   ns:
     prior:
-      min: 0.87
-      max: 1.07
+      min: 0.89
+      max: 1.04
     ref:
       dist: norm
       loc: 0.9645
@@ -401,7 +401,7 @@ params:
   omegam:
     prior:
       min: 0.20000000000000004
-      max: 0.4999999999999999
+      max: 0.47499999999999987
     ref:
       dist: norm
       loc: 0.3156
@@ -809,7 +809,7 @@ theory:
       AccuracyBoost: 1.05
       dark_energy_model: ppf
       accurate_massive_neutrino_transfers: false
-      k_per_logint: 50
+      k_per_logint: 10
       kmax: 10
       lens_potential_accuracy: 1.0
       nnu: 3.046

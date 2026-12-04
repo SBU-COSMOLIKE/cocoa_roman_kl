@@ -1,0 +1,25 @@
+{
+  "source_fisher_sha256": "9ff764d898246d86ca777063fafc8e6a1b5ae363e026e8648e16b3cadf63ad78",
+  "bounded_samples_sha256": "f8c5b7ad279b647cf3df21665eb4a1c69c5579be06716e017bfe26ba6a79563e",
+  "draw_seed": 10137,
+  "original_25_sha256": "78c448be25906e0fa0ac1f503d62ebfeec91559fe05af63c13f1c5e5189ce544",
+  "supported_25_sha256": "7a9a02cfa34e3defa037b072af07e95d6475a925c7ad21316837cf28b9d06d28",
+  "unchanged_rows": 24,
+  "source_emul2_example": "EXAMPLE_EMUL2_EVALUATE2.yaml",
+  "source_example_sha256": "2e00bf43a4ccaef4c27cb8d11b7aea97376cfb49f5431def7c48bf6f681936f0",
+  "support_priors": {
+    "emulator_omegabh2_cap": "lambda omegab, H0: 0.0 if omegab*(H0/100)**2 < 0.035 else -np.inf",
+    "emulator_ns_cap": "lambda ns: 0.0 if ns <= 1.0625 else -np.inf",
+    "emulator_w_cap": "lambda w: 0.0 if w >= -1.35 else -np.inf",
+    "emulator_w0pwa_cap": "lambda w0pwa: 0.0 if w0pwa <= -0.7 else -np.inf"
+  },
+  "original_failed_e5_run": "chains/hybrid_emulator_tests/20261203T234646984900Z_30153",
+  "changed_zero_based_slot": 10,
+  "excluded_catalog_index": 404074,
+  "excluded_w0pwa": -0.6981129726923502,
+  "excluded_weight": 1.0,
+  "added_catalog_index": 74444,
+  "added_w0pwa": -0.9391796490315839,
+  "added_weight": 1.0,
+  "selection": "The first 25 draws of the extended weighted sequence exactly reproduce the existing table. Draw 26 is eligible under all unchanged emulator support cuts and the CAMB benchmark prior; it replaces the unsupported row only for E5. No prediction entered selection."
+}

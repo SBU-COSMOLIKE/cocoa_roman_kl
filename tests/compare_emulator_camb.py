@@ -1,45 +1,38 @@
-"""Compare a candidate matter emulator with CAMB at fixed Roman KL cosmologies.
+"""Compare full EMUL2 and CAMB predictions at fixed Roman kinematic-lensing cosmologies.
 
-What it checks. The EMUL2 examples replace CAMB with trained emulators:
-neural networks that return the matter power spectrum and the background
-distances without solving the Boltzmann equations. At each saved cosmology
-this driver evaluates the project likelihood twice, once with CAMB (the
-reference) and once with the candidate emulator, and scores the difference
-of the two predicted data vectors (the kinematic-lensing shear band
-powers) on the retained (unmasked) rows with the inverse survey
-covariance C^-1:
+At each saved point the two routes predict the same shear or 3x2pt
+band powers with the same nuisance parameters. On the retained
+survey rows, their difference is weighted by the inverse covariance:
 
-    E = (d_emulator - d_CAMB)^T C^-1 (d_emulator - d_CAMB)
+    Δχ² = (d_EMUL2 − d_CAMB)ᵀ C⁻¹ (d_EMUL2 − d_CAMB).
 
-E measures the prediction error itself. It is not the difference of two
-chi2 values against the data vector: that difference has a term linear in
-the prediction error, weighted by how far the point sits from the data, so
-it would change with the point rather than with the emulator. A point
-passes when E is below --limit (1 by default).
+The default comparison threshold is Δχ² < 0.2. Use --limit to select a
+different threshold when reproducing a diagnostic.
 
 The saved benchmark. The standard run reads tests/fisher_reference/
-(cosmic shear, the only benchmark of this project). Its benchmark.yaml
-fixes the likelihood, mask, covariance, nuisance values and ordinary
-numerical settings; prior_50.txt lists 50 broad cosmologies drawn
-from the prior, and focused_25.txt lists 25 focused cosmologies drawn from
-the saved Fisher forecast (a Gaussian approximation of the posterior).
+(cosmic shear) or tests/fisher_reference/3x2pt/ (--probe 3x2pt). Its
+benchmark.yaml fixes the likelihood, mask, covariance and MCMC numerical
+settings. The 3x2pt benchmark uses a galaxy–shear cap of 225 and an SVD
+clustering cap of 4000 with two terms. Each probe has 25 broad-prior and
+25 focused draws of the cosmology and nuisance parameters. The joint
+focused_25_emulator.txt also enforces the hybrid model’s training support.
+The focused draws retain the correlations of the saved bounded Fisher forecast.
 The cosmologies satisfy 0.2 < Omega_m < 0.475 and 0.89 <= ns <= 1.04.
 The physical baryon density obeys Omega_b h^2 < 0.035 (h = H0/100).
 Both routes fix the neutrino mass sum at 0.06 eV and use plain mead2020.
-Nuisance parameters stay at the benchmark values. Candidates are scored
-on the same models. A run with other
+Both routes evaluate exactly the same parameter rows. A run with other
 --configuration, --models, --seed or --points values draws or reads its
 own points from that configuration's priors, restricted to the same
 region.
 
 What a failure means. Without --advisory the exit code counts the points
-with E >= limit together with the incomplete calculations. With --advisory
+with Δχ² >= limit together with the incomplete calculations. With --advisory
 (the E5 pytest wrapper in data_vector/test_emul2.py) only an incomplete
 calculation fails: a CAMB prediction that could not be computed, a
 focused table that cannot be read, or no finite distance at all. Results,
 failed points included, go to a new directory below chains/. Read its
 summary.txt first, then distances.txt and points.txt to find the
-cosmologies with a large E.
+cosmologies with a large prediction distance.
 
 Run from activated Cocoa (one project at a time):
     python projects/roman_kl/tests/compare_emulator_camb.py
@@ -53,10 +46,9 @@ Use EMULATOR_CODE_DIR and EMULATOR_DATA_DIR to select candidate checkouts.
 COCOA_TEST_INTERFACE_DIR optionally selects an independently built native
 interface.
 
-The saved Fisher reference only draws the 68% and 95% contours on the
-figure; it never enters the pass or fail decision. check_fom_convergence.py
-runs main(fisher=True) of this file: the separate CAMB-only test of the
-Fisher figure of merit (FoM), which never evaluates the emulator.
+The saved Fisher forecast supplies the focused sample and the 68% and
+95% contours. check_fom_convergence.py calls main(fisher=True) for the
+separate CAMB-only derivative check.
 """
 
 import argparse
@@ -171,10 +163,9 @@ def main(
     mode's attributes a value so the code below can read them in both.
 
     The standard benchmark applies when --configuration is the saved
-    benchmark.yaml, --models is 50, --seed is 137 and no --points table is
-    given. The emulator comparison then reads the saved prior_50.txt and
-    focused_25.txt instead of drawing points, so every candidate is scored
-    on the same cosmologies.
+    benchmark.yaml, --models is 25, --seed is 137 and no --points table is
+    given. Both theories then read the same saved broad and focused rows. The
+    3x2pt focused table also satisfies the candidate emulator’s support.
 
     Arguments:
       fisher = True for the FoM convergence test, False (default) for the
@@ -192,9 +183,15 @@ def main(
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--configuration", default=None)
     parser.add_argument(
+        "--probe",
+        choices=("shear", "3x2pt"),
+        default="shear",
+        help="Probe selection for the saved benchmark",
+    )
+    parser.add_argument(
         "--models",
         type=int,
-        default=50,
+        default=25,
     )
     parser.add_argument(
         "--seed",
@@ -204,7 +201,9 @@ def main(
     parser.add_argument(
         "--limit",
         type=float,
-        default=1.0,
+        default=1.0 if fisher else .2,
+        help="Emulator prediction-distance threshold (default 0.2)."
+        if not fisher else "Fisher mode uses its separate 1%% relative FoM tolerance.",
     )
     parser.add_argument(
         "--points",
@@ -284,6 +283,8 @@ def main(
     if args.ladder and args.validate_fisher_steps:
         parser.error("--ladder belongs to the cheap screen, not --validate-fisher-steps.")
     benchmark = project / "tests/fisher_reference"
+    if "3x2pt" == args.probe:
+        benchmark /= "3x2pt"
     benchmark_yaml = benchmark / "benchmark.yaml"
     if args.configuration is None:
         args.configuration = str(benchmark_yaml)
@@ -302,41 +303,121 @@ def main(
     if 1 > args.models or 0 >= args.limit:
         parser.error("models and limit must be positive")
     points_file = args.points.resolve() if args.points is not None else None
+    title = "Roman KL - Cosmic shear" if "shear" == args.probe else "Roman KL - 3x2pt"
+    if not fisher and (mpi_comm is None or 0 == mpi_comm.Get_rank()):
+        import matplotlib
+
+        matplotlib.rcParams['mathtext.fontset'] = 'stix'
+        matplotlib.rcParams['font.family'] = 'STIXGeneral'
+        matplotlib.rcParams['mathtext.rm'] = 'Bitstream Vera Sans'
+        matplotlib.rcParams['mathtext.it'] = 'Bitstream Vera Sans:italic'
+        matplotlib.rcParams['mathtext.bf'] = 'Bitstream Vera Sans:bold'
+        matplotlib.rcParams['xtick.bottom'] = True
+        matplotlib.rcParams['xtick.top'] = False
+        matplotlib.rcParams['ytick.right'] = False
+        matplotlib.rcParams['axes.edgecolor'] = 'black'
+        matplotlib.rcParams['axes.linewidth'] = '1.0'
+        matplotlib.rcParams['axes.labelsize'] = 'medium'
+        matplotlib.rcParams['axes.grid'] = True
+        matplotlib.rcParams['grid.linewidth'] = '0.0'
+        matplotlib.rcParams['grid.alpha'] = '0.18'
+        matplotlib.rcParams['grid.color'] = 'lightgray'
+        matplotlib.rcParams['legend.labelspacing'] = 0.77
+        matplotlib.rcParams['savefig.bbox'] = 'tight'
+        matplotlib.rcParams['savefig.format'] = 'pdf'
+        matplotlib.rcParams['axes.labelsize'] = 24
+        matplotlib.rcParams['xtick.labelsize'] = 22
+        matplotlib.rcParams['ytick.labelsize'] = 19
+        matplotlib.rcParams['legend.fontsize'] = 22
+        matplotlib.rcParams['figure.titlesize'] = 26
     if args.plot_only is not None:
         if mpi_comm is not None and 0 != mpi_comm.Get_rank():
             sys.exit(0)
         output = args.plot_only.resolve()
+        saved = output / "source.yaml"
+        if saved.is_file():
+            from cobaya.yaml import yaml_load_file
+
+            titles = {
+                "roman_kl.cosmic_shear": "Roman KL - Cosmic shear",
+                "roman_kl.combo_3x2pt": "Roman KL - 3x2pt",
+            }
+            survey = next(iter(yaml_load_file(str(saved))["likelihood"]))
+            title = titles.get(survey, "Roman KL")
         local = output / "local"
         plot_matter_emulator_fisher(
             output=output / "fisher",
             points_file=output / "points.txt",
             distances_file=output / "distances.txt",
-            project_name=project.name,
+            project_name=title,
             local_points_file=local / "points.txt" if local.is_dir() else None,
             local_distances_file=local / "distances.txt" if local.is_dir() else None,
         )
         sys.exit(0)
     output_dir = args.output.resolve() if args.output is not None else None
     local_points = args.local_points.resolve() if args.local_points is not None else None
-    # Use the saved cosmologies for the standard benchmark run.
-    official = (standard_configuration and 50 == args.models
+    # Use both complete point tables for the ordinary prediction comparison.
+    fixed_benchmark = (standard_configuration and 25 == args.models
                 and 137 == args.seed and points_file is None)
     fisher_reference = args.fisher_reference
     if fisher_reference is not None:
         fisher_reference = fisher_reference.resolve()
-    if official and (not fisher or args.save_fisher_contours):
-        points_file = benchmark / "prior_50.txt"
+    if fixed_benchmark and not fisher:
+        points_file = benchmark / "prior_25_joint.txt"
         if local_points is None:
-            local_points = benchmark / "focused_25.txt"
+            # The joint E5 sample also enforces the CPL emulator's trained support.
+            if args.probe == "3x2pt":
+                local_points = benchmark / "focused_25_emulator.txt"
+            else:
+                local_points = benchmark / "focused_25_joint.txt"
         for required_table in (points_file, local_points):
             if not required_table.is_file():
                 parser.error(f"Required benchmark table is missing: {required_table}")
     if standard_configuration and fisher_reference is None:
         fisher_reference = benchmark
+    # The joint benchmark writes the original ten-bin amplitude cut as ten
+    # equivalent bin cuts so that the bounded Fisher sample uses the same prior.
+    amplitude_bias_cuts = {}
+    if "3x2pt" == args.probe:
+        from cobaya.yaml import yaml_load_file
+
+        source = project / args.configuration
+        priors = yaml_load_file(str(source)).get("prior", {})
+        scales = (
+            1.24,
+            1.36,
+            1.48,
+            1.60,
+            1.72,
+            1.84,
+            1.96,
+            2.08,
+            2.20,
+            2.32,
+        )
+        for index, scale in enumerate(scales, start=1):
+            bias = f"ROMAN_KL_B1_{index}"
+            cut = f"amplitude_cut_{bias}"
+            if cut in priors:
+                expression = (
+                    f"lambda As_1e9, {bias}: 0.0 if "
+                    f"(As_1e9/2.128048)*({bias}/{scale})**2 <= 8 else -np.inf"
+                )
+                if priors[cut] != expression:
+                    parser.error(f"{cut} differs from the bounded Fisher prior")
+                amplitude_bias_cuts[cut] = (
+                    "As_1e9",
+                    bias,
+                    2.128048,
+                    scale,
+                    8.0,
+                )
     os.chdir(root)
     failed = run_matter_emulator_prior_check(
         sigma8_window=SIGMA8_WINDOW,
+        amplitude_bias_cuts=amplitude_bias_cuts,
         project=project,
+        project_name=title,
         mpi_comm=mpi_comm,
         configuration=args.configuration,
         get_precision=ci.get_inv_cov_masked,
@@ -348,7 +429,7 @@ def main(
         validate_fisher_steps=args.validate_fisher_steps,
         save_fisher_contours=args.save_fisher_contours,
         fisher_reference=None if args.no_fisher else fisher_reference,
-        focused_models=25 if official or local_points is not None else 0,
+        focused_models=25 if fixed_benchmark or local_points is not None else 0,
         output_dir=output_dir,
         fisher_sample_power=args.fisher_sample_power,
         points_file=points_file,

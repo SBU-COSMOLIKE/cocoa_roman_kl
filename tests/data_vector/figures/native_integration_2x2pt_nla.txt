@@ -1,0 +1,16 @@
+# Roman kinematic lensing 2x2pt, NLA, frozen configuration example2_2x2pt
+# CAMB {'AccuracyBoost': 1.05, 'k_per_logint': 10, 'kmax': 10.0}, HMCode2020, N_eff = 3.046
+# Configured non-Limber likelihood controls: {'lmax_nonlimber': 225, 'nonlimber_tolerance_gg': 0.002, 'nonlimber_tolerance_gs': 0.01, 'nonlimber_lowrank_gg': 1, 'nonlimber_lowrank_rank': 2, 'nonlimber_lowrank_lmax': 4000}
+# reference (7, 1.0, 1.0, 1.0) = (integration_accuracy, _ss, _gs, _gg), 0.309328 s per evaluation
+# time = mean CosmoLike time per evaluation after one warm-up, 8 OpenMP threads, 1 BLAS thread
+# points = N-random-models seeds 180 140 201 158 198 203 191 190 200 161
+# integration_accuracy integration_accuracy_ss integration_accuracy_gs integration_accuracy_gg time_s delta_chi2_seed180 delta_chi2_seed140 delta_chi2_seed201 delta_chi2_seed158 delta_chi2_seed198 delta_chi2_seed203 delta_chi2_seed191 delta_chi2_seed190 delta_chi2_seed200 delta_chi2_seed161
+0 1 1 1 0.177955 0.00010584 0.000791742 2.83092e-05 9.59209e-05 2.79801e-05 0.000424214 8.18263e-05 2.60557e-06 2.52708e-05 4.25471e-06
+0 1 4 2 0.180966 6.54587e-10 9.86186e-09 3.18371e-09 3.00573e-09 2.04807e-09 7.42913e-09 6.43134e-09 2.83088e-09 1.926e-09 2.93579e-09
+0 1 2 2 0.178238 2.91101e-07 2.35261e-06 2.23168e-07 9.48411e-07 1.57273e-07 2.02205e-06 1.27645e-07 8.97037e-09 7.41407e-08 7.9157e-09
+0 1 4 4 0.180948 2.65743e-10 7.35953e-09 2.49166e-09 1.76247e-09 7.5332e-10 5.99789e-09 2.19607e-09 1.73968e-10 9.33523e-10 5.06909e-10
+0 2 4 2 0.180105 6.54587e-10 9.86186e-09 3.18371e-09 3.00573e-09 2.04807e-09 7.42913e-09 6.43134e-09 2.83088e-09 1.926e-09 2.93579e-09
+1 1 1 1 0.178452 2.9097e-07 2.35223e-06 2.23257e-07 9.48504e-07 1.57283e-07 2.02344e-06 1.27554e-07 8.96547e-09 7.41387e-08 7.91899e-09
+1 1 2 2 0.18318 2.66037e-10 7.30987e-09 2.49726e-09 1.77342e-09 7.60289e-10 6.03629e-09 2.19814e-09 1.7235e-10 9.38877e-10 5.04416e-10
+2 1 1 1 0.186148 2.68195e-10 7.30364e-09 2.49534e-09 1.7673e-09 7.61996e-10 6.01321e-09 2.2066e-09 1.72185e-10 9.37768e-10 5.04183e-10
+3 1 1 1 0.189286 1.33022e-11 2.43113e-10 2.53515e-11 5.38322e-11 2.32397e-11 7.34715e-11 5.13393e-11 9.6596e-12 1.3296e-11 1.96171e-11

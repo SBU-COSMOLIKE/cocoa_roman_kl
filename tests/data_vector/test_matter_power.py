@@ -8,6 +8,7 @@ os.environ["OMP_NUM_THREADS"] = os.environ.get("COCOA_TEST_OMP_THREADS", "4")
 
 import sys
 import unittest
+from pathlib import Path
 
 # The tests folder is not a package; put it on the import path so the
 # shared harness resolves no matter where pytest was launched from.
@@ -210,28 +211,16 @@ TestCfastptVsFastptSweep = u.fastpt_sweep_suite(
 )
 
 
-# Advisory checks NL1-NL2: Halofit vs EuclidEmulator2.
-#
-# The likelihood can source the nonlinear matter power from CAMB's
-# Halofit class, here HMCode2020 (halofit_version: mead2020;
-# non_linear_emul: 2, the setting of the frozen configurations) or from
-# EuclidEmulator2 (EE2, non_linear_emul: 1, an emulator of the nonlinear
-# boost P_nl/P_lin measured in N-body simulations). NL1 evaluates the
-# cosmic-shear data vector and NL2 the 3x2pt data vector with both at
-# ten fixed cosmologies across the omegam/ns/As space
-# (NONLINEAR_COMPARISON_POINTS; every other parameter stays at the
-# frozen fiducial) and reports, at each cosmology, the chi2 of the
-# Halofit vector against the EE2 vector (delta^T C^-1 delta; the EE2
-# vector plays the data at that cosmology, so an EE2-vs-EE2 comparison
-# would give zero).
-#
-# There is no pass/fail: the numbers say how much of the statistical
-# error budget the Halofit-vs-emulator difference consumes under the
-# chosen scale cuts, which answers whether Halofit can be used on real
-# data with that mask. The checks read the --mask option of the
-# comparison sweeps (conftest.py): --mask=frozen (the mask named in each
-# frozen configuration, the default) or --mask=ones (every data point
-# kept).
+# Compare the gravity-only and feedback HMCode2020 prescriptions against
+# EuclidEmulator2 on ten fixed (Omega_m, n_s, A_s) combinations. All
+# other sampled parameters stay at their frozen values. CAMB uses
+# mead2020 or mead2020_feedback with log10(T_AGN/K) = 7.7.
+# Each distance is (m_HMCode − m_EE2)^T C^-1 (m_HMCode − m_EE2).
+# The shared checks require finite, nonnegative distances for both
+# prescriptions; their magnitudes describe the statistical cost of
+# switching matter-power models for the selected survey mask. Use
+# --mask=frozen (default) or --mask=ones (keep all data points).
+# The two tests save paired shear and 3x2pt tables for --redraw.
 #
 # To run (from the Cocoa/ folder, cocoa environment active,
 # start_cocoa.sh sourced):
@@ -264,4 +253,21 @@ TestHalofitVsEE2 = u.nonlinear_suite(
 
 
 if "__main__" == __name__:
-    unittest.main(verbosity=2)
+    if "--ee2-benchmark" in sys.argv[1:] or "--redraw-ee2" in sys.argv[1:]:
+        from shared_test_units.ee2_benchmark import main
+
+        main(u, sys.argv[1:])
+    elif "--redraw" in sys.argv[1:]:
+        import argparse
+        from shared_test_units.figures import redraw_nonlinear_comparison
+
+        parser = argparse.ArgumentParser(description="Redraw the nonlinear comparison.")
+        parser.add_argument(
+            "--redraw",
+            type=Path,
+            required=True,
+            metavar="TABLE_DIRECTORY",
+        )
+        print(redraw_nonlinear_comparison(directory=parser.parse_args().redraw))
+    else:
+        unittest.main(verbosity=2)

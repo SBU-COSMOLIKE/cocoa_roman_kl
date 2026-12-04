@@ -34,12 +34,9 @@
     "ROMAN_KL_M7": 0.0,
     "ROMAN_KL_M8": 0.0,
     "ROMAN_KL_M9": 0.0,
-    "mnu": 0.06,
     "ns": 0.9645,
     "omegab": 0.0491685,
-    "omegam": 0.3156,
-    "w": -1.0,
-    "w0pwa": -1.0
+    "omegam": 0.3156
   },
   "input_files": {
     "source_file": {
@@ -60,18 +57,18 @@
     },
     "data_vector_file": {
       "name": "synthetic_roman_kl_3x2.modelvector",
-      "sha256": "daf99ecdf081d283fa0a41396b0a05bcf4f74818f2dddb8861dbf41cfb052dc2"
+      "sha256": "5d25ddd5e791a862f6f27e79c916ae061427257346b39f688f452cd718b7a7d0"
     }
   },
   "accuracyboost": 1.0,
   "integration_accuracy": 0,
-  "defaults_yaml_sha256": "0f2d88ed32b077c239a91604a5ee0cae3eb81cb74ff5b888b68b87bcec241f1f",
-  "interface_sha256": "035115eff0cad671e2fd45098488ef09442215fdd563fcc40db89fc7f01d9c7b",
-  "study_sha256": "ec356f5fe96ce3c418449392057aba238f77378e798274e807d4f70ff95d821c",
+  "defaults_yaml_sha256": "450c10391cbc47d37caa6191a41d8513b2c87d09b928b508adcb9650a3725a60",
+  "interface_sha256": "6e7e1e8a90acd92deff51b531ffb43a6d1e52ddf1cc6620234eec21e3bb6b28d",
+  "study_sha256": "e7e0af5f4bc5e5aea8f98eeffdc8727dee522abadf9362fb430d6196159af081",
   "delta_chi2": {},
-  "elapsed_seconds": 6.4653274160809815,
+  "elapsed_seconds": 6.64912470895797,
   "thread_environment": {
-    "OMP_NUM_THREADS": "8",
+    "OMP_NUM_THREADS": "2",
     "OPENBLAS_NUM_THREADS": "1",
     "MKL_NUM_THREADS": "1",
     "VECLIB_MAXIMUM_THREADS": "1"

@@ -47,9 +47,13 @@ notebooks.
 
 - Kinematic-lensing band powers: shear is measured from galaxy kinematics and
   binned in Fourier band powers instead of real-space $\xi_\pm$.
-- `nonlimber_accuracyboost: 4.0`: the narrow lens bins need NL_Nchi = 2048
-  (3x2pt chi2 moves by 8.4, 0.09, 1e-5 from NL_Nchi 512 to 1024, 2048, 4096;
-  measured 2026-10-01) (combo yaml headers).
+- For examples with galaxy clustering, keep SVD rank 2 and its cap of
+  4000. The 20 retained clustering band centers extend to 3503.76.
+  Galaxy–shear keeps FKEM with cap 225. Joint sampling uses radial boost
+  4 (2045 nodes); joint chain reweighting uses boost 8 (4089 nodes).
+  Compare predictions with SVD rank 16 and boost 16 using the full survey
+  precision on 25 broad and 25 joint Fisher-focused draws before changing
+  these settings. See [the non-Limber checks](../../../tests/data_vector/README.md#nonlimber_checks).
 - `nonlimber_zmax: 4.5`, matching the other Roman projects and sitting above
   this sample's n(z), which ends at z = 3 (combo yaml headers).
 - The frozen test snapshot assumes CAMB with the halofit tolerance patch

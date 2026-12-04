@@ -1,0 +1,16 @@
+# Roman kinematic lensing 3x2pt, TATT, frozen configuration example2
+# CAMB {'AccuracyBoost': 1.05, 'k_per_logint': 10, 'kmax': 10.0}, HMCode2020, N_eff = 3.046
+# Configured non-Limber likelihood controls: {'lmax_nonlimber': 225, 'nonlimber_tolerance_gg': 0.002, 'nonlimber_tolerance_gs': 0.01, 'nonlimber_lowrank_gg': 1, 'nonlimber_lowrank_rank': 2, 'nonlimber_lowrank_lmax': 4000}
+# reference (7, 1.0, 1.0, 1.0) = (integration_accuracy, _ss, _gs, _gg), 0.337709 s per evaluation
+# time = mean CosmoLike time per evaluation after one warm-up, 8 OpenMP threads, 1 BLAS thread
+# points = N-random-models seeds 180 140 201 158 198 203 191 190 200 161
+# integration_accuracy integration_accuracy_ss integration_accuracy_gs integration_accuracy_gg time_s delta_chi2_seed180 delta_chi2_seed140 delta_chi2_seed201 delta_chi2_seed158 delta_chi2_seed198 delta_chi2_seed203 delta_chi2_seed191 delta_chi2_seed190 delta_chi2_seed200 delta_chi2_seed161
+0 1 1 1 0.184985 0.274612 21.7352 0.0336682 1.96487 2.11661 26.8843 1.7805 0.00365032 0.265813 0.00463744
+0 1 4 2 0.187682 0.274395 21.733 0.0336369 1.96473 2.11655 26.8832 1.78026 0.00364779 0.26577 0.00463023
+0 1 2 2 0.186556 0.2744 21.7331 0.0336388 1.96475 2.11656 26.8833 1.78027 0.00364792 0.26577 0.00463034
+0 1 4 4 0.190781 0.274394 21.733 0.0336368 1.96473 2.11655 26.8832 1.78026 0.00364785 0.26577 0.00463025
+0 2 4 2 0.187314 0.0142931 1.28073 0.0020994 0.123151 0.146912 1.71367 0.104019 0.000227601 0.0165251 0.000327716
+1 1 1 1 0.189286 0.0834283 7.30472 0.0100467 0.634253 0.730267 10.3974 0.534809 0.000966656 0.0852936 0.00128953
+1 1 2 2 0.190597 0.0834304 7.30472 0.0100473 0.634262 0.73027 10.3974 0.534811 0.000966674 0.0852932 0.00128955
+2 1 1 1 0.190796 0.00187785 0.168542 0.000272121 0.0148008 0.014908 0.154639 0.0134782 3.1661e-05 0.00220756 4.58518e-05
+3 1 1 1 0.198604 2.10682e-06 6.05995e-05 5.35628e-07 9.42516e-06 7.80906e-06 7.96037e-05 7.53962e-06 2.53947e-07 2.18895e-06 2.64733e-07

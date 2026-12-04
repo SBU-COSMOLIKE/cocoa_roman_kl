@@ -1,4 +1,4 @@
-# Reweight EMUL2 case 3 to CAMB at the CAMB baseline of EXAMPLE_EVALUATE3.yaml.
+# Reweight EMUL2 case 3 with CAMB and refine the radial grid from 4 to 8.
 # For Nautilus, set output to ./projects/roman_kl/chains/EXAMPLE_EMUL2_NAUTILUS3.
 output: ./projects/roman_kl/chains/EXAMPLE_EMUL2_MCMC3
 
@@ -32,7 +32,7 @@ post:
           # effective value to kmax_boltzmann x accuracyboost when that is larger
           kmax: 10
           # k_per_logint: transfer-function k samples per log interval (0 = CAMB's optimized spacing)
-          k_per_logint: 50
+          k_per_logint: 10
           # nnu: N_eff, the effective number of neutrino species
           nnu: 3.046
           # standard_neutrino_neff: the N_eff assumed in the mnu -> omeganuh2 conversion
@@ -97,6 +97,8 @@ post:
         # then the same). More nodes = more accurate, slower. accuracyboost, the global
         # knob for CosmoLike's tables, does not change these node counts
         integration_accuracy: 1
+        # Refine radial integration for the retained galaxy clustering and lensing bands.
+        nonlimber_accuracyboost: 8.0
 
         # diagnostics
         # print_datavector_file: where the data vector is written;

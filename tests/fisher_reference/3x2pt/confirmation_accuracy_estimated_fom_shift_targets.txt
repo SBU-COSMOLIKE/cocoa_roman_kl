@@ -1,0 +1,4 @@
+# target pair estimated_fractional_FoM_shift
+w0_wa w,w0pwa -0.016235075578046376
+As_Om_w0wa As_1e9,omegam -0.027154653415825014
+As_Om_lcdm As_1e9,omegam -0.010307826269061016

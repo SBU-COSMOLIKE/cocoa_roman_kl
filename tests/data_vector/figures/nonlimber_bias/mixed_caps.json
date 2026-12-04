@@ -1,0 +1,20 @@
+{
+  "svd16": {
+    "broad_max": 0.0026914295191602373,
+    "focused_max": 0.0006414410768897026,
+    "broad_below_0p2": 25,
+    "focused_below_0p2": 25
+  },
+  "svd16_cap1000": {
+    "broad_max": 17.2952179371438,
+    "focused_max": 0.024479103798838296,
+    "broad_below_0p2": 3,
+    "focused_below_0p2": 25
+  },
+  "fkem_cap1000": {
+    "broad_max": 16.560673697971513,
+    "focused_max": 0.06255798611356679,
+    "broad_below_0p2": 2,
+    "focused_below_0p2": 25
+  }
+}

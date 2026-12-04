@@ -1,0 +1,102 @@
+{
+  "shear": {
+    "probe": "shear",
+    "run": "chains/hybrid_emulator_tests/20261203T234646984899Z_30152",
+    "groups": {
+      "broad": {
+        "count": 25,
+        "finite": 25,
+        "passed_0p2": 5,
+        "passed_1": 16,
+        "maximum": 11.614835386006657,
+        "median": 0.38676341852238,
+        "point_table_sha256": "4f32b12abeaf82b7ffcc9457159aa515af7dc92a6df99adccf7bac737b3c7dbf",
+        "inside_emulator_support": 25,
+        "inside_sigma8_window": 25,
+        "scored_joint_selection": 25,
+        "scored_joint_selection_below_0p2": 5,
+        "candidate_vectors_sha256": "e35d9be6c6fa6108f01145a118db80d8c5d616b8e435728385b0a9947c84a016",
+        "reference_vectors_sha256": "3ff3e50ad08ebcfa02060012bc27df706e30c821bdb04a2dbb16b32da5b268c7",
+        "precision_sha256": "762fbd6334f87326ec162e451224a38d0507604b0b1970662e318d2bee21b6fb"
+      },
+      "focused": {
+        "count": 25,
+        "finite": 25,
+        "passed_0p2": 12,
+        "passed_1": 23,
+        "maximum": 1.4407199752818283,
+        "median": 0.2072657656668264,
+        "point_table_sha256": "b470d2a825a9a4aaf50bdc4e2b44f6fc628eec4dfb5c3a6f26bdced7b0668ab6",
+        "inside_emulator_support": 25,
+        "inside_sigma8_window": 25,
+        "scored_joint_selection": 25,
+        "scored_joint_selection_below_0p2": 12,
+        "candidate_vectors_sha256": "86ad7f60f4dbf846ee1c9a4f2676f9e1b23be4ff895ba36f2664b4df77442766",
+        "reference_vectors_sha256": "960f2a902112c77c2cc12173edf3910921dbb2dea7a2d8c36af19a4e35a19fc8",
+        "precision_sha256": "762fbd6334f87326ec162e451224a38d0507604b0b1970662e318d2bee21b6fb"
+      }
+    },
+    "benchmark_sha": "04beccbfd1151c6cd10832bb4ba1eaf853113af2fa59bc11be88cf7acf66b42a",
+    "effective_ref_sha": "2622ef9163073119d1c38507b8d3eb4d04ceed9e1c83320fc5781711aed274f4",
+    "provenance_sha": "6c669d9dce1abaf72dd6a05c82b17efa0d7e5a884d54c28f66021eb1e640652f",
+    "figure_sha": "560b414a8b86267e0966aaf82b07b02695c3563473b18654d12abe2c56a6fb00"
+  },
+  "3x2pt": {
+    "probe": "3x2pt",
+    "run": "chains/hybrid_emulator_tests/20261203T235415106177Z_30921",
+    "groups": {
+      "broad": {
+        "count": 25,
+        "finite": 25,
+        "passed_0p2": 0,
+        "passed_1": 0,
+        "maximum": 1012.1591948675423,
+        "median": 30.886742483818775,
+        "point_table_sha256": "8d8324a1c15f4f025835900fd10fa7c9291f704b0457ed838a71665394d57ae7",
+        "inside_emulator_support": 25,
+        "outside_support_indices": [],
+        "finite_CAMB": 25,
+        "finite_emulator": 25,
+        "inside_sigma8_window": 25,
+        "scored_joint_selection": 25,
+        "scored_joint_selection_below_0p2": 0,
+        "candidate_vectors_sha256": "00be614aaca28a1135ac7744e22b5a9759d263e47e11b3d245a8c4f9e4e788d8",
+        "reference_vectors_sha256": "982e9000d2c04fe28cf507b3de645ae91fa1c2c1c379454e52ee7af8ec368da3",
+        "precision_sha256": "ae16236647f0e947f5f5e1eec7a9a2791a660d6ac17dd4efc05efb9a9a0b27be"
+      },
+      "focused": {
+        "count": 25,
+        "finite": 25,
+        "passed_0p2": 0,
+        "passed_1": 12,
+        "maximum": 5.41060762212522,
+        "median": 1.2207089626615504,
+        "point_table_sha256": "7a9a02cfa34e3defa037b072af07e95d6475a925c7ad21316837cf28b9d06d28",
+        "inside_emulator_support": 25,
+        "outside_support_indices": [],
+        "finite_CAMB": 25,
+        "finite_emulator": 25,
+        "inside_sigma8_window": 25,
+        "scored_joint_selection": 25,
+        "scored_joint_selection_below_0p2": 0,
+        "candidate_vectors_sha256": "31479b626701abe1deb7c9a1daad8537a5f8b7b46e4f1e07c05bd349331b3873",
+        "reference_vectors_sha256": "4eb821f12699fd3fafe6d82a466b6a29ed60c7b098fa9591284ebb98d3966d10",
+        "precision_sha256": "ae16236647f0e947f5f5e1eec7a9a2791a660d6ac17dd4efc05efb9a9a0b27be"
+      }
+    },
+    "benchmark_sha": "074aad6166fef7e562560586650ba2d154e28a4ae18c76ff5fb5ad44334251c8",
+    "effective_ref_sha": "8c52ec3e34e820ea4a41f4759491bbdd8f8c6b3c274ce1eb2bc83522d6a291bd",
+    "provenance_sha": "98838e0ddd4abd845200143ab300774fd20d29beb49a9bcbf9ea07ab3e7f6cff",
+    "figure_sha": "3f324b6d4ed28856a86376cea46b9ceb1ac8b0516a684f5ae36c0bb6cd88049a"
+  },
+  "target": 0.2,
+  "metric": "d^T P d, with d = EMUL2 minus CAMB predicted mean and P the common masked survey precision.",
+  "joint_training_support": {
+    "provenance": "../../fisher_reference/3x2pt/focused_25_emulator_provenance.json",
+    "first_comparison_run": "chains/hybrid_emulator_tests/20261203T234646984900Z_30153",
+    "original_focused_eligible": 24,
+    "original_focused_requested": 25,
+    "comparison_unchanged_rows": 49,
+    "replacement_CAMB_sigma8": 0.8122660918538022
+  }
+}

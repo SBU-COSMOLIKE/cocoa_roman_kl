@@ -1,0 +1,331 @@
+{
+  "survey_entries": [
+    "shear [0:1100]",
+    "galaxy-shear [1100:2000]",
+    "clustering [2000:2200]"
+  ],
+  "coordinates": "All 45 free parameters from the joint cap-600 local Fisher at nonzero quadratic bias.",
+  "precision": {
+    "source": "../../../frozen/nmodels_example2.npz",
+    "field": "precision",
+    "dtype": "float64",
+    "shape": [
+      2200,
+      2200
+    ],
+    "array_sha256": "c320a77289560da5cd92ea586e0b04aa445fbf4e7c941d7466576afb6778046f"
+  },
+  "predictions": "Read the listed columns from prediction_blocks.npz and concatenate along axis 1 in the order given.",
+  "archives": {
+    "bias_comparison": {
+      "original_archive_sha256": "8cc90beb9b6219d1c2c8b3db646a27187684021525be7076800f672c682b66c9",
+      "predictions": {
+        "fkem": [
+          "bias_comparison__fkem__ss",
+          "bias_comparison__fkem__gs",
+          "bias_comparison__fkem__gg"
+        ],
+        "svd5": [
+          "bias_comparison__fkem__ss",
+          "bias_comparison__fkem__gs",
+          "bias_comparison__svd5__gg"
+        ],
+        "svd16": [
+          "bias_comparison__fkem__ss",
+          "bias_comparison__fkem__gs",
+          "bias_comparison__svd16__gg"
+        ],
+        "fkem_cap1000": [
+          "bias_comparison__fkem__ss",
+          "bias_comparison__fkem_cap1000__gs",
+          "bias_comparison__fkem_cap1000__gg"
+        ],
+        "svd5_cap1000": [
+          "bias_comparison__fkem__ss",
+          "bias_comparison__fkem_cap1000__gs",
+          "bias_comparison__svd5_cap1000__gg"
+        ],
+        "svd16_cap1000": [
+          "bias_comparison__fkem__ss",
+          "bias_comparison__fkem_cap1000__gs",
+          "bias_comparison__svd16_cap1000__gg"
+        ]
+      },
+      "precision_field": "precision",
+      "plot_fields_preserved": [
+        "caps",
+        "fisher_sha256",
+        "pair_names",
+        "point_table_sha256",
+        "scores"
+      ],
+      "published_archive_sha256": "39bd7ce87a7e98d6465fa3505796c631333990f079e2ec66fcdfc47321270fe8"
+    },
+    "bias_ranks": {
+      "original_archive_sha256": "00e8787f4650cedf3eaba8398010dbfbabececac6029a137718368768e6e35c6",
+      "predictions": {
+        "svd1": [
+          "bias_comparison__fkem__ss",
+          "bias_comparison__fkem__gs",
+          "bias_ranks__svd1__gg"
+        ],
+        "svd2": [
+          "bias_comparison__fkem__ss",
+          "bias_comparison__fkem__gs",
+          "bias_ranks__svd2__gg"
+        ],
+        "svd3": [
+          "bias_comparison__fkem__ss",
+          "bias_comparison__fkem__gs",
+          "bias_ranks__svd3__gg"
+        ],
+        "svd8": [
+          "bias_comparison__fkem__ss",
+          "bias_comparison__fkem__gs",
+          "bias_ranks__svd8__gg"
+        ],
+        "svd12": [
+          "bias_comparison__fkem__ss",
+          "bias_comparison__fkem__gs",
+          "bias_ranks__svd12__gg"
+        ],
+        "svd5": [
+          "bias_comparison__fkem__ss",
+          "bias_comparison__fkem__gs",
+          "bias_comparison__svd5__gg"
+        ],
+        "svd16": [
+          "bias_comparison__fkem__ss",
+          "bias_comparison__fkem__gs",
+          "bias_comparison__svd16__gg"
+        ]
+      },
+      "precision_field": "precision",
+      "plot_fields_preserved": [
+        "against_fkem",
+        "against_rank16",
+        "cap",
+        "free_comparison_sha256",
+        "groups",
+        "point_table_sha256",
+        "ranks"
+      ],
+      "published_archive_sha256": "d330628737271af69a1726e8a03e08cd4fb9534cdad80fcccbde36ecca5b2c75"
+    },
+    "paired_zero": {
+      "original_archive_sha256": "8a3ea13aca5104a3bc110c98d27297e6a78b1f3c39e87406b16f7b3200660a10",
+      "predictions": {
+        "fkem": [
+          "bias_comparison__fkem__ss",
+          "paired_zero__fkem__gs",
+          "paired_zero__fkem__gg"
+        ],
+        "svd16": [
+          "bias_comparison__fkem__ss",
+          "paired_zero__fkem__gs",
+          "paired_zero__svd16__gg"
+        ],
+        "fkem_cap1000": [
+          "bias_comparison__fkem__ss",
+          "paired_zero__fkem_cap1000__gs",
+          "paired_zero__fkem_cap1000__gg"
+        ],
+        "svd16_cap1000": [
+          "bias_comparison__fkem__ss",
+          "paired_zero__fkem_cap1000__gs",
+          "paired_zero__svd16_cap1000__gg"
+        ]
+      },
+      "precision_field": "precision",
+      "plot_fields_preserved": [
+        "audit",
+        "caps",
+        "fisher_sha256",
+        "free_comparison_sha256",
+        "names",
+        "point_table_sha256",
+        "terms",
+        "values"
+      ],
+      "published_archive_sha256": "715cf3ef401e9155ae613e96e87b7dae65291d2d3f3f52d2f35a706422176016"
+    },
+    "mixed_caps": {
+      "original_archive_sha256": "075a90600408102c0927956131fa86c32d408352dfd806439a6b4aa23a3947ba",
+      "predictions": {
+        "predictions": [
+          "bias_comparison__fkem__ss",
+          "mixed_caps__predictions__gs",
+          "bias_comparison__svd16__gg"
+        ]
+      },
+      "precision_field": "precision",
+      "plot_fields_preserved": [
+        "against_references",
+        "free_comparison_sha256",
+        "gg_cap",
+        "gs_cap",
+        "higher_reference_cap",
+        "point_table_sha256",
+        "references",
+        "same_primary_gg",
+        "terms"
+      ],
+      "published_archive_sha256": "87f312c8ce926d148dd577b10c02849ada966867ccfd7ea0256d9fc0cd5d1e13"
+    },
+    "radial_all_gg": {
+      "original_archive_sha256": "d4af40065d89a4892e7c1bfb3d3986d3cf84aae03f9d257a8587eec34c562afa",
+      "predictions": {
+        "rank2_r4": [
+          "bias_comparison__fkem__ss",
+          "mixed_caps__predictions__gs",
+          "radial_all_gg__rank2_r4__gg"
+        ],
+        "rank2_r8": [
+          "bias_comparison__fkem__ss",
+          "radial_all_gg__rank2_r8__gs",
+          "radial_all_gg__rank2_r8__gg"
+        ],
+        "rank2_r16": [
+          "bias_comparison__fkem__ss",
+          "radial_all_gg__rank2_r16__gs",
+          "radial_all_gg__rank2_r16__gg"
+        ],
+        "rank16_r8": [
+          "bias_comparison__fkem__ss",
+          "radial_all_gg__rank2_r8__gs",
+          "radial_all_gg__rank16_r8__gg"
+        ]
+      },
+      "precision_field": "precision",
+      "plot_fields_preserved": [
+        "comparison_pairs",
+        "ell",
+        "group",
+        "names",
+        "point_sha",
+        "preflight",
+        "scores",
+        "terms",
+        "values"
+      ],
+      "published_archive_sha256": "8432bd3583f2ceac78e6ad8dc3cf9479645b5711a9b03d13107bd8c68992a1fe"
+    },
+    "same_bands_r4": {
+      "original_archive_sha256": "5460a53490b19c444e006c963bf511367c13185a39122f445cfbc556b21a3592",
+      "predictions": {
+        "vectors": [
+          "bias_comparison__fkem__ss",
+          "mixed_caps__predictions__gs",
+          "same_bands_r4__vectors__gg"
+        ]
+      },
+      "plot_fields_preserved": [
+        "ell",
+        "point_sha",
+        "reference_sha",
+        "scores"
+      ],
+      "published_archive_sha256": "b87587a96def51d2ba3f3c3a5f58826d67cb467560640f187e17545ecf74850f"
+    },
+    "high_rank_spot": {
+      "original_archive_sha256": "f764e813813d058309041411486c720cc33801592d9807a7c254075bbf40e2cb",
+      "predictions": {
+        "means": [
+          "high_rank_spot__means__ss",
+          "high_rank_spot__means__gs",
+          "high_rank_spot__means__gg"
+        ]
+      },
+      "plot_fields_preserved": [
+        "indices",
+        "source_sha256"
+      ],
+      "published_archive_sha256": "36a2ed222e1c8ed44eb56f1e6e49b5d553303e8e16df811d6ff49712c76ea93b"
+    },
+    "fisher": {
+      "original_archive_sha256": "d05f04216e762a8304c0d00223b546e8a4a7c4798530fa484eded3d0a8bcc659",
+      "predictions": {},
+      "precision_field": "metric",
+      "plot_fields_preserved": [
+        "amplitude_bias_cut_names",
+        "amplitude_bias_cut_parameters",
+        "amplitude_bias_cut_scales",
+        "analytic_names",
+        "center",
+        "derivatives",
+        "fisher",
+        "gaussian_width",
+        "lower",
+        "metric_is_covariance",
+        "names",
+        "reference",
+        "rows",
+        "stencil_names",
+        "stencils_h",
+        "steps",
+        "upper",
+        "zero_response"
+      ],
+      "published_archive_sha256": "818db1b0e939eed5057ddfc9616671f26e701086ff8640374d68930878e49719"
+    },
+    "radial_timing": {
+      "original_archive_sha256": "7a6de156e0b754718954f96f9a215769239a5877a35e01df25df371d467bff5e",
+      "predictions": {
+        "rank2_r4": [
+          "radial_timing__rank2_r4__ss",
+          "radial_timing__rank2_r4__gs",
+          "radial_timing__rank2_r4__gg"
+        ],
+        "rank2_r8": [
+          "radial_timing__rank2_r4__ss",
+          "radial_timing__rank2_r8__gs",
+          "radial_timing__rank2_r8__gg"
+        ]
+      },
+      "plot_fields_preserved": [
+        "indices",
+        "point_sha"
+      ],
+      "published_archive_sha256": "55c517d222dd72e743248e168cd4a0a79047025df33d0f9a2be39b85930a84cb"
+    }
+  },
+  "files": {
+    "bias_comparison.json": "715758224229221f05fe4b382aaa0e43f6cba09172706c2d4dcec1757bb98bb1",
+    "bias_comparison.npz": "39bd7ce87a7e98d6465fa3505796c631333990f079e2ec66fcdfc47321270fe8",
+    "bias_comparison.png": "99c02fd5f6ad3f2018815e48821124c89c829c2a8b286b5dbceb310db1f3a10d",
+    "bias_comparison_cap1000.png": "72e207b36626228c95354fbb4b13d56da622e1f5623ea00bf798ddc6a7ffa2ba",
+    "bias_contours.json": "e11dfe2ac2c6ab2ed4261ab7cc7a02e126c4e0e820845aac41e4d779939760de",
+    "bias_points.npz": "cbcb8dafc1eb9a684708f313d7f893eaa52e91943277b6d3aa7ca94e55cb4a2f",
+    "bias_ranks.npz": "d330628737271af69a1726e8a03e08cd4fb9534cdad80fcccbde36ecca5b2c75",
+    "bias_ranks.png": "c46f9fec0180395d6ef51d78f50d1cea82b2c519151ed37868622cf68f302efa",
+    "bias_timing.json": "d51444e6ca92d3329cdf8b79a041d430f3e6ec718f6f8be854bf39c40d42257d",
+    "fisher.npz": "818db1b0e939eed5057ddfc9616671f26e701086ff8640374d68930878e49719",
+    "fisher_config.yaml": "50039a0e011db6f6fc408fe2ff52250e68a40a8cd358e7b6456da0e8c88a752d",
+    "high_rank_spot.json": "4798f3453b6a06fbd33e6c97525a60ec641e447b4c5d6d3467b6bf1778e0238c",
+    "high_rank_spot.npz": "36a2ed222e1c8ed44eb56f1e6e49b5d553303e8e16df811d6ff49712c76ea93b",
+    "mixed_caps.json": "28688780ab28e7280cc5b8f56b2815c93da2799063746bc7e69ce420dd444f3b",
+    "mixed_caps.npz": "87f312c8ce926d148dd577b10c02849ada966867ccfd7ea0256d9fc0cd5d1e13",
+    "paired_zero.npz": "715cf3ef401e9155ae613e96e87b7dae65291d2d3f3f52d2f35a706422176016",
+    "paired_zero.png": "3f0bdcac12ba6eb67bf2196e18cc91917788f627c607e3c498e338498f9c6298",
+    "prediction_blocks.npz": "4b544b9d9fa7c1e2caef437d09b6d618f0e20e817160eaef1a5204d2fb883267",
+    "quadratic_stencils.json": "5dea0a0a06dd6f3ec756d8141a8605b6648bdf5d5b90e8a3dcd5a5defa9fe894",
+    "radial_all_gg.json": "ada9d03b74ee2886d0637926f1fca553715963f606efb95d0009d30affccf070",
+    "radial_all_gg.npz": "8432bd3583f2ceac78e6ad8dc3cf9479645b5711a9b03d13107bd8c68992a1fe",
+    "radial_timing.json": "8701cbad8d04f2f8ba1953ff05cf029dd1a3917f8d65c3982a296af7330ad97d",
+    "radial_timing.npz": "55c517d222dd72e743248e168cd4a0a79047025df33d0f9a2be39b85930a84cb",
+    "rank2_limit_timing_summary.json": "3f2d74f4f7127597b99ab2a0f9a83c2217c0aa28273fa4c10bdc142dbe962df5",
+    "same_bands_r4.json": "101954af5b323373d48942e51738def3ae6b879f806baaa0c2badd4f9ed537d3",
+    "same_bands_r4.npz": "b87587a96def51d2ba3f3c3a5f58826d67cb467560640f187e17545ecf74850f",
+    "sampling_checks.txt": "462f202ac7a1793802e5ba1d1707826136335a40adfa5f88ed8ab0e23313c24e",
+    "all_gg_engines.npz": "7af2b23788c1df85fd7466d370b4dbdc9e0f2eae4e929870b59c246348c6611c",
+    "all_gg_engines.png": "f3c875595367e70088f7e41a363cf7501639b8d1f66eef3952b24765050788b0",
+    "all_gg_engines.json": "ae737f791fac27027bbd637e6bed80d5ee9a3ac31a6c9ae643d2d71657f21dc9"
+  },
+  "all_band_comparison": {
+    "record": "all_gg_engines.json",
+    "spectra_and_precision": "all_gg_engines.npz",
+    "figure": "all_gg_engines.png",
+    "comparison": "FKEM and the two-term SVD clustering spectra at all 20 survey bands, cap 4000 and radial factor 4, share the same shear and galaxy\u2013shear predictions at galaxy\u2013shear cap 225.",
+    "reconstruct_vectors": "The common first 2000 entries are the shear and galaxy\u2013shear blocks for radial_all_gg/rank2_r4. Append fkem_gg or svd2_gg from all_gg_engines.npz to obtain either full prediction."
+  }
+}

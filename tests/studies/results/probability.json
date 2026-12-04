@@ -1,6 +1,6 @@
 {
   "project": "roman_kl",
-  "project_label": "Roman KL",
+  "project_label": "ROMAN KL",
   "input_files": {
     "source_file": {
       "name": "Roman_tomo_Ntomo10_src.nz",
@@ -20,7 +20,7 @@
     },
     "data_vector_file": {
       "name": "synthetic_roman_kl_3x2.modelvector",
-      "sha256": "daf99ecdf081d283fa0a41396b0a05bcf4f74818f2dddb8861dbf41cfb052dc2"
+      "sha256": "5d25ddd5e791a862f6f27e79c916ae061427257346b39f688f452cd718b7a7d0"
     }
   },
   "probability_audit": {

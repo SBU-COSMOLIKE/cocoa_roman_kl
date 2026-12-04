@@ -2,6 +2,7 @@
 
 1. [Running Cosmolike projects (Basic instructions)](#roman_kl_running_cosmolike_projects)
     1. [Running the examples](#running_examples)
+    2. [Non-Limber galaxy clustering](#non-limber-galaxy-clustering)
 2. [Baryonic feedback on EXAMPLE_EVALUATE1](#roman_kl_baryonic_feedback)
 3. [Running Hybrid Cosmolike-ML emulators](#roman_kl_examples_emul2)
     1. [Hybrid example files](#emul2_example_files)
@@ -130,6 +131,41 @@ configuration; `EXAMPLE_EVALUATE3.yaml` and `mcmc/EXAMPLE_MCMC3.yaml` add
 w0waCDM dark energy to it (`w` ($`w_0`$) in $`U[-2, -0.01]`$ and `w0pwa`
 ($`w_0+w_a`$) in $`U[-3, -0.4)`$).
 
+
+### Non-Limber galaxy clustering <a name="non-limber-galaxy-clustering"></a>
+
+The Roman KL forecast uses 20 clustering bands in each of ten narrow
+spectroscopic lens bins. The Limber approximation can miss appreciable clustering even
+at multipoles where it works well for galaxy–shear. The joint likelihood
+therefore uses non-Limber projection for all measured clustering bands.
+Galaxy–shear keeps its FKEM handoff at multipole 225.
+
+FKEM projects a separable linear matter spectrum and adds the nonlinear
+correction using Limber. The Roman KL clustering calculation instead uses
+a singular value decomposition (SVD) of the square root of the nonlinear
+galaxy power. Each term is a function of wavenumber times a function of
+redshift, which can be projected with FFTLog. The two terms are computed
+at each model point and add no nuisance parameters. SVD changes the density
+contribution. Redshift-space distortions and magnification retain their FKEM
+treatment. Power at two different redshifts is approximated by the geometric
+mean of their equal-redshift powers.
+
+MCMC uses SVD rank 2, a clustering cap of 4000 and radial boost 4.
+The highest measured band center is about 3500. Joint chain
+reweighting uses boost 8 to refine both clustering and galaxy–shear.
+The [non-Limber checks](tests/data_vector/README.md#nonlimber_checks)
+give the cap, rank and radial comparisons and their reproduction commands.
+
+![Clustering projection and radial accuracy](tests/data_vector/figures/nonlimber_reference_summary.png)
+
+At the same 25 broad and 25 joint Fisher-focused ΛCDM and nuisance draws,
+color shows the squared prediction difference weighted by the inverse survey
+covariance, $`\Delta\chi^2`$, against SVD rank 16 at cap 4000 and radial boost
+16. CAMB settings stay fixed in this projection comparison. The accuracy
+target is below 0.2. Values above 1 share the top color.
+MCMC passed all 25 focused draws and 24 of 25 broad draws. Reweighting passed all 50.
+All four panels keep galaxy–shear at cap 225. Curves enclose 68% and 95%
+of the marginalized two-parameter Fisher forecast.
 
 # Baryonic feedback on EXAMPLE_EVALUATE1 <a name="roman_kl_baryonic_feedback"></a>
 

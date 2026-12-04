@@ -1,0 +1,179 @@
+{
+  "reference_rank": 16,
+  "gg_cap": 600,
+  "gs_cap": 225,
+  "openmp": 4,
+  "blas": 1,
+  "point_table_sha256": "cbcb8dafc1eb9a684708f313d7f893eaa52e91943277b6d3aa7ca94e55cb4a2f",
+  "warmup_index": 25,
+  "timed_indices": [
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35
+  ],
+  "results": {
+    "2": {
+      "wall_seconds": [
+        1.6084636254236102,
+        1.6299944170750678,
+        1.6205073748715222,
+        1.6883588340133429,
+        1.612778208218515,
+        1.6148692923597991,
+        1.596126124728471,
+        1.5702395420521498,
+        1.6096671670675278,
+        1.6070997919887304
+      ],
+      "cosmolike_seconds": [
+        0.2348390002734959,
+        0.22703545913100243,
+        0.22926241671666503,
+        0.22781170904636383,
+        0.22701066732406616,
+        0.22892412496730685,
+        0.2273089592345059,
+        0.22633208287879825,
+        0.22673224983736873,
+        0.22839937498793006
+      ],
+      "controls": [
+        225,
+        600,
+        1,
+        2
+      ],
+      "resolved_controls": {
+        "AccuracyBoost": 1.05,
+        "k_per_logint": 10,
+        "effective_kmax": 10.0,
+        "requested_kmax": 10,
+        "accuracyboost": 1.0,
+        "internal_accuracyboost": 1.0,
+        "integration_accuracy": 1,
+        "kmax_boltzmann": 7.5,
+        "integration_accuracy_ss": 1.0,
+        "integration_accuracy_gs": 1.0,
+        "integration_accuracy_gg": 1.0,
+        "lmax_nonlimber": 225,
+        "nonlimber_accuracyboost": 4.0,
+        "nonlimber_tolerance_gg": 0.0,
+        "nonlimber_tolerance_gs": 0.0
+      },
+      "blas_threads": [
+        1
+      ]
+    },
+    "5": {
+      "wall_seconds": [
+        1.6059476672671735,
+        1.6401430829428136,
+        1.6280525410547853,
+        1.6845391672104597,
+        1.6129347910173237,
+        1.6155260000377893,
+        1.6085814996622503,
+        1.5825359160080552,
+        1.6213733749464154,
+        1.6386912921443582
+      ],
+      "cosmolike_seconds": [
+        0.2319247080013156,
+        0.2355157919228077,
+        0.23601537477225065,
+        0.23694404168054461,
+        0.23274350026622415,
+        0.22997033316642046,
+        0.2403756668791175,
+        0.23482495825737715,
+        0.23315479094162583,
+        0.23682633321732283
+      ],
+      "controls": [
+        225,
+        600,
+        1,
+        5
+      ],
+      "resolved_controls": {
+        "AccuracyBoost": 1.05,
+        "k_per_logint": 10,
+        "effective_kmax": 10.0,
+        "requested_kmax": 10,
+        "accuracyboost": 1.0,
+        "internal_accuracyboost": 1.0,
+        "integration_accuracy": 1,
+        "kmax_boltzmann": 7.5,
+        "integration_accuracy_ss": 1.0,
+        "integration_accuracy_gs": 1.0,
+        "integration_accuracy_gg": 1.0,
+        "lmax_nonlimber": 225,
+        "nonlimber_accuracyboost": 4.0,
+        "nonlimber_tolerance_gg": 0.0,
+        "nonlimber_tolerance_gs": 0.0
+      },
+      "blas_threads": [
+        1
+      ]
+    },
+    "16": {
+      "wall_seconds": [
+        1.628604874946177,
+        1.6537206247448921,
+        1.640146667137742,
+        1.6681738747283816,
+        1.6353132501244545,
+        1.6395088327117264,
+        1.6223289580084383,
+        1.5976050002500415,
+        1.6331563340499997,
+        1.6438491670414805
+      ],
+      "cosmolike_seconds": [
+        0.25309279188513756,
+        0.2509278329089284,
+        0.25057299993932247,
+        0.25393704092130065,
+        0.25709012523293495,
+        0.2595227910205722,
+        0.26065633399412036,
+        0.2515869583003223,
+        0.253543334081769,
+        0.259576833806932
+      ],
+      "controls": [
+        225,
+        600,
+        1,
+        16
+      ],
+      "resolved_controls": {
+        "AccuracyBoost": 1.05,
+        "k_per_logint": 10,
+        "effective_kmax": 10.0,
+        "requested_kmax": 10,
+        "accuracyboost": 1.0,
+        "internal_accuracyboost": 1.0,
+        "integration_accuracy": 1,
+        "kmax_boltzmann": 7.5,
+        "integration_accuracy_ss": 1.0,
+        "integration_accuracy_gs": 1.0,
+        "integration_accuracy_gg": 1.0,
+        "lmax_nonlimber": 225,
+        "nonlimber_accuracyboost": 4.0,
+        "nonlimber_tolerance_gg": 0.0,
+        "nonlimber_tolerance_gs": 0.0
+      },
+      "blas_threads": [
+        1
+      ]
+    }
+  }
+}

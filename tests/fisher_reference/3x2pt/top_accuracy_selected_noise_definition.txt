@@ -1,0 +1,10 @@
+Default full Fisher weights; refined selected stencils.
+Measured: w, w0pwa, H0, omegab, omegam, As_1e9
+Omitted: ns, ROMAN_KL_DZ_S1, ROMAN_KL_DZ_S2, ROMAN_KL_DZ_S3, ROMAN_KL_DZ_S4, ROMAN_KL_DZ_S5, ROMAN_KL_DZ_S6, ROMAN_KL_DZ_S7, ROMAN_KL_DZ_S8, ROMAN_KL_DZ_S9, ROMAN_KL_DZ_S10, ROMAN_KL_M1, ROMAN_KL_M2, ROMAN_KL_M3, ROMAN_KL_M4, ROMAN_KL_M5, ROMAN_KL_M6, ROMAN_KL_M7, ROMAN_KL_M8, ROMAN_KL_M9, ROMAN_KL_M10, ROMAN_KL_B1_1, ROMAN_KL_B1_2, ROMAN_KL_B1_3, ROMAN_KL_B1_4, ROMAN_KL_B1_5, ROMAN_KL_B1_6, ROMAN_KL_B1_7, ROMAN_KL_B1_8, ROMAN_KL_B1_9, ROMAN_KL_B1_10
+Zeros for unmeasured columns omit unknown contributions.
+h: predicted refined/default FoM ratio=0.98379747753572488; first-order delta log FoM=-0.017765457013252939
+h: target w0_wa ('w', 'w0pwa'): predicted refined/default FoM ratio=0.98379747753572488
+h: target As_Om_w0wa ('As_1e9', 'omegam'): predicted refined/default FoM ratio=0.97291988043143396
+h: target As_Om_lcdm ('As_1e9', 'omegam'): predicted refined/default FoM ratio=0.98973744287475707
+These ratios use the same default full Fisher and selected columns.
+Omitted noise is not bounded.

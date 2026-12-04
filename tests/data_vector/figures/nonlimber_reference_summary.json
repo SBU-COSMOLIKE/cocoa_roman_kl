@@ -1,0 +1,135 @@
+{
+  "scope": "Full Fourier-band prediction distances; fixed dark energy and quadratic bias; FKEM galaxy\u2013shear cap 225.",
+  "finite_reference": "SVD16 galaxy density, clustering cap 4000, radial boost 16, galaxy\u2013shear FKEM cap 225.",
+  "source_fisher_sha256": "9ff764d898246d86ca777063fafc8e6a1b5ae363e026e8648e16b3cadf63ad78",
+  "conditional_coordinates_sha256": "e27df3b8768fedcc51190be049b62c720fc2e8984be55cd7962de7fdd8fde602",
+  "broad_input_sha256": "427b4b7fdb346ce11a9872a07ae391189ccae3991e46d0cf7acb6480406cbddc",
+  "contour_sha256": "8b2b6b0107fcb628af6a2dea93ade4ba77e4beb0249fb281532a9110fedd1cff",
+  "evaluation_source": "tests/data_vector/nonlimber_settings_scan.py",
+  "evaluation_source_sha256": "6e4d35f436a2ab3200d379894123cecd443e4682b00bbfc8a568dfbfa2ac0141",
+  "survey_prediction_archive_sha256": "1b3bd526bc93ea769a8c9f1fe29dc0bc5eedd0de53a08a41bea9c5ad8f84d1ba",
+  "reused": "Three SVD settings and FKEM225 at the unchanged fiducial and 25 broad draws. All 25 focused points and FKEM4000 clustering evaluated explicitly.",
+  "settings": [
+    {
+      "cap": 225,
+      "gg_cap": 225,
+      "rank": 5,
+      "radial": 4.0,
+      "lowrank": 0,
+      "gg_tol": 0.0,
+      "gs_tol": 0.0,
+      "full_radial": true
+    },
+    {
+      "cap": 4000,
+      "gg_cap": 4000,
+      "rank": 5,
+      "radial": 4.0,
+      "lowrank": 0,
+      "gg_only": true,
+      "gg_tol": 0.0,
+      "gs_tol": 0.0,
+      "full_radial": true
+    },
+    {
+      "cap": 225,
+      "gg_cap": 4000,
+      "rank": 2,
+      "radial": 4.0,
+      "lowrank": 1,
+      "gg_tol": 0.0,
+      "gs_tol": 0.0,
+      "full_radial": true
+    },
+    {
+      "cap": 225,
+      "gg_cap": 4000,
+      "rank": 2,
+      "radial": 8.0,
+      "lowrank": 1,
+      "gg_tol": 0.0,
+      "gs_tol": 0.0,
+      "full_radial": true
+    },
+    {
+      "cap": 225,
+      "gg_cap": 4000,
+      "rank": 16,
+      "radial": 16.0,
+      "lowrank": 1,
+      "gg_tol": 0.0,
+      "gs_tol": 0.0,
+      "full_radial": true
+    }
+  ],
+  "summaries": {
+    "225_FKEM_R4": {
+      "fiducial": 0.4268841788039177,
+      "broad": {
+        "pass": 0,
+        "count": 25,
+        "maximum": 73.67401600849564,
+        "median": 9.7431242376038,
+        "worst": "broad_seed140"
+      },
+      "focused": {
+        "pass": 0,
+        "count": 25,
+        "maximum": 0.5433862136615318,
+        "median": 0.4306009674266919,
+        "worst": "focused_proposal14"
+      }
+    },
+    "4000_FKEM_R4": {
+      "fiducial": 0.05149546620773856,
+      "broad": {
+        "pass": 8,
+        "count": 25,
+        "maximum": 15.415332101537995,
+        "median": 0.36262733395079527,
+        "worst": "broad_seed140"
+      },
+      "focused": {
+        "pass": 25,
+        "count": 25,
+        "maximum": 0.06824885568681885,
+        "median": 0.05151666185912611,
+        "worst": "focused_proposal14"
+      }
+    },
+    "4000_SVD2_R4": {
+      "fiducial": 0.00482996762683839,
+      "broad": {
+        "pass": 24,
+        "count": 25,
+        "maximum": 0.4534507244572418,
+        "median": 0.009306381097061894,
+        "worst": "broad_seed140"
+      },
+      "focused": {
+        "pass": 25,
+        "count": 25,
+        "maximum": 0.005427497703272324,
+        "median": 0.004647335396769364,
+        "worst": "focused_proposal25"
+      }
+    },
+    "4000_SVD2_R8": {
+      "fiducial": 0.0028867551944044396,
+      "broad": {
+        "pass": 25,
+        "count": 25,
+        "maximum": 0.04706596615190422,
+        "median": 0.0015379463095172795,
+        "worst": "broad_seed191"
+      },
+      "focused": {
+        "pass": 25,
+        "count": 25,
+        "maximum": 0.003047215459538103,
+        "median": 0.0027932823210744455,
+        "worst": "focused_proposal26"
+      }
+    }
+  }
+}

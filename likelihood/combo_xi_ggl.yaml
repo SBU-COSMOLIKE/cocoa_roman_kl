@@ -17,13 +17,8 @@ accuracyboost: 1.0
 # one-loop spectra (TATT intrinsic alignments, nonlinear galaxy bias); accuracyboost
 # multiplies it too and sets the output table density. Larger = finer, slower
 internal_accuracyboost: 1.0
-# nonlimber_accuracyboost: density of the radial (comoving-distance) grid where the
-# exact (non-Limber) C_ell sample the galaxy kernels before FFTLog, times
-# accuracyboost. Thin lens bins, or an n(z) ending between grid points, need a finer
-# grid; Limber C_ell and P(k, z) tables are unaffected
-# 4 here: the narrow lens bins need NL_Nchi (radial grid size) = 2048 (3x2pt chi2
-# moves by 8.4, 0.09, 1e-5 from NL_Nchi 512 to 1024, 2048, 4096);
-# used only when adopt_limber_gg: 0 or adopt_limber_gs: 0
+# The FKEM galaxy–shear radial integral uses 2045 distance samples
+# at global boost 1 and radial boost 4. Shear uses Limber.
 nonlimber_accuracyboost: 4.0
 # nonlimber_zmax: upper redshift of that radial grid (core default and minimum 4.0);
 # every kernel must end below it, or its non-Limber C_ell is truncated
@@ -51,13 +46,8 @@ nonlimber_tolerance_gg: 0.002
 # No effect in this Fourier-space project (see nonlimber_tolerance_gg);
 # used only when adopt_limber_gs: 0
 nonlimber_tolerance_gs: 0.01
-# lmax_nonlimber: galaxy clustering and galaxy-galaxy lensing use the exact
-# (non-Limber, FKEM) C_ell below this multipole, Limber above (core default 150).
-# Larger = more exact multipoles, slower
-# 200 here: across the example priors 150 errs by up to delta chi2 = 19, all in the
-# galaxy clustering (tests/data_vector/README.md);
-# used only when adopt_limber_gg: 0 or adopt_limber_gs: 0
-lmax_nonlimber: 200
+# FKEM projects galaxy–shear below this multipole cap.
+lmax_nonlimber: 225
 # integration_accuracy: quadrature nodes of the line-of-sight integrals (each C_ell is
 # a weighted sum of its integrand at fixed Gauss-Legendre nodes in comoving distance).
 # This integer is a level; each probe has its own ladder of node counts (cosmic shear:
@@ -105,20 +95,12 @@ include_HOD_GX: 0
 # include_halo_IA: 0 = the IA_model below, 1 = halo-model IA (Fortuna et al. 2021;
 # NLA only, Limber gs, include_HOD_GX = 0)
 include_halo_IA: 0
-# nonlimber_lowrank_gg: non-Limber galaxy clustering method: 0 = FKEM (default),
-# 1 = low-rank. FKEM treats only the linear P(k) exactly and adds the nonlinear part
-# in Limber, inaccurate up to high ell for thin lens bins. Low-rank keeps the full
-# nonlinear power exact: an SVD writes sqrt(P_g(k, z)) as a short sum of terms, each a
-# function of k times one of z, projected by FFTLog. Needed only for thin bins (width
-# dz << 0.2); FKEM is cheaper;
-# used only when adopt_limber_gg: 0
+# This likelihood has no galaxy-clustering data. With clustering present,
+# 0 selects FKEM and 1 selects SVD for the density contribution.
 nonlimber_lowrank_gg: 0
-# nonlimber_lowrank_rank: SVD terms kept per lens bin (1-16; more = more exact,
-# slower);
-# used only when nonlimber_lowrank_gg: 1
+# Number of separable SVD terms per lens bin when SVD clustering is active.
 nonlimber_lowrank_rank: 5
-# nonlimber_lowrank_lmax: the low-rank method is exact below this ell, Limber above;
-# used only when nonlimber_lowrank_gg: 1
+# Multipole cap for SVD clustering when that projection is active.
 nonlimber_lowrank_lmax: 150
 
 # table limits

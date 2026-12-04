@@ -82,6 +82,7 @@ get_chi2, the response and the scale-cut wrappers):
           the configure()d value.
 """
 
+from contextlib import contextmanager
 import os
 import sys
 
@@ -223,7 +224,7 @@ _CONFIG = {
     "nonlimber_tolerance_gg": 0.002,
     "nonlimber_tolerance_gs": 0.01,
     # FKEM multipole cap, separate from the low-rank engine cap.
-    "lmax_nonlimber": 200,
+    "lmax_nonlimber": 225,
     # Upper redshift; independent of the radial sampling density.
     "nonlimber_zmax": 4.5,
     # external_modules/data/roman_kl is a link to this project's data/
@@ -253,19 +254,17 @@ _CONFIG = {
     "adopt_limber_gs": 0,
     "adopt_limber_gg": 0,
     # non-Limber gg engine: 0 = FKEM, 1 = the low-rank engine
-    "nonlimber_lowrank_gg": 0,
-    "nonlimber_lowrank_rank": 5,
-    "nonlimber_lowrank_lmax": 200,
+    "nonlimber_lowrank_gg": 1,
+    "nonlimber_lowrank_rank": 2,
+    "nonlimber_lowrank_lmax": 4000,
     "include_HOD_GX": 0,        # 0 = perturbative galaxy bias
     "include_halo_IA": 0,       # 0 = the init_IA model
     "non_linear_emul": 2,       # 1 = EuclidEmulator2, 2 = halofit
-    # the camb block of EXAMPLE_EVALUATE1.yaml. cnu.get_camb_cosmology
-    # scales the three with its CAMB boost: at 1.05, kmax = 10
-    # (1 + 3 x 0.05) = 11.5/Mpc and k_per_logint = 51. The likelihood's
-    # kmax_boltzmann of 7.5/Mpc sits below camb's kmax.
+    # Ordinary CAMB settings, matching EXAMPLE_EVALUATE1.yaml. The
+    # reference boost below keeps these k-grid controls unchanged at 1.05.
     "camb_accuracy_boost": 1.05,
     "camb_kmax": 10.0,
-    "camb_k_per_logint": 50,
+    "camb_k_per_logint": 10,
 }
 
 # filled by init_cosmolike: the HDF5 file of the hydro simulations named
@@ -274,6 +273,50 @@ _CONFIG = {
 # without them)
 allsims = None
 _DATA_LOADED = False
+
+
+# A derivative can refine the CAMB grids and native quadratures independently.
+_FISHER_ACCURACY = None
+
+
+@contextmanager
+def fisher_accuracy(settings):
+    """Apply literal CAMB and native controls to Fourier-space derivatives.
+
+    settings contains native_global_boost, integration, radial,
+    CAMB_AccuracyBoost, CAMB_transfer_kmax, CAMB_k_per_logint and
+    CAMB_lens_potential_accuracy. The measured band edges and the configured
+    non-Limber multipole cap are fixed. Pass AccuracyBoost=1 to predictions
+    in this scope. On exit, restore the enclosing or ordinary controls.
+    """
+    global _FISHER_ACCURACY
+    previous = _FISHER_ACCURACY
+    _FISHER_ACCURACY = dict(settings)
+    try:
+        ci.init_nonlimber_accuracy_boost(nonlimber_boost=settings["radial"])
+        ci.init_accuracy_boost(
+            accuracy_boost=settings["native_global_boost"],
+            integration_accuracy=settings["integration"],
+        )
+        with nonlimber_derivative_mode(
+            interface=ci,
+            production_gg=0.0 if previous else _CONFIG["nonlimber_tolerance_gg"],
+            production_gs=0.0 if previous else _CONFIG["nonlimber_tolerance_gs"],
+        ):
+            yield
+    finally:
+        _FISHER_ACCURACY = previous
+        if previous is None:
+            ci.init_nonlimber_accuracy_boost(
+                nonlimber_boost=float(_CONFIG["nonlimber_accuracyboost"]),
+            )
+            ci.init_accuracy_boost(accuracy_boost=1.0, integration_accuracy=0)
+        else:
+            ci.init_nonlimber_accuracy_boost(nonlimber_boost=previous["radial"])
+            ci.init_accuracy_boost(
+                accuracy_boost=previous["native_global_boost"],
+                integration_accuracy=previous["integration"],
+            )
 
 
 def configure(**overrides):
@@ -552,6 +595,9 @@ def _set_state(
       ValueError when baryon_sims is given but no HDF5 file is known,
       or when suppression misses a redshift of the grid.
     """
+    explicit = _FISHER_ACCURACY is not None
+    if explicit and 1.0 != AccuracyBoost:
+        raise ValueError("Use AccuracyBoost=1 inside fisher_accuracy.")
     ci.init_nonlimber_zmax(zmax=float(_CONFIG["nonlimber_zmax"]))
     if kmax is None:
         kmax = _CONFIG["camb_kmax"]
@@ -561,6 +607,14 @@ def _set_state(
         CAMBAccuracyBoost = _CONFIG["camb_accuracy_boost"]
     if non_linear_emul is None:
         non_linear_emul = _CONFIG["non_linear_emul"]
+    lens_accuracy = 1.0
+    if explicit:
+        CLAccuracyBoost = _FISHER_ACCURACY["native_global_boost"]
+        CLIntegrationAccuracy = _FISHER_ACCURACY["integration"]
+        CAMBAccuracyBoost = _FISHER_ACCURACY["CAMB_AccuracyBoost"]
+        kmax = _FISHER_ACCURACY["CAMB_transfer_kmax"]
+        k_per_logint = _FISHER_ACCURACY["CAMB_k_per_logint"]
+        lens_accuracy = _FISHER_ACCURACY["CAMB_lens_potential_accuracy"]
     if allsims_file is None:
         allsims_file = allsims
     if baryon_sims is not None and allsims_file is None:
@@ -596,6 +650,9 @@ def _set_state(
         CAMBAccuracyBoost=CAMBAccuracyBoost,
         CLAccuracyBoost=CLAccuracyBoost,
         non_linear_emul=non_linear_emul,
+        camb_grid_reference_boost=1.05,
+        explicit_accuracy=explicit,
+        lens_potential_accuracy=lens_accuracy,
     )
     if suppression is not None:
         # a private copy of ln P_nonlinear, modified in place below
@@ -620,8 +677,12 @@ def _set_state(
     # the accuracy rule shared by every wrapper: the overall boost
     # multiplies the cosmolike boost, and the integration accuracy grows
     # with it
-    CLAccuracyBoost = CLAccuracyBoost*AccuracyBoost
-    CLIntegrationAccuracy = max(0, CLIntegrationAccuracy + abs(3*(CLAccuracyBoost - 1.0)))
+    if not explicit:
+        CLAccuracyBoost = CLAccuracyBoost*AccuracyBoost
+        CLIntegrationAccuracy = max(
+            0,
+            CLIntegrationAccuracy + abs(3*(CLAccuracyBoost - 1.0)),
+        )
     ci.init_photoz_histogram_akima(
         enabled=int(_CONFIG["photoz_histogram_akima"]),
         preparation_factor=int(_CONFIG["photoz_histogram_akima_factor"]),
@@ -1598,36 +1659,36 @@ def _fisher_names_and_labels():
 
 (FISHER_PARAM_NAMES, FISHER_PARAM_LABELS) = _fisher_names_and_labels()
 
-# Flat priors {index: (min, max)} of EXAMPLE_EVALUATE1.yaml on the
-# cosmology (As_1e9, ns, H0, omegab, omegam, w0, wa); they truncate the
-# getdist sample clouds, so the contours stay inside them. The yaml samples
-# w0 in [-3, -0.01] and w0 + wa in [-5, -0.01]; at the fiducial w0 = -1
-# the second range is wa in [-4, 0.99].
+# Plotting bounds from the CPL analysis parameter blocks. The wa interval
+# spans the parameter-block extrema of (w0 + wa) minus w0. A rectangular
+# display cannot encode the diagonal cut on this sum. The benchmark's
+# additional emulator support cuts (w0 >= -1.35 and w0 + wa <= -0.7)
+# also remain separate from this local Gaussian forecast display.
 FISHER_FLAT_PRIORS = {
-    0: (0.5, 5),
-    1: (0.5, 1.1),
-    2: (40.0, 90.0),
-    3: (0.005, 0.095),
-    4: (0.095, 0.585),
-    5: (-3.0, -0.01),
-    6: (-4.0, 0.99),
+    0: (1.0000000000000002, 3.5),
+    1: (0.89, 1.04),
+    2: (55.0, 84.99999999999999),
+    3: (0.03, 0.07),
+    4: (0.20000000000000004, 0.47499999999999987),
+    5: (-1.9999999999999998, -0.01),
+    6: (-2.99, 1.5999999999999996),
 }
 
 
 def _fisher_gaussian_priors():
     """Return the Gaussian priors {index: (mean, sigma)} of the Fisher vector.
 
-    likelihood/params_source.yaml sets sigma = 0.0004 on the ten source
-    photo-z shifts (indices 7..16) and on the ten shear calibrations
-    (indices 17..26): the spectroscopic redshifts and the kinematic
-    shear estimator calibrate both tightly.
+    The ten source-redshift shifts and nine shear calibrations have
+    sigma = 0.0004. The fourth shear bin (M4) has sigma = 0.005 in
+    likelihood/params_source.yaml and in the expanded forecast input.
 
     Returns:
-      dict {index: (0.0, 0.0004)} with 2 NBINS entries.
+      dict mapping the 2 NBINS nuisance indices to their (mean, sigma).
     """
     priors = {}
     for i in range(2*NBINS):
         priors[FISHER_INDEX_FIRST_NUISANCE + i] = (0.0, 0.0004)
+    priors[FISHER_PARAM_NAMES.index("M_4")] = (0.0, 0.005)
     return priors
 
 
@@ -1674,7 +1735,8 @@ def get_dv(
               it. The native integration level becomes
               int(abs(3*(AccuracyBoost - 1))), so AccuracyBoost = 1 keeps
               level 0. The Fourier multipole bins and the non-Limber cap
-              keep their initialization settings.
+              keep their initialization settings. Inside fisher_accuracy,
+              use 1.0 and supply the CAMB and native controls separately.
 
     Returns:
       1D float64 array: the masked data vector (zeros where the mask
@@ -1717,7 +1779,9 @@ def get_dv(
         BTA=BTA_FID,
     )
     # A stencil must not change its stopping multipole between points.
-    # Restore configured bases, not the accuracy-scaled getter values.
+    # The enclosing explicit derivative scope already holds both exits at zero.
+    if _FISHER_ACCURACY is not None:
+        return np.array(ci.compute_data_vector_masked(), dtype=np.float64)
     with nonlimber_derivative_mode(
         interface=ci,
         production_gg=_CONFIG["nonlimber_tolerance_gg"],
@@ -1735,6 +1799,8 @@ def get_ddv(
     """Return the derivative of get_dv along one parameter (cnu.get_ddv).
 
     Five-point finite-difference stencil with relative step h around CV.
+    In fisher_accuracy, a zero-centered Gaussian nuisance uses an absolute
+    step of one tenth of its individual prior width.
 
     Arguments:
       index = position of the parameter in the FISHER_PARAM_NAMES layout.
@@ -1748,6 +1814,9 @@ def get_ddv(
     """
     if CV is None:
         CV = FISHER_PARAM_FID
+    if (_FISHER_ACCURACY is not None and index in FISHER_GAUSSIAN_PRIORS
+            and np.isclose(CV[index], 0.0, atol=1e-12)):
+        h = 0.1 * FISHER_GAUSSIAN_PRIORS[index][1]
     return cnu.get_ddv(
         get_dv,
         index=index,

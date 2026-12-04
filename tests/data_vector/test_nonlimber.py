@@ -8,12 +8,14 @@ os.environ["OMP_NUM_THREADS"] = os.environ.get("COCOA_TEST_OMP_THREADS", "4")
 
 import sys
 import unittest
+from pathlib import Path
 
 # The tests folder is not a package; put it on the import path so the
 # shared harness resolves no matter where pytest was launched from.
 sys.path.insert(0, os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))))
 import cocoa_test_utils as u
+import cosmolike_roman_kl_interface as ci
 
 # Unit test: non-Limber galaxy clustering (adopt_limber_gg).
 #
@@ -24,22 +26,12 @@ import cocoa_test_utils as u
 # fails at low l when the redshift kernels are narrow. The likelihood
 # yaml key adopt_limber_gg chooses how C_l^gg is computed:
 #
-#   adopt_limber_gg: 0 (the default): below l = 200 the exact
-#       projection, computed by cosmolike's C_cl_tomo with the split of
-#       Fang, Krause, Eifler & MacCrann (arXiv:1911.11947): an FFTLog
-#       integral of the linear power spectrum plus, in Limber, what
-#       linear theory misses. In Fourier space each band center takes
-#       the Limber value plus the non-Limber correction interpolated
-#       between integer multipoles for band centers below the
-#       configured cap of l = 200.
-#   adopt_limber_gg: 1: Limber approximation at every multipole.
-#
-# The lens redshift distributions of this project are narrow (the KL
-# sample has spectroscopic redshifts), so the Limber approximation fails
-# at low l for the clustering auto spectra; the project defaults to the
-# exact projection because the delta chi2 below (DCHI2_MEASURED = 47) is
-# far above the 0.2 band of the reference tests. This test measures what
-# Limber would cost.
+# With adopt_limber_gg: 0, SVD projects the galaxy density term for
+# every retained band. Rank 2 uses two separable terms to represent the
+# square root of the nonlinear galaxy power across scales and redshifts.
+# The unequal-time power uses the geometric mean. With adopt_limber_gg: 1
+# the density term instead uses Limber throughout. Thin spectroscopic
+# lens bins make the distinction measurable even at high multipoles.
 #
 # It evaluates the frozen 3x2pt fiducial (NLA) three times in one
 # process: the default, the other setting, the default again, and
@@ -80,7 +72,7 @@ TestNonLimberGG = u.nonlimber_suite(
     u,
     name="TestNonLimberGG",
     kind="gg",
-    measured=46.89282197,
+    measured=47.26044250,
     default=0,
 )
 
@@ -94,15 +86,10 @@ TestNonLimberGG = u.nonlimber_suite(
 # fails at low l when the redshift kernels are narrow. The likelihood
 # yaml key adopt_limber_gs chooses how C_l^gs is computed:
 #
-#   adopt_limber_gs: 0 (the default): below l = 200 the exact
-#       projection, computed by cosmolike's C_gs_tomo with the split of
-#       Fang, Krause, Eifler & MacCrann (arXiv:1911.11947): an FFTLog
-#       integral of the linear power spectrum plus, in Limber, what
-#       linear theory misses. In Fourier space each band center takes
-#       the Limber value plus the non-Limber correction interpolated
-#       between integer multipoles for band centers below the
-#       configured cap of l = 200.
-#   adopt_limber_gs: 1: Limber approximation at every multipole.
+# With adopt_limber_gs: 0, FKEM projects the linear galaxy–shear term
+# below the separate cap of 225 and adds the nonlinear term in Limber.
+# Above the handoff the full spectrum uses Limber. Setting
+# adopt_limber_gs: 1 uses Limber for the full spectrum at every band.
 #
 # The Limber approximation fails at low l for the lens-source pairs
 # whose kernels overlap in redshift (lens bin = source bin, or the
@@ -114,9 +101,8 @@ TestNonLimberGG = u.nonlimber_suite(
 # contributions from each lens bin paired with the source bin right
 # behind it (adjacent bins still overlap in redshift). The frozen
 # fiducial has A1 = 0 and no magnification bias, so here C_l^gs is pure
-# galaxy-galaxy lensing. The project defaults to the exact projection all
-# the same (galaxy clustering has its own key, adopt_limber_gg; see
-# test_nonlimber.py). This test measures what Limber would cost.
+# galaxy-galaxy lensing. This test measures the difference from the
+# default FKEM galaxy–shear projection at that fiducial.
 #
 # It evaluates the frozen 3x2pt fiducial (NLA) three times in one
 # process: non-Limber, Limber, non-Limber again, and computes
@@ -160,69 +146,24 @@ TestNonLimberGGL = u.nonlimber_suite(
 )
 
 
-# Unit test: FKEM vs low-rank SVD non-Limber clustering.
+# The frozen NLA fiducial uses SVD rank 2 up to a clustering cap of
+# 4000. FKEM projects the separable linear spectrum and treats the
+# nonlinear contribution in Limber, using a cap of 225 here. Galaxy–
+# shear keeps its own FKEM calculation at 225 on both calls.
 #
-# The likelihood yaml key nonlimber_lowrank_gg picks the engine behind
-# the non-Limber galaxy clustering C_l^gg (active when
-# adopt_limber_gg: 0):
+# The shared test switches SVD → FKEM → SVD. It verifies that only the
+# clustering block moves, that the return is bitwise identical, that
+# SVD matches the frozen score, and that the covariance-weighted
+# prediction distance stays within 10% of the measured fiducial value.
 #
-#   nonlimber_lowrank_gg: 0 - FKEM (Fang, Krause, Eifler & MacCrann,
-#       arXiv:1911.11947): an FFTLog integral of the separable linear
-#       spectrum plus, in Limber, what linear theory misses. The
-#       default of every project.
-#   nonlimber_lowrank_gg: 1 - the low-rank SVD engine
-#       (C_cl_tomo_lowrank in cosmo2D.c): the full nonlinear sqrt(P_g)
-#       decomposed into a short sum of separable terms, each projected
-#       by FFTLog, so the density-density term needs no Limber hand-off
-#       at any multipole. Built for thin spectroscopic lens bins; on
-#       this project's wide bins it is a consistency check.
-#
-# The KL compression happens downstream of the data vector this
-# test reads, so the block checks apply unchanged. Both are exact
-# low-l projections, so the engine difference is small -
-# the SVD's rank truncation against FKEM's Limber hand-off of the
-# nonlinear density term - and the runtimes are comparable (wide bins
-# bring few rank rows). This test freezes both statements.
-#
-# It evaluates the frozen 3x2pt fiducial (NLA) three times in one
-# process (FKEM, SVD, FKEM again) and computes
-#
-#     delta chi2 = delta^T C^-1 delta,
-#     delta = dv(FKEM) - dv(SVD),
-#
-# with C^-1 the masked inverse covariance. It also reports each
-# engine's steady-state evaluation time (informational).
-#
-# Assertions (the shared factory's five checks):
-#   1. delta chi2 is above a dead-flag floor: the flag reaches the C
-#      code and the clustering cache notices the change;
-#   2. only clustering entries change: cosmic shear, galaxy-galaxy
-#      lensing, and every other block are bitwise equal;
-#   3. switching back to FKEM reproduces the first data vector bitwise;
-#   4. delta chi2 matches the value measured for this project
-#      (DCHI2_MEASURED below) to 10%: a change in either non-Limber
-#      engine, the kernels, or the covariance shows up here;
-#   5. the FKEM default reproduces the frozen reference chi2 (checked
-#      last, so a stale snapshot cannot hide checks 1-4).
-#
-# To run (from the Cocoa/ folder, cocoa environment active,
-# start_cocoa.sh sourced):
-#
-#     python -m pytest ./projects/roman_kl/tests/data_vector/test_nonlimber.py::TestNonLimberLowrankGG
+# python -m pytest projects/roman_kl/tests/data_vector/test_nonlimber.py::TestNonLimberLowrankGG
+DCHI2_MEASURED = 0.43209835
 
-# The engine delta chi2 of this project's frozen fiducial, measured
-# with rank 5 and the SVD cap of 200; FKEM uses its separate cap
-# of 200. The reference metadata records the validation thread count.
-# See assertion 4 of the module docstring.
-DCHI2_MEASURED = 0.01121637
-
-# The shared factory (cosmolike_core/shared_test_units/suites.py) builds
-# the class; assigning its return value to the usual module-level name
-# is what makes pytest collect it here, under the original test class names.
 TestNonLimberLowrankGG = u.lowrank_gg_suite(
     u,
     name="TestNonLimberLowrankGG",
     measured=DCHI2_MEASURED,
+    default=1,
 )
 
 
@@ -236,7 +177,8 @@ TestNonLimberLowrankGG = u.lowrank_gg_suite(
 # tolerances (likelihood keys nonlimber_tolerance_gg = 0.002 and
 # nonlimber_tolerance_gs = 0.01 by default; 0 = no early exit). The
 # shared factory (cosmolike_core/shared_test_units/suites.py,
-# nonlimber_tolerance_suite) documents the checks. On example2:
+# nonlimber_tolerance_suite) documents the checks. The CPL Example 3 exposes all three stencil
+# coordinates at the ordinary numerical settings:
 #
 #     This project's 3x2pt data vector is in Fourier space:
 #     C_gg_tomo_ells and C_gs_tomo_ells never take the early exit,
@@ -266,12 +208,29 @@ TestNonLimberLowrankGG = u.lowrank_gg_suite(
 
 # The bounds below come from this project's measurement (the values
 # are in the comment of the module docstring above).
+def _ordinary_nonlimber_inputs(
+    example,  # production CPL Evaluate YAML relative to the project root
+    tatt,  # the diagnostic uses the example's NLA settings
+):
+    """Read sampled w0, w0+wa and lens bias at the Roman KL CPL fiducial."""
+    from cobaya.yaml import yaml_load_file
+
+    assert not tatt
+    path = Path(__file__).resolve().parents[2] / example
+    info = yaml_load_file(str(path))
+    point = info.pop("sampler")["evaluate"]["override"]
+    return info, point
+
+
 TestNonLimberTolerance = u.nonlimber_tolerance_suite(
     u,
     name="TestNonLimberTolerance",
-    example="example2",
+    example="EXAMPLE_EVALUATE3.yaml",
     bias_parameter="ROMAN_KL_B1_10",
     expected_defaults=(0.002, 0.01),
+    expected_lmax_nonlimber=225,
+    evaluate_inputs=_ordinary_nonlimber_inputs,
+    interface=ci,
     change_bound=None,
     noise_bound=0.006,
     handoff_margin=0.1,
@@ -321,5 +280,313 @@ TestSsGsScaleCut = u.fourier_ss_gs_scale_cut_suite(
 )
 
 
+def all_gg_stage(
+    study,  # Roman KL project binding for the 45-parameter model
+    u,  # project model constructor and point conventions
+    ci,  # compiled Fourier survey interface
+    output,  # directory containing the 50 points and their Fisher contours
+    communicator=None,  # optionally distribute disjoint rows over MPI ranks
+):
+    """Compare FKEM and SVD clustering at R4 with galaxy–shear held at cap 225.
+
+    Each input has 1100 shear, 900 galaxy–shear and 200 clustering entries.
+    Save both clustering predictions, their full-survey distance and a checksum
+    of the common shear and galaxy–shear prediction at that point.
+    """
+    import hashlib
+    from dataclasses import replace
+
+    import numpy as np
+    from cobaya.parameterization import Parameterization
+    from cobaya.prior import Prior
+    from data_vector.nonlimber_settings_scan import scan_point, vector_reader
+    from shared_test_units.nonlimber_bias import describe, native_projection_controls
+
+    point_file = output / "bias_points.npz"
+    point_hash = hashlib.sha256(point_file.read_bytes()).hexdigest()
+    with np.load(point_file) as bank:
+        names = bank["names"].tolist()
+        values = bank["values"]
+        groups = bank["group"]
+    if values.shape != (50, 45) or groups.tolist() != ["prior"] * 25 + ["focused"] * 25:
+        raise ValueError("Expected 25 broad and 25 focused free-bias points.")
+    rank = 0 if communicator is None else communicator.rank
+    size = 1 if communicator is None else communicator.size
+    threads = int(os.environ["COCOA_TEST_OMP_THREADS"])
+    matched = replace(study, cap=4000)
+    info, center, _ = matched.configuration(
+        u=u,
+        mode="svd2",
+        gs_cap=225,
+    )
+    likelihood = info["likelihood"][study.likelihood]
+    required = {
+        "accuracyboost": 1.,
+        "integration_accuracy": 1,
+        "nonlimber_accuracyboost": 4.,
+        "nonlimber_zmax": 4.5,
+        "lmax_nonlimber": 225,
+        "nonlimber_lowrank_lmax": 4000,
+        "nonlimber_lowrank_gg": 1,
+        "nonlimber_lowrank_rank": 2,
+        "nonlimber_tolerance_gg": 0.,
+        "nonlimber_tolerance_gs": 0.,
+    }
+    for key, value in required.items():
+        if likelihood[key] != value:
+            raise ValueError(f"The all-band study requires {key}={value}.")
+    camb = info["theory"]["camb"]["extra_args"]
+    if (camb["AccuracyBoost"], camb["k_per_logint"], camb["kmax"]) != (1.05, 10, 10):
+        raise ValueError("The all-band study requires baseline CAMB settings 1.05/10/10.")
+    prior = Prior(Parameterization(info["params"]), info_prior=info.get("prior"))
+    if set(names) != set(prior.params) or set(names) != set(center) or len(names) != 45:
+        raise ValueError("The point bank and the configured parameter names differ.")
+    order = [names.index(name) for name in prior.params]
+    for i, coordinates in enumerate(values[:, order]):
+        if not np.isfinite(coordinates).all():
+            raise ValueError(f"Input row {i+1} contains nonfinite coordinates.")
+        if not np.isfinite(prior.logps(coordinates)).all():
+            raise ValueError(f"Input row {i+1} is outside the current parameter support.")
+    production = dict(
+        cap=225,
+        gg_cap=4000,
+        lowrank=1,
+        rank=2,
+        radial=4.,
+        gs_tol=0.,
+        gg_tol=0.,
+    )
+    # FKEM shares one cap between observables. The scanner reads only C_gg at
+    # 4000 and joins it to the actual galaxy–shear calculation at 225.
+    fkem = dict(
+        production,
+        cap=4000,
+        lowrank=0,
+        rank=5,
+        gg_only=True,
+    )
+    model, fiducial, precision = matched.model_at_center(
+        u=u,
+        ci=ci,
+        info=info,
+        center=center,
+    )
+    local = []
+    with model:
+        interface, read_vector, metric, space = vector_reader(model)
+        assert interface is ci and space == "fourier"
+        np.testing.assert_array_equal(precision, metric)
+        assert list(ci.compute_data_vector_3x2pt_fourier_sizes()) == [1100, 900, 200]
+        ell = np.asarray(ci.get_binning_fourier_space()).copy()
+        cap = production["gg_cap"]
+        if ell.shape != (20,) or not np.all((1. <= ell) & (ell < cap - 1)):
+            raise ValueError("The clustering cap must cover all measured bands.")
+        for i in range(rank, len(values), size):
+            scores, _, means = scan_point(
+                model=model,
+                ci=ci,
+                read_vector=read_vector,
+                precision=metric,
+                point=dict(zip(names, values[i], strict=True)),
+                settings=[fkem, production],
+                reference_index=1,
+                production=production,
+                rotation=i % 2,
+                threads=threads,
+                warm_up=False,
+            )
+            np.testing.assert_array_equal(means[0, :2000], means[1, :2000])
+            difference = means[0, 2000:] - means[1, 2000:]
+            np.testing.assert_allclose(
+                scores[0],
+                difference @ precision[2000:, 2000:] @ difference,
+                rtol=2.e-12,
+                atol=1.e-15,
+            )
+            controls = native_projection_controls(ci)
+            assert controls == (225, 4000, 1, 2)
+            prefix_hash = hashlib.sha256(means[1, :2000].tobytes()).hexdigest()
+            local.append((i, means[0, 2000:], means[1, 2000:], prefix_hash, scores[0]))
+            print(
+                f"Rank {rank}, {groups[i]} row {i+1}: FKEM vs. SVD (2 terms), "
+                f"delta chi2 = {scores[0]:.2g}",
+                flush=True,
+            )
+        restored = matched.prediction(model=model, ci=ci, point=center)
+        np.testing.assert_array_equal(restored, fiducial)
+    metric_hash = hashlib.sha256(precision.tobytes()).hexdigest()
+    config = describe(info, center)
+    signature = (point_hash, metric_hash, hashlib.sha256(config.encode()).hexdigest())
+    if communicator is None:
+        gathered = [(local, signature)]
+    else:
+        gathered = communicator.gather((local, signature), root=0)
+    if rank:
+        return
+    assert all(item == signature for _, item in gathered)
+    rows = sorted(row for batch, _ in gathered for row in batch)
+    assert [row[0] for row in rows] == list(range(50))
+    scores = np.array([row[4] for row in rows])
+    np.savez_compressed(
+        output / "all_gg_engines.npz",
+        fkem_gg=np.array([row[1] for row in rows]),
+        svd2_gg=np.array([row[2] for row in rows]),
+        common_prefix_sha256=np.array([row[3] for row in rows]),
+        scores=scores,
+        groups=groups,
+        ell=ell,
+        precision_gg=precision[2000:, 2000:],
+        full_precision_sha256=metric_hash,
+        point_table_sha256=point_hash,
+        gg_cap=controls[1],
+        gs_cap=controls[0],
+        svd_rank=controls[3],
+        radial=production["radial"],
+        settings=config,
+    )
+    for group in ("prior", "focused"):
+        subset = scores[groups == group]
+        print(f"{group}: {(subset < .2).sum()}/25 below 0.2; maximum {subset.max():.2g}",
+              flush=True)
+
+
+def redraw_all_gg(study, output):
+    """Plot the saved FKEM–SVD distances on the matching 45D Fisher marginals."""
+    import hashlib
+
+    import numpy as np
+
+    with np.load(output / "all_gg_engines.npz") as record:
+        scores = record["scores"]
+        rank = int(record["svd_rank"])
+        cap = int(record["gg_cap"])
+        point_file = output / "bias_points.npz"
+        actual_hash = hashlib.sha256(point_file.read_bytes()).hexdigest()
+        if record["point_table_sha256"].item() != actual_hash:
+            raise ValueError("The saved points and the engine comparison differ.")
+    positive = scores[scores > 0]
+    lower = min(.1, 10. ** np.floor(np.log10(positive.min()))) if len(positive) else .1
+    study.draw_bias_planes(
+        output=output,
+        cap=cap,
+        score=scores,
+        stem="all_gg_engines",
+        lower=lower,
+        svd_rank=rank,
+    )
+
+
 if "__main__" == __name__:
-    unittest.main(verbosity=2)
+    if "--bias-study" in sys.argv[1:]:
+        from shared_test_units.nonlimber_bias import BiasStudy
+
+        study = BiasStudy(
+            likelihood="roman_kl.combo_3x2pt",
+            linear_names=tuple(f"ROMAN_KL_B1_{i}" for i in range(1, 11)),
+            bias_names=tuple(f"ROMAN_KL_B2_{i}" for i in range(1, 11)),
+            dimension=45,
+            amplitude=2.128048,
+            cap=225,
+            radial=4,
+            fisher_integration=2,
+            sizes_getter="compute_data_vector_3x2pt_fourier_sizes",
+            fisher_camb={
+                "AccuracyBoost": 2.,
+                "k_per_logint": 50,
+                "kmax": 10,
+                "lens_potential_accuracy": 1.,
+            },
+        )
+        if any(arg in ("all-gg", "redraw-all-gg") for arg in sys.argv[1:]):
+            import argparse
+
+            parser = argparse.ArgumentParser(description=all_gg_stage.__doc__)
+            parser.add_argument(
+                "--bias-study",
+                choices=("all-gg", "redraw-all-gg"),
+                required=True,
+            )
+            parser.add_argument(
+                "--output",
+                type=Path,
+                required=True,
+                help="Directory containing bias_points.npz and bias_contours.json.",
+            )
+            parser.add_argument("--mpi", action="store_true")
+            args = parser.parse_args()
+            if args.bias_study == "redraw-all-gg" and args.mpi:
+                parser.error("Redraw with one process.")
+            if not args.mpi and int(os.environ.get("OMPI_COMM_WORLD_SIZE", "1")) > 1:
+                parser.error("Pass --mpi when multiple processes compute the study.")
+            comm = None
+            if args.mpi:
+                from mpi4py import MPI
+                comm = MPI.COMM_WORLD
+            output = args.output.resolve()
+            try:
+                if args.bias_study == "all-gg":
+                    all_gg_stage(
+                        study=study,
+                        u=u,
+                        ci=ci,
+                        output=output,
+                        communicator=comm,
+                    )
+                if comm is None or comm.rank == 0:
+                    redraw_all_gg(study, output)
+            except Exception:
+                if comm is not None:
+                    import traceback
+                    traceback.print_exc()
+                    comm.Abort(1)
+                raise
+        else:
+            study.main(u=u, ci=ci, argv=sys.argv[1:])
+    elif "--plot-scale-cuts" in sys.argv[1:] or "--redraw-scale-cuts" in sys.argv[1:]:
+        import argparse
+        import tempfile
+        from shared_test_units.figures import plot_fourier_scale_cuts
+
+        parser = argparse.ArgumentParser(description="Plot the Fourier UV-fraction cuts.")
+        actions = parser.add_mutually_exclusive_group(required=True)
+        actions.add_argument(
+            "--plot-scale-cuts",
+            type=Path,
+            metavar="DIRECTORY",
+            help="Evaluate the frozen shear and two galaxy-lensing projections.",
+        )
+        actions.add_argument(
+            "--redraw-scale-cuts",
+            type=Path,
+            metavar="DIRECTORY",
+            help="Redraw the three saved cut grids without evaluating a model.",
+        )
+        args = parser.parse_args()
+        if args.plot_scale_cuts is not None:
+            # Freeze verification may change the working directory to Cocoa.
+            directory = args.plot_scale_cuts.resolve()
+            directory.mkdir(parents=True, exist_ok=True)
+            # Publish only a complete, verified set. A failed assertion leaves
+            # any previous plots and arrays in the user's directory intact.
+            with tempfile.TemporaryDirectory(dir=directory) as temporary:
+                stage = Path(temporary)
+                case = u.fourier_ss_gs_scale_cut_suite(
+                    u=u,
+                    name="TestSsGsScaleCut",
+                    example="example2",
+                    output_directory=stage,
+                )
+                suite = unittest.TestSuite()
+                for method in ("test_shear", "test_ggl_limber", "test_ggl_fkem"):
+                    suite.addTest(case(methodName=method))
+                result = unittest.TextTestRunner(verbosity=2).run(suite)
+                if not result.wasSuccessful():
+                    raise SystemExit(1)
+                image = plot_fourier_scale_cuts(directory=stage)
+                for file in stage.iterdir():
+                    file.replace(directory / file.name)
+                print(directory / image.name)
+        else:
+            print(plot_fourier_scale_cuts(directory=args.redraw_scale_cuts))
+    else:
+        unittest.main(verbosity=2)

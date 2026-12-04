@@ -5,8 +5,8 @@ dark-energy parameters w0 and wa once the nuisance parameters are
 marginalized: FoM = 1/sqrt(det C), where C is the 2x2 (w0, wa) block of
 the inverse Fisher matrix. Numerical noise in a derivative of the data
 vector looks like extra information and can tighten a forecast
-artificially. This test asks whether the default accuracy settings are
-converged for the FoM.
+artificially. This test measures how the estimated FoM changes as the
+calculation refines the derivatives.
 
 The test computes every derivative once at the default settings, with
 five-point stencils and a fixed 2.5% relative step for nonzero fiducial
@@ -18,24 +18,27 @@ measured noise. The test passes when the estimated change from Highest
 to Highest+1 is below 1%. CAMB computes every prediction; the
 candidate emulator is never evaluated.
 
-A failure means the default settings carry enough numerical noise to move
-the forecast by more than 1%. The run directory holds fisher/fom_accuracy.tsv,
-the effective settings and the measured and omitted columns: start there.
+A change of 1% or more on the last step fails that target. The estimates
+cover the selected columns. The unmeasured columns may add further noise.
+The run writes fisher/fom_accuracy.tsv and the effective CAMB and native
+settings at each stage.
 
-This file only calls compare_emulator_camb.main(fisher=True), which runs
-the shared Fisher routine of cosmolike_core/shared_test_units/. Run from
-activated Cocoa with two MPI ranks:
+From activated Cocoa, choose --probe shear or --probe 3x2pt. The default
+four-stage screen starts at the benchmark's MCMC settings and disables both
+early exits for every derivative. Native global boosts are 1, 2, 3 and 4.
+The integration levels are 0, 1, 2 and 3 for shear and 1, 2, 3 and 4 for
+3x2pt. The radial multiplier stays at 1 for shear and 4 for 3x2pt. The
+joint forecast uses FKEM through its cap of 225 for galaxy–shear and SVD
+with two terms and cap 4000 for all retained galaxy-clustering bands.
+For example:
+
     mpirun -n 2 --bind-to none python -m mpi4py \
-      projects/roman_kl/tests/check_fom_convergence.py --mpi
+      projects/roman_kl/tests/check_fom_convergence.py --probe 3x2pt --mpi
 
-Without --ladder the settings are Default, Higher, Highest and
-Highest+1, and the check compares Highest with Highest+1. --ladder
-joint (cosmic shear) or radial_then_joint (probes with galaxy
-clustering) runs a joint accuracy ladder instead (LADDERS below).
-Every run reports three FoM targets from the same Fisher matrix: (w0,
-wa); (10^9 A_s, Omega_m) with w0 and wa marginalized; and (10^9 A_s,
-Omega_m) with w0 = -1 and wa = 0 fixed, which needs a fiducial at
-w0 = -1, wa = 0. The run passes only when every target passes.
+One full CPL Fisher matrix at w0 = -1, wa = 0 supplies the w0–wa and
+As–Omega_m forecasts and the As–Omega_m forecast with dark energy fixed.
+Only selected columns are recomputed at the three higher stages.
+The explicitly named --ladder alternatives perform separate radial studies.
 """
 
 from compare_emulator_camb import main

@@ -24,47 +24,47 @@ in the CosmoLike core. This file records this survey's measurements.
 
 ## Measured model-vector distances <a name="measured_model_vector_distances"></a>
 
-All four arms use the stored NLA example point, this survey's histogram
+All four reconstructions use the stored NLA example point, this survey's histogram
 files, mask and supplied covariance, at the shared study settings
 (`accuracyboost: 5`, `integration_accuracy: 7`); the distance is the
 guide's $`\Delta\chi^2`$, judged against practical stability at 0.2.
 
 | Original → 3 | 3 → 5 | 3 → 7 | 5 → 7 |
 |---:|---:|---:|---:|
-| 0.3654277 | 0.0671849 | 0.1395857 | 0.01358566 |
+| 0.69 | 0.044 | 0.093 | 0.026 |
 
 Original at its YAML defaults (`accuracyboost: 1`,
 `integration_accuracy: 0`) versus the refined study settings:
-**Δχ² = 0.0065994436** - numerical accuracy alone, without changing the
-histogram interpretation.
+**Δχ² = 0.029**. This isolates numerical resolution at fixed histogram interpretation.
 
 ## Measured area accounting <a name="measured_area_accounting"></a>
 
 | Reconstruction | Total-area range | Largest redistributed fraction |
 |---|---:|---:|
-| Original cubic | 1–1 | 0.117512% |
-| 3-point Akima | 1–1 | 0.0789711% |
-| 5-point Akima | 1–1 | 0.0473826% |
-| 7-point Akima | 1–1 | 0.0338447% |
+| Original cubic | 1–1 | 0.12% |
+| 3-point Akima | 1–1 | 0.079% |
+| 5-point Akima | 1–1 | 0.047% |
+| 7-point Akima | 1–1 | 0.034% |
 
 ## Run the study <a name="run_study"></a>
 
 The environment setup, stage selection and accuracy options are in the
-shared guide ([Run the study](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/cosmolike_notebook_utils/README.md#nz_run)). For this survey, from
-`cocoa/Cocoa/` with the cocoa environment active:
+shared guide ([Run the study](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/cosmolike_notebook_utils/README.md#nz_run)). Start in the activated `cocoa/Cocoa/` directory.
+
+**Step :one:** Run the reconstruction check.
 
 ```bash
 python -m pytest projects/roman_kl/tests/studies/study_nz_reconstruction.py -v -s
 ```
 
-or, keeping the results in a chosen folder:
+**Step :two:** To keep results in a chosen folder, run the study directly.
 
 ```bash
 python projects/roman_kl/tests/studies/study_nz_reconstruction.py \
   --output projects/roman_kl/chains/nz_reconstruction
 ```
 
-To redraw the committed figure without a cosmology calculation:
+**Step :three:** Redraw the saved figure without evaluating cosmologies.
 
 ```bash
 python \

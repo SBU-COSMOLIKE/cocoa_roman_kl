@@ -1,0 +1,218 @@
+{
+  "results": {
+    "rank2_r4__rank2_r8": {
+      "broad": {
+        "maximum": 0.8734765850698173,
+        "median": 0.011491311072279006,
+        "passed": 22,
+        "worst_row": 12,
+        "worst_components": {
+          "total": 0.8734765850698173,
+          "galaxy_shear": 8.567440362293173e-05,
+          "clustering": 0.8735177722437031,
+          "gs_gg_cross": -0.0001268615775086661
+        }
+      },
+      "focused": {
+        "maximum": 0.0015453496656459241,
+        "median": 0.0007913113565997235,
+        "passed": 25,
+        "worst_row": 38,
+        "worst_components": {
+          "total": 0.0015453496656459241,
+          "galaxy_shear": 2.207456271134831e-06,
+          "clustering": 0.0015481781346013913,
+          "gs_gg_cross": -5.035925226601722e-06
+        }
+      }
+    },
+    "rank2_r4__rank2_r16": {
+      "broad": {
+        "maximum": 0.874178128214266,
+        "median": 0.011555014641987832,
+        "passed": 22,
+        "worst_row": 12,
+        "worst_components": {
+          "total": 0.874178128214266,
+          "galaxy_shear": 8.713461761035534e-05,
+          "clustering": 0.8742248511324786,
+          "gs_gg_cross": -0.00013385753582290019
+        }
+      },
+      "focused": {
+        "maximum": 0.0015526337265805957,
+        "median": 0.0008598083357003044,
+        "passed": 25,
+        "worst_row": 45,
+        "worst_components": {
+          "total": 0.0015526337265805957,
+          "galaxy_shear": 1.989986019556983e-06,
+          "clustering": 0.0015549202660577334,
+          "gs_gg_cross": -4.276525496694498e-06
+        }
+      }
+    },
+    "rank2_r8__rank2_r16": {
+      "broad": {
+        "maximum": 0.0028686075939823004,
+        "median": 0.00020527200131239702,
+        "passed": 25,
+        "worst_row": 14,
+        "worst_components": {
+          "total": 0.0028686075939823004,
+          "galaxy_shear": 3.444454826721027e-08,
+          "clustering": 0.002868629628088855,
+          "gs_gg_cross": -5.647865482198306e-08
+        }
+      },
+      "focused": {
+        "maximum": 3.71277238601611e-05,
+        "median": 1.8368473340211164e-05,
+        "passed": 25,
+        "worst_row": 31,
+        "worst_components": {
+          "total": 3.71277238601611e-05,
+          "galaxy_shear": 5.242666033072997e-08,
+          "clustering": 3.7168020528658384e-05,
+          "gs_gg_cross": -9.272332882801739e-08
+        }
+      }
+    },
+    "rank2_r8__rank16_r8": {
+      "broad": {
+        "maximum": 0.07834511397459203,
+        "median": 0.000720358534259103,
+        "passed": 25,
+        "worst_row": 14,
+        "worst_components": {
+          "total": 0.07834511397459203,
+          "galaxy_shear": 0.0,
+          "clustering": 0.07834511397459201,
+          "gs_gg_cross": 0.0
+        }
+      },
+      "focused": {
+        "maximum": 0.0006694714156614149,
+        "median": 0.00032393641433375875,
+        "passed": 25,
+        "worst_row": 33,
+        "worst_components": {
+          "total": 0.0006694714156614149,
+          "galaxy_shear": 0.0,
+          "clustering": 0.0006694714156614148,
+          "gs_gg_cross": 0.0
+        }
+      }
+    }
+  },
+  "actual": {
+    "rank2_r4": [
+      225,
+      4000,
+      1,
+      2,
+      2045,
+      4.0,
+      4.5,
+      5,
+      1,
+      1.05,
+      10,
+      10.0
+    ],
+    "rank2_r8": [
+      225,
+      4000,
+      1,
+      2,
+      4089,
+      8.0,
+      4.5,
+      5,
+      1,
+      1.05,
+      10,
+      10.0
+    ],
+    "rank2_r16": [
+      225,
+      4000,
+      1,
+      2,
+      8177,
+      16.0,
+      4.5,
+      5,
+      1,
+      1.05,
+      10,
+      10.0
+    ],
+    "rank16_r8": [
+      225,
+      4000,
+      1,
+      16,
+      4089,
+      8.0,
+      4.5,
+      5,
+      1,
+      1.05,
+      10,
+      10.0
+    ]
+  },
+  "inputs": {
+    "sources": {
+      "rank2_r4": "023eb66cf9e90cd278d53fced1577346c39a867554bff62dfecc7fbfccbab479",
+      "rank2_r8": "12ea2ac402fd5da30e4edd3e8b0e052401627633f2b778df746425c35bb2e219",
+      "rank2_r16": "c6d2a1c4f1c43d5631b3caca560b1cf44c5b5e38d1d71142b29aa8304dd75a9f",
+      "rank16_r8": "7252974e2d5342e3eba466d7c68cfc9a69fb15e5abd14516dffc98792b5b734d"
+    },
+    "reused_indices": [
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35
+    ],
+    "points": "cbcb8dafc1eb9a684708f313d7f893eaa52e91943277b6d3aa7ca94e55cb4a2f",
+    "timing_source": "72836f064a51619b9fdbbba9e3f8c4ad6ab3e80fa1f45a2e53a7e3dd78b972aa",
+    "reference": "075a90600408102c0927956131fa86c32d408352dfd806439a6b4aa23a3947ba",
+    "native": "6e7e1e8a90acd92deff51b531ffb43a6d1e52ddf1cc6620234eec21e3bb6b28d",
+    "mask_sizes": [
+      1100,
+      900,
+      200
+    ],
+    "modes": [
+      [
+        "rank2_r4",
+        2,
+        4
+      ],
+      [
+        "rank2_r8",
+        2,
+        8
+      ],
+      [
+        "rank2_r16",
+        2,
+        16
+      ],
+      [
+        "rank16_r8",
+        16,
+        8
+      ]
+    ]
+  }
+}

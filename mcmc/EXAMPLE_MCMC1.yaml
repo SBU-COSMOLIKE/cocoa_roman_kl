@@ -66,7 +66,7 @@ params:
   omegam:
     prior:
       min: 0.20000000000000004
-      max: 0.475
+      max: 0.47499999999999987
     ref:
       dist: norm
       loc: 0.3156
@@ -157,9 +157,7 @@ theory:
       # halofit_version: the recipe of CAMB's nonlinear Halofit class (mead2020 = HMCode-2020)
       halofit_version: mead2020
       # AccuracyBoost: CAMB's global accuracy boost
-      # Not raised in this project: its apparent ~0.8 chi2 sensitivity cannot be separated
-      # from the CosmoLike accuracyboost integration jitter, and raising it is
-      # expensive
+
       AccuracyBoost: 1.05
       # lens_potential_accuracy: raises CAMB's max_eta_k for lensed C_l; it also moves
       # the matter power at the 7e-4 level
@@ -168,9 +166,8 @@ theory:
       # effective value to kmax_boltzmann x accuracyboost when that is larger
       kmax: 10
       # k_per_logint: transfer-function k samples per log interval (0 = CAMB's optimized spacing)
-      # 50 in this project: the tests/ accuracy scan shows that 10 carries ~0.26 of
-      # chi2 error in 3x2pt, converged by 25-50, and the knob is cheap
-      k_per_logint: 50
+
+      k_per_logint: 10
       # nnu: N_eff, the effective number of neutrino species
       nnu: 3.046
       # standard_neutrino_neff: the N_eff assumed in the mnu -> omeganuh2 conversion

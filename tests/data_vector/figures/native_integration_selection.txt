@@ -1,0 +1,14 @@
+# Roman kinematic lensing native integration accuracy: candidates against the reference (7, 1.0, 1.0, 1.0) = (integration_accuracy, _ss, _gs, _gg)
+# largest delta chi2 over the ten points of each likelihood; time = mean CosmoLike time per evaluation after one warm-up, 8 OpenMP threads, 1 BLAS thread
+# reference time per evaluation [s]: shear_nla 0.032711 shear_tatt 0.040404 2x2pt_nla 0.309328 2x2pt_tatt 0.321072 3x2pt_nla 0.317160 3x2pt_tatt 0.337709
+# tail recommendation: delta chi2 < 0.2 at every point, then the lowest summed time; candidates within 0.05 of it go to the first listed
+# integration_accuracy integration_accuracy_ss integration_accuracy_gs integration_accuracy_gg max_delta_chi2_shear_nla max_delta_chi2_shear_tatt max_delta_chi2_2x2pt_nla max_delta_chi2_2x2pt_tatt max_delta_chi2_3x2pt_nla max_delta_chi2_3x2pt_tatt time_s_shear_nla time_s_shear_tatt time_s_2x2pt_nla time_s_2x2pt_tatt time_s_3x2pt_nla time_s_3x2pt_tatt time_s_total passes selected
+0 1 1 1 0.00556024 26.328 0.000791742 0.000795609 0.00679207 26.8843 0.02075 0.0275827 0.177955 0.183131 0.194078 0.184985 0.788481 0 0
+0 1 4 2 0.00556024 26.328 9.86186e-09 9.80453e-09 0.0059698 26.8832 0.0211525 0.0275042 0.180966 0.184783 0.180613 0.187682 0.7827 0 0
+0 1 2 2 0.00556024 26.328 2.35261e-06 2.35603e-06 0.00597241 26.8833 0.0205629 0.0271843 0.178238 0.185653 0.181687 0.186556 0.779882 0 0
+0 1 4 4 0.00556024 26.328 7.35953e-09 7.30359e-09 0.00596982 26.8832 0.0207359 0.0271194 0.180948 0.187963 0.184922 0.190781 0.79247 0 0
+0 2 4 2 0.00219386 1.66697 9.86186e-09 9.80453e-09 0.00236731 1.71367 0.0208536 0.0266425 0.180105 0.187712 0.181748 0.187314 0.784374 0 0
+1 1 1 1 0.00182984 10.267 2.35223e-06 2.35554e-06 0.00202727 10.3974 0.0210521 0.0271583 0.178452 0.184505 0.180241 0.189286 0.780694 0 0
+1 1 2 2 0.00182984 10.267 7.30987e-09 7.25884e-09 0.00202469 10.3974 0.0207639 0.0276678 0.18318 0.188672 0.182505 0.190597 0.793386 0 0
+2 1 1 1 8.66317e-05 0.160806 7.30364e-09 7.25381e-09 9.55817e-05 0.168542 0.0210362 0.0274206 0.186148 0.190782 0.184243 0.190796 0.800426 1 1
+3 1 1 1 7.85809e-06 7.67494e-05 2.43113e-10 2.4273e-10 8.70498e-06 7.96037e-05 0.0218811 0.0281891 0.189286 0.198041 0.191117 0.198604 0.827119 1 0

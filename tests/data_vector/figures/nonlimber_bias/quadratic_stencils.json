@@ -1,0 +1,58 @@
+{
+  "config_sha256": "50039a0e011db6f6fc408fe2ff52250e68a40a8cd358e7b6456da0e8c88a752d",
+  "ROMAN_KL_B2_1": {
+    "center": -0.8016366079999999,
+    "h": 0.0200409152,
+    "relative_derivative_difference": 1.2940230556822448e-14
+  },
+  "ROMAN_KL_B2_2": {
+    "center": -0.7640779519999994,
+    "h": 0.019101948799999987,
+    "relative_derivative_difference": 1.7252767754778652e-14
+  },
+  "ROMAN_KL_B2_3": {
+    "center": -0.6988240639999999,
+    "h": 0.017470601599999996,
+    "relative_derivative_difference": 1.5040352048516846e-14
+  },
+  "ROMAN_KL_B2_4": {
+    "center": -0.6057919999999991,
+    "h": 0.015144799999999979,
+    "relative_derivative_difference": 1.8494500234341352e-14
+  },
+  "ROMAN_KL_B2_5": {
+    "center": -0.484898816,
+    "h": 0.012122470400000002,
+    "relative_derivative_difference": 1.702660227959075e-14
+  },
+  "ROMAN_KL_B2_6": {
+    "center": -0.33606156799999987,
+    "h": 0.008401539199999997,
+    "relative_derivative_difference": 3.492343140810745e-14
+  },
+  "ROMAN_KL_B2_7": {
+    "center": -0.15919731199999945,
+    "h": 0.003979932799999987,
+    "relative_derivative_difference": 1.305734392439783e-13
+  },
+  "ROMAN_KL_B2_8": {
+    "center": 0.04577689600000026,
+    "h": 0.0011444224000000066,
+    "relative_derivative_difference": 1.0345594396304803e-12
+  },
+  "ROMAN_KL_B2_9": {
+    "center": 0.2789440000000011,
+    "h": 0.006973600000000028,
+    "relative_derivative_difference": 2.6896252983244174e-13
+  },
+  "ROMAN_KL_B2_10": {
+    "center": 0.5403869440000011,
+    "h": 0.013509673600000029,
+    "relative_derivative_difference": 2.3049501098696006e-13
+  },
+  "zero_switch": {
+    "name": "ROMAN_KL_B2_1",
+    "epsilon": 1e-05,
+    "even_jump_delta_chi2_at_zero": 114.25754001640284
+  }
+}
