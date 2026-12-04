@@ -47,31 +47,31 @@ The forecast references use Cocoa's CAMB installation. Check the
 A change of CAMB build can change the predicted spectra even when an example's
 YAML is identical.
 
-**Step :one:** activate Cocoa.
+**Step 1:** activate Cocoa.
 
 ```bash
 source start_cocoa.sh
 ```
 
-**Step :two:** run the data-vector sector.
+**Step 2:** run the data-vector sector.
 
 ```bash
 python -m pytest ./projects/roman_kl/tests/data_vector
 ```
 
-**Step :three:** enable covariance generation.
+**Step 3:** enable covariance generation.
 
 ```bash
 unset IGNORE_COSMOLIKE_ROMAN_KL_COVARIANCE
 ```
 
-**Step :four:** compile the project.
+**Step 4:** compile the project.
 
 ```bash
 source ./projects/roman_kl/scripts/compile_roman_kl.sh
 ```
 
-**Step :five:** run the covariance sector.
+**Step 5:** run the covariance sector.
 
 ```bash
 python -m pytest ./projects/roman_kl/tests/covariance
@@ -92,19 +92,19 @@ Use the activated `Cocoa/` directory, as in [Running the tests](#running_tests).
 
 Hybrid examples can be checked without sampling:
 
-**Step :one:** check configuration 1.
+**Step 1:** check configuration 1.
 
 ```bash
 python ./projects/roman_kl/min/EXAMPLE_EMUL2_MINIMIZE1.py --check
 ```
 
-**Step :two:** check configuration 2.
+**Step 2:** check configuration 2.
 
 ```bash
 python ./projects/roman_kl/min/EXAMPLE_EMUL2_MINIMIZE2.py --check
 ```
 
-**Step :three:** check configuration 3.
+**Step 3:** check configuration 3.
 
 ```bash
 python ./projects/roman_kl/min/EXAMPLE_EMUL2_MINIMIZE3.py --check
