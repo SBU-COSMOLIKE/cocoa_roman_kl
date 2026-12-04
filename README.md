@@ -153,11 +153,12 @@ mean of their equal-redshift powers.
 MCMC uses SVD rank 2, a clustering cap of 4000 and radial boost 4.
 The highest measured band center is about 3500. Joint chain
 reweighting uses boost 8 to refine both clustering and galaxy–shear.
-On the same ten saved changing points after warm-up at four OpenMP threads,
-cap 4000 showed a 0.069% longer mean end-to-end evaluation than cap 600
-(1.61487 versus 1.61376 seconds per point), with the same galaxy–shear
-controls. This measured difference supports keeping all measured clustering
-bands for MCMC in this workload.
+On the same ten saved changing points after warm-up at four OpenMP threads
+and one BLAS thread,
+cap 4000 took 0.069% longer for the complete evaluation and 2.44% longer
+for the CosmoLike component relative to cap 600, with the same galaxy–shear
+controls. This measured complete-evaluation difference supports keeping all
+measured clustering bands for MCMC in this workload.
 [Saved cap timings](tests/data_vector/figures/nonlimber_bias/rank2_limit_timing_summary.json)
 The [non-Limber checks](tests/data_vector/README.md#nonlimber_checks)
 give the cap, rank and radial comparisons and their reproduction commands.
