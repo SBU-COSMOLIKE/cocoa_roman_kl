@@ -1,43 +1,53 @@
 # Data-vector and likelihood tests
 
-The frozen snapshot `frozen/` and its manifest `manifest_sha256.json`
-live in the parent `tests/` directory.
+The tests compare against a saved snapshot of the project, the folder
+`frozen/`. In this guide, "frozen" means "stored in that snapshot". The
+snapshot and its checksum list `manifest_sha256.json` are in the parent
+`tests/` directory. "Native" means the CosmoLike C library, as opposed
+to CAMB and the Python wrappers.
 
-These tests check that the Roman kinematic-lensing likelihood (cosmic shear, galaxy–shear and
-galaxy clustering as Fourier band powers) reads its inputs
-correctly, that parameter and setting changes update the predictions,
-and that the numerical settings are accurate enough for the data
-vector. Separate comparisons test the hybrid emulated pipelines (EMUL2)
-against CAMB; no Roman KL example combines EMUL2 with Planck, so this
-project has no CMB-spectrum comparison.
+The tests check three things:
 
-Numerical accuracy is measured by the prediction difference:
+- the Roman kinematic-lensing likelihood (cosmic shear, galaxy–shear
+  and galaxy clustering as Fourier band powers) reads its inputs
+  correctly;
+- a change of a parameter or a setting updates the prediction;
+- the numerical settings are accurate enough for the data vector.
+
+Separate comparisons test the hybrid emulator pipeline against CAMB.
+In this pipeline, called EMUL2, neural-network emulators replace CAMB
+and CosmoLike still computes the projections.
+
+The tests measure numerical accuracy with the prediction distance:
 
 ```math
 \Delta\chi^2 = \delta d^{\mathsf T} C^{-1} \delta d .
 ```
 
 Here $`\delta d`$ is the tested prediction minus the reference
-prediction on the retained data rows, and $`C`$ is the measurement
-covariance. A numerical setting passes when $`\Delta\chi^2 < 0.2`$ at
-every tested point.
+prediction, on the data rows kept by the scale-cut mask, and $`C`$ is
+the measurement covariance. A numerical setting passes when
+$`\Delta\chi^2 < 0.2`$ at every tested point.
 
-The frozen-reference checks also catch a race condition: a bug where
-evaluating several points in a row corrupts a later result through
-leftover internal state or colliding OpenMP threads. The accuracy checks
-of `test_accuracy.py`, the E1–E4 emulator checks and the E5
-hybrid-emulator comparison are advisory: they report their distances
-without a pass limit. Every other check asserts its stated condition.
+The frozen-reference checks also catch race conditions. A race
+condition is a bug where evaluating several points in a row corrupts a
+later result, through leftover internal state or through OpenMP threads
+that write to the same memory.
 
-The mechanism of every shared check family is documented once in
-[the shared data-vector checks](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_checks)
-of the CosmoLike core. This file records what Roman KL runs and what it
-measured.
+Some checks are advisory: they report their distances and have no pass
+limit. The advisory checks are the accuracy checks of
+`test_accuracy.py`, the E1–E4 emulator checks and the E5
+hybrid-emulator comparison. Every other check asserts its stated
+condition.
+
+The CosmoLike core describes how each shared check works, in
+[the shared data-vector checks](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_checks).
+This guide records what Roman KL runs and what it measured.
 
 # Table of contents
 
 1. [Running the tests](#run_tests)
-    1. [HPC core suite and MPI accuracy campaign](#hpc_mpi_accuracy)
+    1. [Running the tests on a cluster](#hpc_mpi_accuracy)
 2. [The tests](#the_tests)
     1. [CAMB settings of the checks](#camb_baseline)
     2. [The CFASTPT vs FASTPT comparison](#cfastpt_fastpt)
@@ -75,9 +85,9 @@ measured.
     5. [Plot a saved comparison](#emulator_plot)
     6. [Regenerating the saved reference](#fisher_reference_regeneration)
 4. [FoM convergence](#fom-convergence)
-    1. [Reading the FoM changes along the ladder](#fom_ladder_results)
+    1. [FoM changes along the ladder](#fom_ladder_results)
     2. [What the FoM measures](#fom_definition)
-    3. [Why one full Fisher calculation is enough for this estimate](#fom_noise_model)
+    3. [Why one full Fisher calculation is enough](#fom_noise_model)
     4. [Quick screen](#fom_quick_screen)
     5. [Running the FoM checks](#fom_running)
 5. [Appendix](#appendix)
@@ -116,92 +126,118 @@ python -m pytest -s -v projects/roman_kl/tests/data_vector
 ```
 
 With four threads, pytest skips the [eight-thread integration timing
-comparison](#native_integration_running). The standalone commands below use
-this same setup unless they specify another thread count. Pytest's `-s` displays
-the diagnostics printed by a check and `-v` identifies each test and its
-status. For a subprocess check, the parent verifies the expected exit
-status and assertions; a native error message by itself proves nothing.
+comparison](#native_integration_running). The standalone commands below
+use the same setup unless they give another thread count. The pytest
+options do the following:
 
-To run only the unittest classes, use discovery below. Use pytest above to
-include standalone and parameterized tests.
+- `-s`: show the diagnostics that a check prints;
+- `-v`: print the name and status of each test.
+
+Some checks run in a child process. The parent test checks the exit
+status and the assertions; an error message from the C library alone
+proves nothing.
+
+The command below runs only the unittest classes. The pytest command
+above also runs the standalone and parameterized tests.
 
 ```bash
 python -m unittest discover -s projects/roman_kl/tests/data_vector -v
 ```
 
-### HPC core suite and MPI accuracy campaign <a name="hpc_mpi_accuracy"></a>
+### Running the tests on a cluster <a name="hpc_mpi_accuracy"></a>
 
-From the `Cocoa/` directory after `source start_cocoa.sh`, submit one job:
+Use Bash in the main `Cocoa/` directory with Cocoa activated
+(`source start_cocoa.sh`), and submit one job:
 
 ```bash
 sbatch projects/roman_kl/tests/data_vector/run_uofa.sbatch
 ```
 
-The [SLURM script](run_uofa.sbatch) is an example adjusted to UofA and requests an exclusive 96-core node.
-It runs the ordinary data-vector pytest suite at four OpenMP threads,
-excluding the duplicate native integration class. It then runs the native
-scan at 12 MPI ranks × 8 threads, the timed cost grid at 12 ranks × 4
-threads, and refinement at 2 ranks × 4 threads. Every rank uses one BLAS
-thread. The 12-rank cost grid uses 48 of the allocated cores; this is a
-conservative placement pending a UofA binding check. The same job's saved
-native selection is used in the refined comparison. Results go to fresh
-`projects/roman_kl/chains/mpi_accuracy/$SLURM_JOB_ID/` leaves. The
+The [SLURM script](run_uofa.sbatch) is an example for the UofA cluster.
+It requests one exclusive 96-core node and runs these stages:
+
+- the ordinary data-vector tests with four OpenMP threads, without the
+  duplicate native integration class;
+- the native integration scan with 12 MPI ranks × 8 threads;
+- the timed cost grid with 12 ranks × 4 threads;
+- the refinement with 2 ranks × 4 threads.
+
+Every rank uses one BLAS thread. The 12-rank cost grid uses 48 of the
+allocated cores. This placement is conservative until the core binding
+on UofA is checked. The refinement uses the native selection saved by
+the same job.
+
+Results go to new folders under
+`projects/roman_kl/chains/mpi_accuracy/$SLURM_JOB_ID/`. The files
 `core_suite.rc`, `cost_base/complete.rc` and `cost_refined/complete.rc`
-files mark completed stages; the SLURM log name also contains the job ID.
-An advisory project lock prevents concurrent submissions of this script;
-ordinary pytest may write project-default files. Do not overlap a manual
-pytest run with this job.
+mark completed stages, and the SLURM log name contains the job ID.
 
-The script redraws the native figure from `$run_dir/native` and gives
-refinement `$run_dir/native/native_integration_selection.txt`. To
-redraw after the job, replace `JOB_ID` with the ID printed by `sbatch`.
+A project lock file (an advisory lock) stops a second submission of
+this script while one runs. Ordinary pytest can write to the default
+project files, so do not run pytest by hand while this job runs.
 
-**Step 1:** Redraw the native integration figure:
+The script redraws the native integration figure from
+`$run_dir/native` and passes
+`$run_dir/native/native_integration_selection.txt` to the refinement
+stage. To redraw the figures after the job, replace `JOB_ID` in the
+commands below with the ID that `sbatch` prints.
+
+**Step 1:** Redraw the native integration figure.
 
 ```bash
 python projects/roman_kl/tests/data_vector/test_accuracy.py --redraw-native projects/roman_kl/chains/mpi_accuracy/JOB_ID/native
 ```
 
-**Step 2:** Redraw the refined cost figure:
+**Step 2:** Redraw the refined cost figure.
 
 ```bash
 python projects/roman_kl/tests/data_vector/test_accuracy.py diagnose --replot projects/roman_kl/chains/mpi_accuracy/JOB_ID/cost_refined
 ```
 
-Pass your site's account or partition with `sbatch` options if required;
-no personal allocation is hardcoded. Under one hour on a 96-core node is
-an unmeasured target, and the job requests four hours of scheduler time.
+The script names no account or partition. If your cluster requires
+them, pass them as `sbatch` options. The job requests four hours of
+scheduler time. The goal is under one hour on a 96-core node, but this
+runtime has not been measured.
 
-The job also runs standard FoM screens and bounded Fisher contour
-calibrations for shear and 3×2pt. These use separate fresh outputs because
-the standard FoM and contour benchmark can have different fiducials.
-Shear uses seven MPI ranks, 3×2pt uses five, and each rank uses four
-OpenMP threads; these placements are UofA examples, not measured scaling
-results. The job redraws the refined cost figure from its saved record.
+The job also runs the standard FoM screens and the bounded Fisher
+contour calibrations for cosmic shear and 3×2pt. The FoM (figure of
+merit) measures how tightly a forecast constrains a pair of parameters.
+A bounded Fisher sample is a set of Gaussian draws from the Fisher
+forecast, kept inside the prior bounds.
 
-The E5 emulator comparison and standalone N-model regeneration remain
-separate; use the commands under [E5](#emulator_running) and
-[N-model plots](#nmodels_figure). This script does not execute every
-standalone diagnostic in this guide.
+The FoM screens and the contour calibrations write to separate new
+folders, because the standard FoM and the contour benchmark can use
+different fiducials. Cosmic shear uses seven MPI ranks and 3×2pt uses
+five, with four OpenMP threads per rank. These placements are examples
+for UofA, not measured scaling results. At the end, the job redraws the
+refined cost figure from its saved record.
+
+The script does not run every standalone diagnostic in this guide.
+Run the E5 emulator comparison and the N-random-models regeneration
+separately, with the commands under [E5](#emulator_running) and
+[N-random-models plots](#nmodels_figure).
 
 ## The tests <a name="the_tests"></a>
 
-The frozen examples cover cosmic shear, galaxy clustering and galaxy–shear
-correlations. The ten source bins give 55 shear pairs. Each pair has 20 band
-powers; the shear example has 1,100 entries. The full example adds 45 galaxy–shear
-and ten clustering pairs, for 2,200 entries.
+The frozen examples cover cosmic shear, galaxy clustering and
+galaxy–shear correlations. The ten source bins give 55 shear pairs, and
+each pair has 20 band powers, so the shear example has 1,100 entries.
+The full example adds 45 galaxy–shear pairs and ten clustering pairs,
+for 2,200 entries.
 
-The standard configurations get four tests each - the frozen-reference
-drift check and the race check, in NLA and in TATT
+Each standard configuration has four tests: the frozen-reference drift
+check and the race check, each with NLA and with TATT
 ([mechanism](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_frozen)).
-The TATT variants set
+NLA (nonlinear alignment) and TATT (tidal alignment and tidal torquing)
+are the two intrinsic-alignment models. The TATT variants set these
+parameters:
 
     IA_model: 1
     ROMAN_KL_A2_1: 0.05
     ROMAN_KL_BTA_1: 0.05
     ROMAN_KL_A2_2: -1.51541
 
-The frozen data and reference values feed the regression and numerical checks:
+The frozen data and reference values are the inputs of the regression and numerical checks:
 
 ```mermaid
 flowchart TD
@@ -210,13 +246,13 @@ flowchart TD
   B --> D["Numerical: accuracy, power-model and emulator comparisons"]
 ```
 
-The test modules group related calculations. This project's configurations and test numbers:
+Each test file groups related calculations. The configurations and test numbers are:
 
 | file | data | configuration | tests |
 |---|---|---|---|
 | `test_examples.py` | Roman KL | cosmic shear | 1-4 |
-| `test_examples.py` | Roman KL | 3x2pt | 5-8 |
-| `test_examples.py` | Roman KL | 2x2pt | 11-14 |
+| `test_examples.py` | Roman KL | 3×2pt | 5-8 |
+| `test_examples.py` | Roman KL | 2×2pt | 11-14 |
 | `test_matter_power.py` | Roman KL | CFASTPT versus FASTPT sweep | 15-17 |
 | `test_matter_power.py` | Roman KL | EE2 race | 18 |
 
@@ -224,7 +260,7 @@ The table below says what each file does.
 
 | File | What it does |
 | --- | --- |
-| [test_examples.py](test_examples.py) | Evaluate the frozen cosmic-shear, 3x2pt and 2x2pt configurations and compare $`\chi^2`$ with the frozen references; repeat the fiducial after other points (race check). |
+| [test_examples.py](test_examples.py) | Evaluate the frozen cosmic-shear, 3×2pt and 2×2pt configurations and compare $`\chi^2`$ with the frozen references; repeat the fiducial after other points (race check). |
 | [test_accuracy.py](test_accuracy.py) | Compare the default numerical settings with refined settings and score each difference with $`\Delta\chi^2`$; check the accepted range of `integration_accuracy`. |
 | [test_matter_power.py](test_matter_power.py) | Compare the C and Python perturbation (FAST-PT) calculations. |
 | [test_matter_power.py](test_matter_power.py) | Compare HMCode2020 with EuclidEmulator2 and repeat the EE2 fiducial after other points (race check). |
@@ -240,36 +276,50 @@ The table below says what each file does.
 | [test_cache_consistency.py](test_cache_consistency.py) | Change initialized native settings and compare with a fresh process at the same settings. |
 | [test_emul2.py](test_emul2.py) | Check the EMUL2 providers of the examples and run the E1–E5 emulator comparisons. |
 
-Input and state-update checks catch implementation errors. Numerical
-convergence checks establish whether a calculation meets the
-$`\Delta\chi^2 < 0.2`$ target. Comparisons between different physical
-models (HMCode2020 against EuclidEmulator2, for example) report their
-differences; they do not require those models to agree within the
-numerical tolerance.
+The checks fall into three groups:
+
+- input and state-update checks catch implementation errors;
+- numerical convergence checks test whether a calculation meets the
+  $`\Delta\chi^2 < 0.2`$ target;
+- comparisons between different physical models, such as HMCode2020
+  against EuclidEmulator2, report the differences and do not require
+  agreement within the numerical tolerance.
 
 
-Run the twelve frozen regressions for cosmic shear, 2×2pt and 3×2pt:
+Run the twelve frozen regression tests for cosmic shear, 2×2pt and 3×2pt:
 
 ```bash
 python -m pytest -s -v projects/roman_kl/tests/data_vector/test_examples.py
 ```
 
-Read the frozen and current fit χ² at the same parameters (allowed drift
-0.2), then the fresh and tenth evaluation of that point (allowed drift
-$10^{-4}$). A failure in the latter suggests dependence on evaluation
-order.
+The output shows two comparisons for each test:
+
+- the frozen fit χ² and the fit χ² of this run at the same parameters,
+  with an allowed drift $`\lvert\Delta\chi^2\rvert < 0.2`$;
+- the fit χ² of the fiducial evaluated on its own and after nine other
+  points, with an allowed drift $`\lvert\Delta\chi^2\rvert < 10^{-4}`$.
+
+A failure of the second comparison means that the result depends on the
+order of the evaluations.
 
 ### CAMB settings of the checks <a name="camb_baseline"></a>
 
-The frozen configurations, the fiducial accuracy checks, the N-random-models
-check, the hybrid-emulator benchmark and the default tier of the FoM
-convergence check all use the CAMB settings of the examples
+These checks use the CAMB settings of the examples
 (`EXAMPLE_EVALUATE1.yaml` for cosmic shear, `EXAMPLE_EVALUATE2.yaml`
-for 3x2pt). The high-accuracy side of the accuracy and N-random-models
-checks raises them to `AccuracyBoost` 2, `k_per_logint` 50 and `kmax`
-50 Mpc⁻¹. The pushed likelihood requests power to
-`accuracyboost × kmax_boltzmann` = 3 × 40 = 120 Mpc⁻¹, which sets the
-effective CAMB transfer cutoff.
+for 3×2pt), listed in the table as the MCMC settings:
+
+- the frozen configurations;
+- the fiducial accuracy checks;
+- the N-random-models check, which repeats the accuracy comparison at
+  many saved random points of cosmology and nuisance parameters;
+- the hybrid-emulator benchmark;
+- the default row of the FoM convergence check.
+
+The refined side of the accuracy and N-random-models checks raises
+them to `AccuracyBoost: 2`, `k_per_logint: 50` and `kmax: 50` (Mpc⁻¹).
+The refined likelihood requests matter power up to
+`accuracyboost × kmax_boltzmann` = 3 × 40 = 120 Mpc⁻¹, and this product
+sets the effective CAMB transfer cutoff.
 
 | Setting | MCMC setting |
 | --- | ---: |
@@ -283,30 +333,37 @@ effective CAMB transfer cutoff.
 | `num_massive_neutrinos` | 1 |
 | `mnu` (eV) | 0.06 |
 
-The shear class uses integration level 0 and radial multiplier 1. The galaxy
-joint examples override the class with level 1 and radial multiplier 4. Galaxy
-clustering uses SVD rank 2 to cap 4000. Galaxy–shear uses FKEM to cap 225.
-The radial integrals extend to redshift 4.5.
+The shear class uses integration level 0 and radial multiplier 1. The
+joint examples with galaxies override the class with level 1 and radial
+multiplier 4. Galaxy clustering uses SVD rank 2 up to cap 4000, and
+galaxy–shear uses FKEM up to cap 225. The radial integrals extend to
+redshift 4.5.
 [Shear settings](../../EXAMPLE_EVALUATE1.yaml) · [Joint settings](../../EXAMPLE_EVALUATE2.yaml)
 
 ### The CFASTPT vs FASTPT comparison <a name="cfastpt_fastpt"></a>
 
-The sweep mechanism, the zero-baseline construction and the
-`--high`/`--mask` options are in
-[the shared checks](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_fastpt).
-Here, test 15 runs it on cosmic shear, test 16 on the 3x2pt likelihood
-and test 17 on the 2x2pt likelihood. In test 16 the frozen
-configuration fixes the one-loop bias amplitudes (`ROMAN_KL_B2_*`) at
-zero, so the sweep scores the intrinsic-alignment tables alone on the
-wider data vector; in test 17 the TATT tables are scored through
-galaxy-galaxy lensing alone.
+CFASTPT is the C implementation of FAST-PT, the code that computes the
+one-loop perturbation-theory tables of TATT and of nonlinear galaxy
+bias; FASTPT is the Python implementation.
+[The shared checks](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_fastpt)
+describe the sweep, the zero-baseline construction and the `--high`
+and `--mask` options.
+
+Test 15 runs the sweep on cosmic shear, test 16 on the 3×2pt likelihood
+and test 17 on the 2×2pt likelihood. In test 16, the frozen
+configuration fixes the one-loop bias amplitudes (`ROMAN_KL_B2_*`) at zero,
+so the sweep scores only the intrinsic-alignment tables, on the larger
+data vector. In test 17, the sweep scores the TATT tables through
+galaxy–galaxy lensing alone.
 
 #### Accuracy of the FAST-PT grids <a name="fastpt_minimum"></a>
 
-The recorded FFT comparison holds the projection settings fixed and
-varies the TATT parameters at 30 common points. Each entry is the largest prediction
-distance from CFASTPT over those points, with the frozen mask. The refined
-calculation doubles both FAST-PT grid boosts, from 1 to 2.
+The saved comparison keeps the projection settings fixed and varies
+the TATT parameters over 30 points shared by both implementations. Each
+table entry is the largest prediction distance from CFASTPT over those
+points, with the frozen mask. The refined calculation doubles both
+FAST-PT grid boosts (the factors that multiply the sizes of the FAST-PT
+FFT grids), from 1 to 2.
 
 | Probe | Default FAST-PT grids, max Δχ² | Refined FAST-PT grids, max Δχ² |
 | --- | ---: | ---: |
@@ -348,10 +405,11 @@ python external_modules/code/cosmolike_core/shared_test_units/plot_fastpt_sweep.
 
 ### HMCode2020 and EuclidEmulator2 <a name="halofit_ee2"></a>
 
-**Mechanism.** NL1 predicts cosmic shear and NL2 predicts the full 3×2pt
-data vector at ten common cosmologies. At each point, the same linear
-CAMB power, intrinsic alignments, redshift distributions and scale cuts
-enter three calculations of the nonlinear matter power.
+**Mechanism.** Test NL1 predicts cosmic shear and test NL2 predicts the
+full 3×2pt data vector, at the same ten cosmologies. At each point,
+three calculations of the nonlinear matter power use the same linear
+CAMB power, intrinsic alignments, redshift distributions and scale
+cuts.
 
 | Nonlinear prescription | Matter power used in the prediction |
 | --- | --- |
@@ -360,15 +418,17 @@ enter three calculations of the nonlinear matter power.
 | HMCode2020 with feedback | CAMB with `halofit_version: mead2020_feedback` and $`\log_{10}(T_{\rm AGN}/{\rm K})=7.7`$. |
 
 For either HMCode prediction, define $`\delta m=m_{\rm HMCode}-m_{\rm EE2}`$.
-The squared distance $`\Delta\chi^2=\delta m^T C^{-1}\delta m`$ uses the
-survey precision for the selected mask. The feedback comparison includes
-both the change of gravity-only prescription and the response to feedback.
-These are physical model differences. The checks require finite,
-nonnegative distances and verify that activating feedback changes the
-predicted data vector. The median and range below cover the ten
-cosmologies with the frozen survey mask.
+The distance $`\Delta\chi^2=\delta m^T C^{-1}\delta m`$ uses the survey
+precision (the inverse covariance) for the selected mask. The feedback
+comparison includes two effects: the change of gravity-only
+prescription and the response to feedback.
 
-| Probe | Gravity-only HMCode2020, median (range) | HMCode2020 with feedback, median (range) |
+These are differences between physical models. The checks require
+finite, nonnegative distances and check that turning feedback on
+changes the predicted data vector. The median and range in the table
+run over the ten cosmologies, with the frozen survey mask.
+
+| Probe | Gravity-only HMCode2020 Δχ², median (range) | HMCode2020 with feedback Δχ², median (range) |
 | --- | ---: | ---: |
 | Cosmic shear | 2×10² (3.3–5.1×10²) | 2.8×10³ (6.6×10²–4.4×10³) |
 | 3×2pt | 8×10² (96–3.3×10³) | 8.2×10³ (2.8×10³–1.6×10⁴) |
@@ -387,8 +447,8 @@ python -m pytest -s -v projects/roman_kl/tests/data_vector/test_matter_power.py 
 ```
 
 The two files in `projects/roman_kl/chains/nonlinear_comparison/frozen/`
-retain $`\Omega_m`$, $`n_s`$, $`10^9 A_s`$ and both distances for each
-cosmology. The `--mask=ones` option repeats the check with every
+store $`\Omega_m`$, $`n_s`$, $`10^9 A_s`$ and both distances for each
+cosmology. The option `--mask=ones` repeats the check with every
 data-vector element and writes a separate pair of tables under `ones/`.
 
 **Step 2:** Redraw the prediction distances from the two saved tables.
@@ -401,12 +461,14 @@ python projects/roman_kl/tests/data_vector/test_matter_power.py \
 ### The EE2 modification tests <a name="ee2_tests"></a>
 
 [Mechanism](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_ee2).
-EE2 multiplies the linear matter power by a nonlinear boost. Cocoa reuses
-the emulator and its trained coefficients across cosmologies. Its C++
-implementation interpolates independent redshift, wavenumber and principal
-component entries in parallel, with no shared mutable interpolation
-accelerator. Bilinear interpolation replaces bicubic interpolation, so
-agreement in the final shear prediction must be measured.
+EE2 multiplies the linear matter power by a nonlinear boost. Cocoa
+loads the emulator and its trained coefficients once and reuses them
+for every cosmology. The Cocoa C++ implementation interpolates the
+redshift, wavenumber and principal-component entries in parallel, and
+the threads share no interpolation state that they modify. Cocoa uses
+bilinear interpolation where the original code uses bicubic
+interpolation, so the test measures the agreement in the final shear
+prediction.
 [C++ implementation](https://github.com/vivianmiranda/EuclidEmulator2/blob/77084311ef6ce94b44f731281b157be75260c8ad/src/emulator.cxx) ·
 [Python interface](https://github.com/vivianmiranda/EuclidEmulator2/blob/77084311ef6ce94b44f731281b157be75260c8ad/src/euclidemu2.pyx)
 
@@ -414,18 +476,18 @@ agreement in the final shear prediction must be measured.
 python -m pytest -s -v projects/roman_kl/tests/data_vector/test_matter_power.py::TestEE2Race
 ```
 
-The check returns to the fiducial after nine other evaluations; fresh
-and repeated fit χ² agree to eight printed decimals. The matched
-comparison below prints the ten shear prediction distances to the
-original EE2 build and their maximum (measured $`1.1\times10^{-4}`$,
-limit 0.2).
+The check evaluates the fiducial on its own and again after nine other
+evaluations; the two fit χ² values agree to eight printed decimals. The
+matched comparison below prints the ten shear prediction distances to
+the original EE2 build and their maximum (measured
+$`\Delta\chi^2 = 1.1\times10^{-4}`$, limit 0.2).
 
-Time just the boost returned to the likelihood on the same 111-redshift
-by 1,500-wavenumber grid. Each implementation gets one warm-up followed
-by ten changing cosmologies with one BLAS thread. The table gives the
-change in mean boost time relative to the original serial implementation.
-Negative values mean faster execution. CAMB and the survey projection
-are outside this timer.
+The timing covers only the boost that the likelihood receives, on the
+same grid of 111 redshifts by 1,500 wavenumbers. CAMB and the survey
+projection are outside the timer. Each implementation runs one warm-up
+evaluation and then ten different cosmologies, with one BLAS thread.
+The table gives the change in mean boost time relative to the original
+serial implementation; negative values mean faster execution.
 
 | EE2 implementation | OpenMP threads | Change in mean boost time |
 | --- | ---: | ---: |
@@ -434,10 +496,10 @@ are outside this timer.
 | Cocoa | 4 | −93% |
 | Cocoa | 8 | −94% |
 
-Cocoa returned identical boost arrays across these thread counts.
-The largest difference from the original boost was 0.58% on this grid.
-The color below gives the separate shear prediction distance after
-projection and application of the survey covariance.
+Cocoa returned identical boost arrays at all these thread counts. On
+this grid, the largest difference from the original boost was 0.58%. In
+the figure, the color gives the shear prediction distance Δχ², computed
+after the projection with the survey covariance.
 
 ![Ten shear comparisons against the original EE2 across matter density and primordial amplitude](figures/ee2_modifications/ee2_modifications.png)
 
@@ -461,11 +523,11 @@ python projects/roman_kl/tests/data_vector/test_matter_power.py --redraw-ee2 /tm
 
 ### Frozen emulator checks (`test_emul2.py`, E1–E4) <a name="advisory_checks"></a>
 
-At the frozen NLA fiducials, E1 and E3 compare the EMUL2 likelihood
-score with its own recorded score for cosmic shear and 3×2pt,
-respectively. E2 and E4 check whether returning to the same physical
-point after nine intervening evaluations recovers the fresh-model score
-with the configured OpenMP threads. Run all four checks from the
+At the frozen NLA fiducials, E1 (cosmic shear) and E3 (3×2pt) compare
+the EMUL2 likelihood score, the fit χ², with its frozen value. E2 and E4
+evaluate the same point on its own and again after nine other
+evaluations, with the configured OpenMP threads, and compare the two
+scores. Run the four checks from the
 [activated environment](#run_tests):
 
 ```bash
@@ -482,10 +544,11 @@ python -m pytest -s -v \
   -> OK
 ```
 
-The absolute score drift must be below 0.2. If it fails, compare the
-frozen input and [reference score](../frozen/reference_chi2.json), the
-installed emulator weights, and the likelihood settings before replacing
-any reference.
+The absolute drift of the score must be below 0.2. If the check
+fails, inspect the frozen input, the
+[reference score](../frozen/reference_chi2.json), the installed
+emulator weights and the likelihood settings before replacing any
+reference.
 
 **Read a repeatability result.** For the same shear model:
 
@@ -495,16 +558,18 @@ any reference.
   |delta chi2|        = 0.00000000   (consistent)
 ```
 
-The fresh and returning scores must agree within $10^{-4}$. If they
-do not, rerun the reported node with the same thread configuration and
-inspect cached state across the intervening parameter changes. This is
-a score comparison at one thread setting. [E5](#hybrid-emulator-accuracy-test)
-answers a different question: it compares the **EMUL2 and CAMB
-prediction vectors** at common cosmology and nuisance parameters using
-the full survey precision.
+The two scores must agree within $`10^{-4}`$. If they do not, rerun the
+reported pytest node (the `file::class::method` name of the test) with
+the same thread settings, and inspect the cached state that the
+parameter changes in between leave behind. This check compares scores
+at one thread setting. [E5](#hybrid-emulator-accuracy-test) answers a
+different question: it compares the **EMUL2 and CAMB prediction
+vectors** at the same cosmology and nuisance parameters, with the full
+survey precision.
 
-**Check the configured providers.** Exercise the six actual EMUL2 Evaluate
-and MCMC configurations, before and after requesting $`\sigma_8`$:
+**Check the configured providers.** The providers are the Cobaya theory
+blocks that supply each quantity. Run the six EMUL2 Evaluate and MCMC
+configurations, before and after requesting $`\sigma_8`$:
 
 ```bash
 python -m pytest -s -v projects/roman_kl/tests/data_vector/test_emul2.py -k test_emul2_runtime_providers
@@ -513,13 +578,17 @@ python -m pytest -s -v projects/roman_kl/tests/data_vector/test_emul2.py -k test
 ### Scale-cut diagnostics (`test_nonlimber.py`) <a name="scale_cut_diagnostics"></a>
 
 **Which matter-power scales contribute to shear and galaxy–shear?**
-Roman KL measures Fourier band powers. The UV-fraction cut splits each shear
-or galaxy–shear spectrum at $`k_{\rm max}/D(z)`$, with $D(z)$ the linear growth
-normalized at zero redshift, and projects both parts into multipole bands.
-For each redshift pair it keeps consecutive low-multipole bands until the
-high-wavenumber fraction reaches 5%. The fraction is
-$`|C_{\rm UV}|/(|C_{\rm IR}|+|C_{\rm UV}|)`$. These diagnostics describe a
-measurement's sensitivity; running them does not remove any survey bins.
+Roman KL measures Fourier band powers. The UV-fraction cut splits each
+shear or galaxy–shear spectrum at $`k_{\rm max}/D(z)`$ into a
+low-wavenumber part (IR) and a high-wavenumber part (UV). Here
+$`D(z)`$ is the linear growth factor normalized at zero redshift. The
+cut projects both parts into multipole bands.
+
+For each redshift pair, the cut keeps consecutive bands from low
+multipoles up, until the UV fraction reaches 5%. The fraction is
+$`|C_{\rm UV}|/(|C_{\rm IR}|+|C_{\rm UV}|)`$. These diagnostics
+describe the sensitivity of a measurement; running them removes no
+survey bins.
 
 **Run the four Fourier checks.**
 
@@ -527,15 +596,15 @@ measurement's sensitivity; running them does not remove any survey bins.
 python -m pytest -s -v projects/roman_kl/tests/data_vector/test_nonlimber.py::TestSsGsScaleCut
 ```
 
-- `test_shear`, `test_ggl_limber` and `test_ggl_fkem` check that the
-  low- and high-wavenumber spectra add back to the unfiltered spectrum,
-  that tighter cuts give nested selections and that the original data
-  vector returns bit for bit.
+- `test_shear`, `test_ggl_limber` and `test_ggl_fkem` check three
+  things: the low- and high-wavenumber spectra add up to the unfiltered
+  spectrum, a tighter cut keeps a subset of the bands of a looser cut,
+  and the original data vector returns bit for bit.
 - `test_shear_limber_reference` compares the low-wavenumber shear signal
   with an independent Limber integral.
 
-**Plot the Fourier scale cuts.** Evaluate the three projected cut grids and
-save the figure and its adjacent array files:
+**Plot the Fourier scale cuts.** Evaluate the three projected grids of
+cuts and save the figure, with array files next to it:
 
 ```bash
 python projects/roman_kl/tests/data_vector/test_nonlimber.py \
@@ -551,11 +620,11 @@ python projects/roman_kl/tests/data_vector/test_nonlimber.py \
 
 ![Highest retained Fourier band across shear and galaxy–shear redshift pairs at each scale cut](figures/fourier_scale_cuts/fourier_scale_cuts.png)
 
-Each step gives the highest retained center among 20 Fourier bands. Zero
-means that no band survives. The line marks the median across redshift
-pairs and shading spans their full range. The final $50\,h\,\mathrm{Mpc}^{-1}$
-endpoint is tested separately and saved in the arrays. Both plotting
-commands also write a PDF. [Shear grid](figures/fourier_scale_cuts/fourier_ss.npz) ·
+Each step of the curve gives the highest kept band center among the 20
+Fourier bands; zero means that no band is kept. The line marks the
+median over redshift pairs, and the shading spans their full range. The
+last cut, at $`50\,h\,\mathrm{Mpc}^{-1}`$, is tested separately and
+saved in the arrays. Both plotting commands also write a PDF. [Shear grid](figures/fourier_scale_cuts/fourier_ss.npz) ·
 [Galaxy–shear Limber grid](figures/fourier_scale_cuts/fourier_gs_limber.npz) ·
 [Galaxy–shear FKEM grid](figures/fourier_scale_cuts/fourier_gs_fkem.npz).
 
@@ -565,65 +634,73 @@ commands also write a PDF. [Shear grid](figures/fourier_scale_cuts/fourier_ss.np
 [**Mechanism.**](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_accuracy)
 **How the three checks build on one another**
 
-1. Choose the MCMC line-of-sight integration settings on the focused
-   cosmology and nuisance draws.
-2. Carry those settings into the [fiducial accuracy checks](#accuracy_checks).
-   Measure how changes to CAMB and native grids affect the prediction,
-   first one control at a time and then with all refinements combined.
-3. [Validate the accepted complete baseline on 75 saved points](#nmodels_check)
-   to measure the combined error away from the fiducial.
+1. Choose the MCMC settings of the line-of-sight integration on the
+   focused draws of cosmology and nuisance parameters.
+2. Carry those settings into the [fiducial accuracy checks](#accuracy_checks),
+   which change the CAMB and native grids one control at a time and then
+   all together.
+3. [Test the accepted settings at 75 saved points](#nmodels_check), which
+   measures the combined error away from the fiducial.
 
-At each point increase only the number of integration nodes, holding
-CAMB, input power, physical parameters and survey precision fixed.
-The focused points set the accuracy needed for MCMC; the tails guide postprocessing.
+Focused draws are random points inside the region allowed by the Fisher
+forecast; broad draws cover the whole prior.
 
-Changing an input requires updating the likelihood class, applicable example
-overrides and corresponding saved test configuration. The diagnostic does not copy
-a refined setting into MCMC YAMLs.
+At each point, the check raises only the number of integration nodes
+and keeps CAMB, the input power, the physical parameters and the survey
+precision fixed. The focused points set the accuracy needed for MCMC.
+The points in the tails of the prior guide the settings for
+postprocessing, which reweights a finished chain with another
+likelihood setting.
 
-`integration_accuracy` is the global integration-accuracy level. Each
+A change of a setting requires updating the likelihood class, the
+example overrides that apply and the matching saved test
+configuration. The diagnostic does not copy a refined setting into the
+MCMC YAMLs.
+
+`integration_accuracy` sets the global integration level. Each
 $`C_\ell`$ is a weighted sum of its integrand at fixed Gauss–Legendre
-nodes in comoving distance; raising the level increases the number of
-nodes of every radial integral. Level 0 still uses a nonzero number of
-nodes:
+nodes in comoving distance. Raising the level increases the number of
+nodes in every radial integral. Level 0 uses these node counts:
 
     cosmic shear: 96 nodes
     galaxy-galaxy lensing: 64 nodes
     galaxy clustering: 128 nodes
 
-On top of the global level, three keys multiply the node count of one
-observable only:
+On top of the global level, three keys multiply the node count of a
+single observable:
 
-| Observable | Key | Shipped | Reference |
+| Observable | Key | MCMC setting | Reference |
 | --- | --- | ---: | ---: |
 | **All integrations** | `integration_accuracy` | **0 / 1** | **7** |
 | Cosmic shear $`C_\ell^{ss}`$ | `integration_accuracy_ss` | 1 | 2 |
 | Galaxy–galaxy lensing $`C_\ell^{gs}`$ | `integration_accuracy_gs` | 1 | 2 |
 | Galaxy clustering $`C_\ell^{gg}`$ | `integration_accuracy_gg` | 1 | 2 |
 
-The expanded scan uses level 7 with local multipliers of 2 as its
-reference (16384 nodes per rule). A finer level-7 setting with
-multipliers of 4 checks reference stability.
+The scan uses level 7 with local multipliers of 2 as its reference,
+with 16384 nodes per integral. A finer setting, level 7 with
+multipliers of 4, checks that this reference is stable.
 
-The shipped global levels are 0 for cosmic shear and 1 for the joint
-3×2pt examples; all local multipliers are 1. The non-Limber radial boost
-and SVD rank are separate controls, described in the
+The MCMC global levels are 0 for cosmic shear and 1 for the joint
+3×2pt examples, and all local multipliers are 1. The non-Limber radial
+boost and the SVD rank are separate settings, described in the
 [non-Limber checks](#nonlimber_checks).
 
 #### Cosmologies and nuisance parameters <a name="native_integration_points"></a>
 
-The MCMC settings must give $`\Delta\chi^2<0.2`$ at every focused point.
-For each probe, use complete rows from the bounded NLA Fisher draws.
-This preserves correlations among the sampled cosmology and nuisance parameters.
+The MCMC settings must give $`\Delta\chi^2<0.2`$ at every focused
+point. For each probe, the points are complete rows of the bounded NLA
+Fisher draws, which keeps the correlations among the sampled cosmology
+and nuisance parameters.
 [Shear inputs](../fisher_reference/focused_nuisance_25.npz) ·
 [3×2pt inputs](../fisher_reference/3x2pt/focused_nuisance_25.npz)
 
-Each NLA Fisher forecast supplies 25 focused CPL draws. They vary all 27
-sampled cosmological and nuisance coordinates for shear, or all 37 for
-3×2pt, retaining their forecast correlations. The TATT test evaluates the
-same points with its three additional alignment parameters fixed to the
-values in `TATT_POINT`. It tests sensitivity to that choice of alignments.
-The contours come from the NLA forecast.
+Each NLA Fisher forecast supplies 25 focused CPL draws. They vary all
+27 sampled cosmological and nuisance parameters for shear, or all 37
+for 3×2pt, and keep the correlations of the forecast. The TATT test
+evaluates the same points with its three extra alignment parameters
+fixed at the values in `TATT_POINT`, so it tests the response for that
+choice. The contours come from the NLA forecast.
+
 All four comparisons passed at every focused draw. These focused checks
 use level 7 with unit local multipliers as their reference. The largest
 shear distances were
@@ -634,64 +711,74 @@ shear distances were
 
 #### Broad-prior stress points <a name="native_integration_selection"></a>
 
-The tail check selects ten demanding points from the [50-point
-numerical-accuracy check](#nmodels_check). Ten maximize
-$`(A_s/A_s^{\rm fid})(b_i/b_i^{\rm fid})^2`$ across the ten lens bins.
-The underlying KL prior fixes the alignment amplitudes. Each row is evaluated for shear,
-2×2pt and 3×2pt with NLA and TATT. A warm-up at the fiducial fills the
-caches before the ten measurements.
+The tail check takes ten demanding points from the [50-point
+numerical-accuracy check](#nmodels_check). Here $`A_s`$ is the
+primordial amplitude, $`b_i`$ the linear bias of lens bin $`i`$, and
+"fid" marks the fiducial value. Ten points maximize
+$`(A_s/A_s^{\rm fid})(b_i/b_i^{\rm fid})^2`$ over the ten lens bins;
+the KL prior fixes the alignment amplitudes. Each point is evaluated for
+cosmic shear, 2×2pt and 3×2pt, with NLA and with TATT. A warm-up
+evaluation at the fiducial fills the caches before the ten
+measurements.
 
 #### Shear refinement for postprocessing <a name="native_integration_results"></a>
 
-A local multiplier can increase the node count for shear, galaxy–shear or
-clustering while leaving the other integrals at their MCMC settings. Use the
-measured distances at the demanding points to identify postprocessing candidates. A
-miss in the broad prior alone does not establish that the MCMC settings need to
-change.
+A local multiplier raises the node count for shear, galaxy–shear or
+clustering and leaves the other integrals at their MCMC settings. The
+measured distances at the demanding points identify candidates for
+postprocessing (reweighting a finished chain with another likelihood
+setting). A failure in the broad prior alone does not show that the
+MCMC settings must change.
 
-The final YAML rows in the scan output show class defaults. The joint MCMC
-example overrides the class level 0 with level 1 and unit local multipliers.
-This setting reached a maximum $`\Delta\chi^2`$ of 0.0021 for NLA and 10.4
-for TATT on these ten broad points. Moving to level 0 changed measured joint
-native time by less than 1% in either alignment model. Level 2 with unit
-multipliers passed all 60 stress comparisons, with a maximum of 0.169.
-This refines the line-of-sight quadrature; radial boost 8 separately
-refines the non-Limber radial grid when reweighting chains.
+The last YAML rows of the scan output show the class defaults. The
+joint MCMC example overrides the class level 0 with level 1 and unit
+local multipliers. At these ten broad points, this setting reached a
+maximum $`\Delta\chi^2`$ of 0.0021 for NLA and 10.4 for TATT. Moving
+to level 0 changed the measured joint native time by less than 1% with
+either alignment model.
 
-Each upper-panel marker is the **largest error among ten selected broad-prior
-stress points**, relative to level 7 with local multipliers of 2. A marker above the dashed
-$`\Delta\chi^2=0.2`$ line means at least one point fails, not that every point
-fails. These are separate from the Fisher-focused MCMC checks.
+Level 2 with unit multipliers passed all 60 stress comparisons, with a
+maximum of 0.169. This setting refines the line-of-sight integral;
+radial boost 8 separately refines the non-Limber radial grid when
+chains are reweighted.
 
-**Conclusion.** Ten of 17 candidates pass all six probe/alignment
-combinations at all ten stress points. The lowest-cost passing setting within
-the 5% timing tie rule is level 2 with unit local multipliers; its largest
-distance is 0.169 and its summed native time is 60.8% below the measured
-level-7 (2, 2, 2) reference. The gray band marks the **native integration
-controls selected for postprocessing**, level 2 with unit local multipliers.
-With CAMB and other likelihood controls fixed, they pass the ten tested points
-in all six families against both level-7 (2, 2, 2) and finer (4, 4, 4) grids.
-The tested sample does not cover every point in the full prior. At the separate
-broad point, L2 alone fails ($`\Delta\chi^2=0.925`$); the
-[complete-model cost check](#accuracy_checks) shows that raising the other
-controls makes it pass.
-The separate focused tests
-support the cheaper MCMC baseline; this tail result does not require raising it.
+In the upper panel, each marker is the **largest error among the ten
+selected broad-prior stress points**, relative to level 7 with local
+multipliers of 2. A marker above the dashed $`\Delta\chi^2=0.2`$ line
+means that at least one point fails, not that every point fails. These
+stress points are separate from the focused MCMC checks.
+
+**Conclusion.** Ten of the 17 candidates pass all six likelihoods at
+all ten stress points. With the 5% timing tie rule, the cheapest passing
+setting is level 2 with unit local multipliers. Its largest distance is
+Δχ² = 0.169, and its summed native time is 60.8% below that of the
+level-7 (2, 2, 2) reference.
+
+The gray band marks the **native integration settings selected for
+postprocessing**, level 2 with unit local multipliers. With CAMB and the
+other likelihood settings fixed, they pass the ten tested points in all
+six likelihoods against both the level-7 (2, 2, 2) and the finer
+(4, 4, 4) references. The tested points do not cover the full prior. At
+the separate broad point, L2 alone fails ($`\Delta\chi^2=0.925`$); the
+[complete-model cost check](#accuracy_checks) shows that raising the
+other controls makes it pass. The focused tests support the cheaper
+MCMC settings, so this tail result does not require raising them.
 
 <img src="figures/native_integration_candidates.png" width="900" alt="Roman KL: 17 native settings, worst broad-prior errors, and runtime relative to level 7 with local multipliers of 2">
 
-The lower panel shows the percentage change in mean CosmoLike evaluation time from
-each probe and alignment model’s level-7 (2, 2, 2) reference. Zero means equal time and
-negative values are faster.
+The lower panel shows the change, in percent, of the mean CosmoLike
+evaluation time relative to the level-7 (2, 2, 2) reference of the same
+likelihood. Zero means equal time; negative values mean faster
+evaluation.
 
 [Six-family maxima and timings](figures/native_integration_selection.txt) ·
 [Joint TATT values at each cosmology](figures/native_integration_3x2pt_tatt.txt).
 
 #### Running the native integration check <a name="native_integration_running"></a>
 
-Use Bash in the main `cocoa/Cocoa/` directory with Cocoa loaded
-(`source start_cocoa.sh`). The broad-prior timing comparison requires
-eight OpenMP threads and one BLAS thread.
+Use Bash in the main `cocoa/Cocoa/` directory with Cocoa activated
+(`source start_cocoa.sh`). The broad-prior timing comparison uses eight
+OpenMP threads and one BLAS thread.
 
 **Step 1:** Set eight OpenMP threads and one BLAS thread.
 
@@ -707,7 +794,7 @@ eight OpenMP threads and one BLAS thread.
         OMP_PROC_BIND=disabled OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
         OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 
-**Step 2:** Check the MCMC settings on the four focused probe and IA combinations.
+**Step 2:** Check the MCMC settings at the focused points of the four combinations of probe and alignment model.
 
 ```bash
 python -m pytest -s -v projects/roman_kl/tests/data_vector/test_accuracy.py -k focused_native_accuracy
@@ -719,8 +806,8 @@ python -m pytest -s -v projects/roman_kl/tests/data_vector/test_accuracy.py -k f
 python -m pytest -s -v projects/roman_kl/tests/data_vector/test_accuracy.py::TestNativeIntegrationAccuracy
 ```
 
-The check writes the six per-likelihood tables, `native_integration_selection.txt`
-and `native_integration_candidates.png` in `projects/roman_kl/chains/native_integration`.
+The check writes one table per likelihood, `native_integration_selection.txt`
+and `native_integration_candidates.png` to `projects/roman_kl/chains/native_integration`.
 
 **Step 4:** Redraw the broad-prior figure from a saved selection table.
 
@@ -730,19 +817,25 @@ python projects/roman_kl/tests/data_vector/test_accuracy.py --redraw-native proj
 
 ### Accuracy checks (`test_accuracy.py`) <a name="accuracy_checks"></a>
 
-Use the MCMC integration settings selected in the [native
-check](#native_integration_accuracy). The fiducial tests read the frozen
-configuration. They report differences and leave the project settings
-unchanged.
+These checks start from the MCMC integration settings selected in the
+[native check](#native_integration_accuracy). They read the frozen
+configuration, report differences and do not change the project
+settings.
 
-At the frozen fiducial, let $`m_0`$ be the prediction at the MCMC settings and
-$`m_1`$ the prediction after changing numerical settings. The single-setting scan uses 3×2pt with NLA. The combined checks
-raise all settings together for cosmic shear, 2×2pt and 3×2pt, each
-with NLA and TATT. Each check reports the dimensionless prediction distance
-$`(m_1-m_0)^T C^{-1}(m_1-m_0)`$ using the same masked survey precision
-and the same nuisance parameters in both evaluations. The single-setting scan
-reuses that baseline prediction. The all-settings comparison uses the
-following values. [Accuracy settings and their meaning](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_accuracy)
+At the frozen fiducial, let $`m_0`$ be the prediction at the MCMC
+settings and $`m_1`$ the prediction after a change of numerical
+settings. Each check reports the prediction distance
+$`(m_1-m_0)^T C^{-1}(m_1-m_0)`$, with the same masked survey precision
+and the same nuisance parameters in both evaluations. There are two
+kinds of check:
+
+- the single-setting scan raises one setting at a time, for 3×2pt with
+  NLA, and reuses the same baseline prediction;
+- the combined checks raise all settings together, for cosmic shear,
+  2×2pt and 3×2pt, each with NLA and with TATT.
+
+The combined checks use the values of the next table.
+[Accuracy settings and their meaning](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_accuracy)
 
 <a name="accuracy_raised_settings"></a>
 
@@ -756,11 +849,11 @@ following values. [Accuracy settings and their meaning](https://github.com/Cosmo
 | `k_per_logint` (CAMB) | 50 |
 | `kmax` (CAMB) | 50 |
 
-The measured Fourier band centers stay fixed; this check does not raise
-the real-space transform cutoff `lmax`.
+The measured Fourier band centers stay fixed, so this check does not
+raise `lmax`, the multipole cutoff of the real-space transform.
 
-At the fiducial, refining all controls together gives the following
-prediction distances under the retained survey precision.
+At the fiducial, refining all settings together gives these prediction
+distances, with the survey precision of the rows kept by the mask:
 
 | Data vector | NLA $`\Delta\chi^2`$ | TATT $`\Delta\chi^2`$ |
 |---|---:|---:|
@@ -768,12 +861,14 @@ prediction distances under the retained survey precision.
 | Galaxy clustering and galaxy–shear | 0.016 | 0.016 |
 | Joint shear, galaxy–shear and clustering | 0.023 | 0.060 |
 
-For the joint NLA fiducial, increasing the global native table boost to
-3 moves the prediction by 0.025. Changing the quadrature level alone
-to 10 gives 0.00018. Setting the native power cutoff to 40 and CAMB's
-cutoff to 50 gives 0.0058. Raising CAMB's accuracy boost to 2 gives
-0.0030, and increasing its samples per logarithmic wavenumber interval
-to 50 gives 0.00020.
+At the joint NLA fiducial, single setting changes give these
+prediction distances:
+
+- global native table boost raised to 3: Δχ² = 0.025;
+- integration level raised to 10: Δχ² = 0.00018;
+- native power cutoff 40 and CAMB cutoff 50: Δχ² = 0.0058;
+- CAMB accuracy boost 2: Δχ² = 0.0030;
+- CAMB samples per logarithmic wavenumber interval 50: Δχ² = 0.00020.
 
 **Step 1:** Run the fiducial checks.
 
@@ -781,21 +876,22 @@ to 50 gives 0.00020.
 python -m pytest -s -v projects/roman_kl/tests/data_vector/test_accuracy.py::TestAccuracyAdvisory -k 'not nmodels'
 ```
 
-**Step 2:** Confirm that the native setup accepts valid integration levels and
-rejects values outside its range.
+**Step 2:** Check that the native setup accepts valid integration
+levels and rejects values outside its range.
 
 ```bash
 python -m pytest -s -v projects/roman_kl/tests/data_vector/test_accuracy.py::TestAccuracyBoundaries
 ```
 
-A rejected case passes only when its process exits with the expected diagnostic.
+A rejected case passes only when its process exits with the expected message.
 
 #### Complete-model cost diagnostic <a name="accuracy_cost"></a>
 
-To diagnose one broad point, use four OpenMP threads and one BLAS thread as in
-[Running the tests](#run_tests). Seed 140 selects a broad draw with $`\Delta\chi^2=0.93`$ in
-the [combined numerical-accuracy check](#nmodels_results). Inspect
-the selected controls before timing.
+To diagnose one broad point, use four OpenMP threads and one BLAS
+thread, as in [Running the tests](#run_tests). Seed 140 selects a broad
+draw with $`\Delta\chi^2=0.93`$ in the
+[combined numerical-accuracy check](#nmodels_results). Inspect the
+selected settings before timing.
 
 **Step 1:** Check the parameter point and controls without building models.
 
@@ -803,18 +899,22 @@ the selected controls before timing.
 python projects/roman_kl/tests/data_vector/test_accuracy.py diagnose --seed 140 --dry-run
 ```
 
-**Step 2:** Measure the control grid against the high-controls local ×1 vector
-and time ten changing points after warm-up. Use a fresh directory.
+**Step 2:** Measure the grid of settings against the high-controls
+vector with local multipliers ×1, and time ten different points after a
+warm-up. The high controls are the values of the
+[raised settings table](#accuracy_raised_settings). Use a new
+directory.
 
 ```bash
 python projects/roman_kl/tests/data_vector/test_accuracy.py diagnose \
   --seed 140 --output /tmp/roman_kl_accuracy_base
 ```
 
-**Step 3:** Rescore the saved vectors against a high-controls local ×4
-reference, check local ×8 independently, and measure the native-selected
-setting with raised other controls. This reproduces the published numerical
-record without rerunning the original control grid.
+**Step 3:** Score the saved vectors again against the high-controls
+reference with local multipliers ×4, check it independently against ×8,
+and measure the setting selected by the native scan with the other
+controls raised. This reproduces the published record without
+rerunning the first control grid.
 
 ```bash
 python projects/roman_kl/tests/data_vector/test_accuracy.py diagnose \
@@ -831,30 +931,38 @@ python projects/roman_kl/tests/data_vector/test_accuracy.py diagnose --replot pr
 
 <img src="figures/accuracy_diagnostic/accuracy_cost.png" width="900" alt="Roman KL seed 140: prediction distances against high-controls level 10 local ×4, independently checked against ×8, and relative full and CosmoLike costs for 30 measured configurations">
 
-The level-10 local ×4 reference has 32,768 nodes per native rule and changes
-by only $`\Delta\chi^2=2.21\times10^{-12}`$ against local ×8. This broad-tail
-reference is separate from the [75-point accuracy baseline](#nmodels_check).
-The MCMC baseline gives $`\Delta\chi^2=0.92849`$ here, and native L2(1, 1, 1)
-alone gives 0.92452; neither passes 0.2. Raising only CosmoLike's Boltzmann
-cutoff to 40 gives the smallest single-control distance, 0.62281, and also
-fails. The **native L2(1, 1, 1) setting with raised other controls** passes
-both references at $`\Delta\chi^2=4.72\times10^{-6}`$; its measured full and
-CosmoLike times are 5.6% and 53.3% lower than their respective local ×4
-reference times. The high-controls local ×1 case also passes. Red crosses
-fail the dual-reference 0.2 rule, blue circles pass, and the gray reference
-has zero distance by definition. Each timing mean uses ten changing
-cosmology and nuisance points after warm-up at four OpenMP threads and one
-BLAS thread.
+The level-10 local ×4 reference has 32,768 nodes per native integral.
+It differs from the local ×8 result by only
+$`\Delta\chi^2=2.21\times10^{-12}`$. This reference for the broad tail
+is separate from the [75-point accuracy baseline](#nmodels_check).
+
+At this point, the MCMC baseline gives $`\Delta\chi^2=0.92849`$, and
+the native setting L2(1, 1, 1) (level two with unit local multipliers)
+alone gives 0.92452; neither passes 0.2. Raising only the CosmoLike
+Boltzmann cutoff to 40 gives the smallest single-setting distance,
+0.62281, and also fails. The **native L2(1, 1, 1) setting with the
+other controls raised** passes both references with
+$`\Delta\chi^2=4.72\times10^{-6}`$; its measured full and CosmoLike
+times are 5.6% and 53.3% lower than those of the local ×4 reference.
+The high-controls local ×1 case also passes.
+
+In the figure, red crosses fail the 0.2 limit against at least one of
+the two references, blue circles pass, and the gray reference has zero
+distance by definition. Each timing is a mean over ten different
+cosmology and nuisance points after a warm-up, with four OpenMP threads
+and one BLAS thread.
 [Scores and timings](figures/accuracy_diagnostic/diagnostic.json) ·
 [Prediction vectors](figures/accuracy_diagnostic/vectors.npz) ·
 [Finer reference vector](figures/accuracy_diagnostic/reference_stability.npz).
 
 <details><summary>Run the same diagnostic for a different dark-energy model</summary>
 
-Use a configured Roman KL Gaussian likelihood and CAMB model with a YAML
-mapping of every sampled parameter at the target. Supply ten additional
-rows with distinct cosmologies and nuisance values under that model's
-priors. For a runnable CPL example, take the first saved broad draw:
+The diagnostic needs a configured Roman KL Gaussian likelihood
+with a CAMB model, and a YAML file that gives the value of every
+sampled parameter at the target point. It also needs ten more rows with
+different cosmologies and nuisance values inside the priors of that
+model. For a runnable CPL example (dark energy with an equation of
+state linear in the scale factor), take the first saved broad draw:
 
 ```bash
 python - <<'PYPOINT'
@@ -869,14 +977,14 @@ Path("/tmp/roman_kl_cpl_point.yaml").write_text(yaml.safe_dump(point))
 PYPOINT
 ```
 
-Keep the column names and the first ten focused timing rows:
+Copy the header line and the first ten focused rows, which set the timing points:
 
 ```bash
 head -n 11 projects/roman_kl/tests/fisher_reference/3x2pt/focused_25_joint.txt \
   > /tmp/roman_kl_cpl_timing.txt
 ```
 
-Check the resolved configuration, priors, complete coordinates and candidates:
+Print the resolved configuration, priors, coordinates and candidate settings without evaluating models:
 
 ```bash
 python projects/roman_kl/tests/data_vector/test_accuracy.py diagnose \
@@ -884,45 +992,54 @@ python projects/roman_kl/tests/data_vector/test_accuracy.py diagnose \
   --point /tmp/roman_kl_cpl_point.yaml --timing-points /tmp/roman_kl_cpl_timing.txt --dry-run
 ```
 
-Replace `--dry-run` with `--output /tmp/roman_kl_cpl_accuracy` to make the
-measurements. For another implemented dark-energy model, supply its own
-YAML and both sets of coordinates, and verify convergence of its refined
-reference. Frozen ΛCDM scores and emulator training support apply only
-to the physics and parameters for which they were established.
+Replace `--dry-run` with `--output /tmp/roman_kl_cpl_accuracy` to run the
+measurements. For another dark-energy model in the code, supply its own
+YAML and both sets of coordinates, and check that its refined reference
+has converged. The frozen ΛCDM scores and the emulator training range
+apply only to the physics and parameters they were made for.
 
 </details>
 
 ### The N-random-models check <a name="nmodels_check"></a>
 
 [**Mechanism.**](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_nmodels)
-**Carry the fiducial settings into the 75-point check.** The fiducial checks read the
-[frozen 3×2pt configuration](../frozen/frozen_config_example2.py) for
-example 2. Their output reports distances; it never writes the next
-test's settings.
+The N-random-models check compares the MCMC prediction with a refined
+prediction at many saved random points in parameter space, not only at
+the fiducial.
+
+**Carry the fiducial settings into the 75-point check.** The fiducial
+checks read the [frozen 3×2pt configuration](../frozen/frozen_config_example2.py)
+(`example2`). They only report distances; they never write the
+settings of the next check.
 
 1. Put the accepted MCMC settings for CosmoLike in the [3×2pt class
    YAML](../../likelihood/combo_3x2pt.yaml). Check the [Evaluate
-   YAML](../../EXAMPLE_EVALUATE2.yaml) for likelihood overrides and set its
-   CAMB controls to the accepted values. Use the [native integration settings](#native_integration_accuracy) and the
-   [MCMC CAMB settings](#camb_baseline). A deliberate baseline change also requires the affected
-   [fiducial snapshot to be refreshed](#refreeze).
-2. The 75-point check resolves that **live** Evaluate YAML with the class
-   defaults. Its refined prediction uses the [raised settings table](#accuracy_raised_settings),
-   implemented by `HIGH_ACCURACY_LIKELIHOOD` in [the project test settings](../cocoa_test_utils.py)
-   and the shared high-accuracy CAMB settings. Keep these aligned with the table.
-3. Run the command below. Check its printed MCMC settings for CosmoLike,
-   CAMB boost and requested/effective transfer limits (10/10 Mpc⁻¹). The
-   reference generator prints the refined controls (50/120 Mpc⁻¹). The
-   focused test checks the resolved baseline and refined configurations,
-   input coordinates, archive hashes and masked precision. A mismatch
-   requires inspecting the changed input before regenerating references.
+   YAML](../../EXAMPLE_EVALUATE2.yaml) for likelihood overrides, and set
+   its CAMB settings to the accepted values: the
+   [native integration settings](#native_integration_accuracy) and the
+   [MCMC CAMB settings](#camb_baseline). A deliberate change of these
+   settings also requires
+   [refreshing the affected fiducial snapshot](#refreeze).
+2. The 75-point check reads that **live** Evaluate YAML together with
+   the class defaults. Its refined prediction uses the
+   [raised settings table](#accuracy_raised_settings), set by
+   `HIGH_ACCURACY_LIKELIHOOD` in [the project test settings](../cocoa_test_utils.py)
+   and by the shared high-accuracy CAMB settings. Keep these settings
+   equal to the table.
+3. Run the command below. Check the printed MCMC settings for CosmoLike,
+   the CAMB boost and the requested and effective transfer limits
+   (10/10 Mpc⁻¹). The reference generator prints the refined settings
+   (50/120 Mpc⁻¹). The focused test checks the resolved baseline and
+   refined configurations, the input coordinates, the archive hashes
+   and the masked precision. If one of them does not match, inspect the
+   changed input before regenerating references.
 
-The combined comparison measures total numerical error at many points;
-it cannot identify which control caused a discrepancy.
+The combined comparison measures the total numerical error at many
+points; it cannot tell which setting caused a discrepancy.
 
-The 75 inputs comprise 50 broad and 25 joint 95% Fisher draws in the
-35-parameter ΛCDM model. Native integration and emulator checks use
-separate point banks.
+The 75 input points are 50 broad draws and 25 joint Fisher draws
+inside the 95% region of the 35-parameter ΛCDM model. The native
+integration and emulator checks use their own sets of points.
 [Original 50 inputs](../nmodels_points_example2.npz) ·
 [25 focused inputs](../nmodels_focused_example2.npz)
 
@@ -937,22 +1054,22 @@ Use the activated `Cocoa/` directory and the thread settings in
 python -m pytest -s -v projects/roman_kl/tests/data_vector/test_accuracy.py -k nmodels
 ```
 
-For a deliberate reference update, use the same environment and
-record the accepted settings. The commands below evaluate the separately
-saved input rows; they do not redraw or update the input banks. If the
-broad reference or saved scores are replaced, the focused input bank
-must also identify those new source hashes.
+To update the references on purpose, use the same environment and
+record the accepted settings. The commands below evaluate the saved
+input points; they do not draw new points or change the saved input
+files. If the broad reference or the saved scores are replaced, the
+focused input file must also record the hashes of the new files.
 
 **Refresh the saved vectors**
 
-**Step 1:** Recompute and save the pushed predictions.
+**Step 1:** Recompute and save the refined predictions.
 
 ```bash
 python projects/roman_kl/tests/generate_frozen_reference.py --nmodels example2
 ```
 
-If the broad archive changed, regenerate its MCMC scores before binding the
-focused inputs to the new hashes.
+If the broad archive is replaced, regenerate its MCMC scores before
+recording the new hashes in the focused input file.
 
 ```bash
 python -m pytest -s -v projects/roman_kl/tests/data_vector/test_accuracy.py::TestAccuracyAdvisory::test_ax99_nmodels
@@ -966,31 +1083,39 @@ python projects/roman_kl/tests/generate_frozen_reference.py --nmodels-focused ex
 
 #### How the points are drawn <a name="nmodels_draw"></a>
 
-The original 50 points used seeds 137–186. The current [table](../nmodels_points_example2.npz) retains
-31 eligible rows in their original slots and replaces the other 19. It records both seeds, the original
-row index and the original archive’s Git revision and SHA-256. The loader checks the
-table checksum and all current scalar and joint priors. Each draw satisfies the ten-bin
-galaxy-amplitude cut. The [25 focused draws](../nmodels_focused_example2.npz)
-come from the 37-parameter joint CPL Fisher precision conditioned on
-$`w_0=-1, w_a=0`$. They vary all remaining 35 coordinates together within the
-joint 95% Fisher ellipsoid and the model priors. Verify the coordinates with
-the saved precision matrix and random seed:
+The 50 points were first drawn with seeds 137–186. The
+[table](../nmodels_points_example2.npz) keeps the 31 rows that satisfy
+the priors in their positions and redraws the other 19. For each row,
+it records both seeds, the row index in the first draw, and the Git
+revision and SHA-256 checksum of the first archive. The loader checks
+the table checksum and all scalar and joint priors. Each draw satisfies
+the galaxy-amplitude cut in all ten bins.
+
+The [25 focused draws](../nmodels_focused_example2.npz) come from the
+37-parameter joint CPL Fisher matrix with $`w_0=-1, w_a=0`$ fixed. They
+vary the remaining 35 parameters together, inside the joint 95% Fisher
+ellipsoid and the model priors. Check the coordinates with the saved
+precision matrix and random seed:
 
 ```bash
 python projects/roman_kl/tests/generate_frozen_reference.py --replay-focused-draws example2
 ```
 
-These 75 draws test the joint ΛCDM example. The hybrid CPL comparison varies
-both dark-energy coordinates.
+These 75 draws test the joint ΛCDM example. The hybrid-emulator CPL
+comparison varies both dark-energy parameters.
 
 #### The N-random-models figure <a name="nmodels_figure"></a>
 
-Circles denote broad draws and triangles denote joint Fisher draws. The amplitude axis shows
-the largest $A_s b_i^2/(A_s b_i^2)_{\rm fid}$ among the ten lens bins.
-The dashed line marks $\Delta\chi^2=0.2$; colors saturate at 1. The upper-middle panel overlays the 68% and 95% marginalized contours
-in $\Omega_m$ and $10^9 A_s$. Selection in 35 dimensions allows a point
-outside a two-dimensional 95% contour. The upper-right panel shows the
-same contours on tighter axes.
+In the figure, circles mark broad draws and triangles mark focused
+(joint Fisher) draws. The amplitude axis shows the largest
+$`A_s b_i^2/(A_s b_i^2)_{\rm fid}`$ among the ten lens bins. The
+dashed line marks $`\Delta\chi^2=0.2`$, and the color scale stops at 1.
+
+The upper-middle panel overlays the 68% and 95% marginalized contours
+in $`\Omega_m`$ and $`10^9 A_s`$. A point selected inside the
+35-dimensional region can lie outside a two-dimensional 95% contour.
+The upper-right panel shows the same contours with tighter axis
+ranges.
 [Conditional ΛCDM contours](../fisher_reference/3x2pt/lcdm_accuracy_contours.json)
 
 **Redraw the figure** from its saved points, scores and contours.
@@ -1001,22 +1126,25 @@ python projects/roman_kl/tests/generate_frozen_reference.py --plot-nmodels examp
 
 #### Measured N-random-models results <a name="nmodels_results"></a>
 
-All 25 Fisher-focused draws pass the $`\Delta\chi^2<0.2`$ target.
-Of the 50 broad draws, 36 pass. The broad median is 0.12 and the maximum is
-4.9; the focused median is 0.026 and the maximum is 0.033. These distances
-measure the combined change in CAMB sampling, CosmoLike grids and integration.
+All 25 focused draws pass the $`\Delta\chi^2<0.2`$ target, and 36 of
+the 50 broad draws pass. The broad median is 0.12 and the maximum 4.9;
+the focused median is 0.026 and the maximum 0.033. These distances
+measure the combined change of the CAMB sampling, the CosmoLike grids
+and the integration.
 
 ![Combined numerical accuracy at 50 broad and 25 joint Fisher-focused cosmologies](figures/accuracy_nmodels75_example2_seed137.png)
 
-Read the [75 distances](figures/accuracy_nmodels75_example2_seed137.txt) and
-use the [one-setting diagnostic](#accuracy_checks) to investigate a broad draw.
+Read the [75 distances](figures/accuracy_nmodels75_example2_seed137.txt),
+and use the [single-setting diagnostic](#accuracy_checks) to inspect a
+broad draw.
 
 ### Baryonic feedback checks <a name="baryon_checks"></a>
 
 [Mechanism](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_baryons):
-the accuracy checks (BF) report the default-versus-pushed
-$\Delta\chi^2$ with each feedback method on; the drift tests (BD) pin
-each method's frozen prediction.
+the accuracy checks (BF) report the $`\Delta\chi^2`$ between the MCMC
+and refined settings with each feedback model turned on; the drift
+tests (BD) compare the prediction of each feedback model with its frozen
+value.
 
 **Step 1:** Compare the accuracy settings for each feedback model.
 
@@ -1032,17 +1160,18 @@ python -m pytest -s -v projects/roman_kl/tests/data_vector/test_matter_power.py 
   -k "TestBaryonDrift"
 ```
 
-An accuracy report measures the change under refinement. A drift failure
-compares the same feedback method with its own stored prediction.
+An accuracy report measures the change under refinement. A drift
+failure means that a feedback model gives a prediction different from
+its frozen value.
 
 ### The photo-z convention checks (`test_photoz_conventions.py`) <a name="photoz_conventions"></a>
 
 [Mechanism](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_photoz):
-change one convention for reading the source and lens redshift
-distributions and compare the prediction with the default using
-$`\Delta\chi^2`$. The cosmology and nuisance parameters stay fixed.
-Restoring the default must recover the original vector bit for bit in
-the same process.
+the test changes one convention for reading the source and lens
+redshift distributions and compares the prediction with the default
+using $`\Delta\chi^2`$. The cosmology and nuisance parameters stay
+fixed. Restoring the default must recover the original vector bit for
+bit in the same process.
 
 | Setting | Roman KL default | Alternative tested |
 | --- | --- | --- |
@@ -1050,10 +1179,10 @@ the same process.
 | `photoz_interpolation_type` | `0`, cubic spline | `2`, monotone Steffen |
 | `photoz_zmid_convention` | `0`, left bin edges (`Z_LOW`) | `1`, sample points (`Z_MID`) |
 
-The default reads the z column of the n(z) files as left bin edges, so
-each tabulated value sits at the center of its bin. The sample-point
-alternative places the value at the recorded redshift, half a bin
-width lower.
+By default, the code reads the z column of the n(z) files as left bin
+edges, so each tabulated value is placed at the center of its bin. The
+sample-point alternative places each value at the listed redshift, half
+a bin width lower.
 
 The check evaluates the frozen cosmic-shear fiducial under the default,
 each alternative and the default again.
@@ -1067,9 +1196,9 @@ each alternative and the default again.
 
 [Saved measured values](figures/photoz_conventions_example1.json)
 
-Either interpolant change is far below the survey's statistical
-precision; the half-bin z-column reading is the one convention that
-matters at this precision.
+Both interpolation changes are far below the statistical precision of
+the survey. The half-bin shift of the z-column reading is the only
+convention change that matters at this precision.
 
 Use the activated Cocoa directory and the thread settings in
 [Running the tests](#run_tests).
@@ -1089,17 +1218,21 @@ python projects/roman_kl/tests/data_vector/generate_photoz_convention_figure.py 
   --output-dir /tmp/roman_kl_photoz
 ```
 
-This builds four NLA cosmic-shear models at the same frozen fiducial:
-the default cubic spline with lower bin edges, the midpoint reading,
-linear interpolation and Steffen interpolation. Each panel compares
-one source-bin pair with the default prediction. The command writes
+The command builds four NLA cosmic-shear models at the same frozen
+fiducial: the default cubic spline with left bin edges, the sample-point
+(`Z_MID`) reading, linear interpolation and Steffen interpolation. Each
+panel compares one pair of source bins with the default prediction.
+
+The command writes
 `/tmp/roman_kl_photoz/photoz_zmid_dcl.png` and
 `/tmp/roman_kl_photoz/photoz_interp_dcl.png`. Without `--output-dir`, it
-regenerates the two PNGs beside the script in `tests/data_vector/`.
-The prediction vectors are temporary; generating the figures evaluates
-the models again.
+overwrites the two PNGs next to the script in `tests/data_vector/`.
+The prediction vectors are not saved, so each figure run evaluates the
+models again.
 
-The fractional change divides by the default band power. Near a zero crossing a large ratio can represent a small absolute difference.
+The fractional change divides by the default band power. Near a zero
+crossing of the band power, a large ratio can come from a small absolute
+difference.
 
 ![Roman KL shear band-power change when redshifts are assigned at the cell midpoint](photoz_zmid_dcl.png)
 
@@ -1113,29 +1246,32 @@ Run the synthetic histogram checks without CAMB:
 python -m pytest -s -v projects/roman_kl/tests/data_vector/test_nz_cache_roundtrip.py
 ```
 
-Each test name identifies the reader convention, reconstruction or
-interpolant under study. Changing a choice must update both the sampled
-curves and their bin means; restoring it must recover their original
-values bit for bit. The pass lines identify the restored convention or
-interpolant.
+Each test name gives the reading convention, reconstruction or
+interpolation under test. Changing a choice must update both the
+sampled curves and their bin means; restoring it must recover the
+original values bit for bit. Each pass line names the restored
+convention or interpolation.
 
 ### The non-Limber checks <a name="nonlimber_checks"></a>
 
 [Mechanism](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_nonlimber):
-keep the cosmology, nuisance parameters and CAMB spectra fixed. Change
-one projection and measure $`\Delta\chi^2`$ on the retained data rows
-using the full covariance. Only the selected probe may change, and
-restoring the default must recover the original prediction bit for bit.
+the test keeps the cosmology, nuisance parameters and CAMB spectra
+fixed, changes one projection and measures $`\Delta\chi^2`$ on the data
+rows kept by the mask, with the full covariance. Only the selected
+probe may change, and restoring the default must recover the original
+prediction bit for bit.
 
 The Limber approximation replaces the exact line-of-sight projection of
 the three-dimensional power spectrum with the power at the single
 wavenumber $`k=(\ell+1/2)/\chi`$, where $`\chi`$ is the comoving
-distance; it is accurate at high multipoles $`\ell`$ and for broad
-redshift kernels. For either switch, `1` uses Limber at every
-multipole, and `0` uses the non-Limber calculation below the cap
-`lmax_nonlimber`: there CosmoLike projects the linear power with
-spherical Bessel functions and adds the remaining nonlinear correction
-in Limber (the FKEM method).
+distance. It is accurate at high multipoles $`\ell`$ and for broad
+redshift kernels.
+
+For either switch, `1` uses Limber at every multipole. `0` uses the
+non-Limber calculation below the multipole cap `lmax_nonlimber`: there
+CosmoLike projects the linear power with spherical Bessel functions and
+adds the remaining nonlinear correction in Limber. This is the FKEM
+method.
 
 | Observable | Setting | Roman KL default |
 | --- | --- | --- |
@@ -1148,23 +1284,25 @@ in Limber (the FKEM method).
 | Radial grid boost | `nonlimber_accuracyboost` | `4 (3x2pt), 1 (shear)` |
 | Radial grid end (redshift) | `nonlimber_zmax` | `4.5` |
 
-Galaxy clustering uses the SVD projection: rank counts separable terms
-in $`\sqrt{P_g(k,z)}`$ per lens bin, and the clustering cap selects the
-multipoles where those terms are projected. All 20 measured band centers
-lie below 4000. Galaxy–shear keeps FKEM to cap 225 in every sampling and
-postprocessing comparison. At the frozen NLA fiducial, replacing the
-default projection with Limber at every multipole gives the following
-prediction distances, with one probe changed at a time.
+Galaxy clustering uses the low-rank SVD projection. The rank is the
+number of separable terms of $`\sqrt{P_g(k,z)}`$ per lens bin, and the
+clustering cap selects the multipoles where those terms are projected.
+All 20 measured band centers lie below 4000. Galaxy–shear keeps FKEM up
+to cap 225 in every sampling and postprocessing comparison.
 
-- Galaxy–shear gives $`\Delta\chi^2=0.103`$; the test requires this
-  value within 5%.
-- Galaxy clustering gives $`\Delta\chi^2=47.3`$; the test requires this
-  value within 5%.
+At the frozen NLA fiducial, replacing the default projection with
+Limber at every multipole, for one probe at a time, gives these
+prediction distances:
+
+- Galaxy–shear: $`\Delta\chi^2=0.103`$, which the test requires within
+  5%.
+- Galaxy clustering: $`\Delta\chi^2=47.3`$, which the test requires
+  within 5%.
 
 Switching clustering to FKEM with cap 225 gives $`\Delta\chi^2=0.43`$.
 [Saved fiducial comparison](figures/nonlimber_lowrank_fiducial.json)
-Each test verifies an exact return to SVD and unchanged shear and
-galaxy–shear blocks.
+Each test checks that switching back restores SVD exactly and that the
+shear and galaxy–shear blocks stay the same.
 
 Use the activated Cocoa directory and the thread settings in
 [Running the tests](#run_tests).
@@ -1176,21 +1314,22 @@ python -m pytest -s -v projects/roman_kl/tests/data_vector/test_nonlimber.py -k 
 ```
 
 **Why cover all clustering bands?** The cap comparison uses the same
-25 broad prior draws and 25 focused 35-parameter ΛCDM draws in each
-calculation. The focused forecast used FKEM cap 225, radial boost 4 and integration level 1
-with both early exits disabled. The 25 broad draws vary every sampled cosmological
-and nuisance coordinate. All ten quadratic galaxy biases are fixed
-to zero. The diamond is the fiducial, separate from both groups.
+25 broad prior draws and 25 focused 35-parameter ΛCDM draws in every
+calculation. The focused forecast used FKEM cap 225, radial boost 4 and
+integration level 1, with both early exits off. The 25 broad draws vary
+every sampled cosmological and nuisance parameter. All ten quadratic
+galaxy biases are fixed at zero. The diamond is the fiducial, separate
+from both groups.
 
 ![Clustering projection at six caps, fixed quadratic bias](figures/nonlimber_clustering_caps.png)
 
-The left panel compares FKEM with SVD rank 16 at the same cap.
-The middle and right panels compare each engine with its own cap-2000
-prediction. Against 2000, cap 600 gives maxima 0.025 and 0.022 on the
-focused draws for FKEM and SVD, respectively. Both pass 5/25 broad
-draws, with maxima 20 and 16. The cap-1500 broad counts are 22/25 and
-19/25. The galaxy–shear prediction is held fixed at cap 225. Three
-measured bands lie above 2000, so that cap is a finite comparator.
+The left panel compares FKEM with SVD rank 16 at the same cap. The
+middle and right panels compare each engine with its own prediction at
+cap 2000. Against cap 2000, cap 600 gives maxima of 0.025 (FKEM) and
+0.022 (SVD) at the focused draws. Both pass at 5/25 broad draws, with
+maxima of 20 and 16. At cap 1500, the broad counts are 22/25 and 19/25.
+The galaxy–shear prediction stays at cap 225. Three measured bands lie
+above multipole 2000, so that cap is a finite reference.
 
 
 **Step 1:** Reevaluate the archived coordinates with the six clustering caps.
@@ -1206,8 +1345,10 @@ python projects/roman_kl/tests/data_vector/nonlimber_settings_scan.py --redraw-e
 ```
 
 The [four-cap comparison](figures/nonlimber_engine_caps.png) changes the
-clustering and galaxy–shear caps together. Its [saved vectors and scores](figures/nonlimber_engine_caps.npz)
-contain both diagonal-block contributions and their signed covariance cross term.
+clustering and galaxy–shear caps together. Its
+[saved vectors and scores](figures/nonlimber_engine_caps.npz) contain
+the contributions of both diagonal blocks and their signed covariance
+cross term.
 
 **Step 3:** Reproduce that matched-cap comparison at the same archived points.
 
@@ -1218,12 +1359,13 @@ python projects/roman_kl/tests/data_vector/nonlimber_settings_scan.py --engine-c
 #### Clustering settings for sampling and reweighting <a name="nonlimber_kl_settings"></a>
 
 The [project summary](../../README.md#non-limber-galaxy-clustering)
-uses the conditional Fisher draws from the SVD reference. It compares
+uses the conditional Fisher draws of the SVD reference. It compares
 FKEM at caps 225 and 4000, and SVD rank 2 at radial boosts 4 and 8,
-with SVD rank 16 at boost 16. All four comparisons retain the entire
-survey vector, its covariance, and the same galaxy–shear cap of 225.
+with SVD rank 16 at boost 16. All four comparisons keep the whole
+survey vector, its covariance and the same galaxy–shear cap of 225.
 The FKEM cap-4000 diagnostic builds its clustering bands directly and
-joins them to the same point’s radial-4 galaxy–shear prediction at 225.
+joins them to the galaxy–shear prediction of the same point at cap 225
+and radial boost 4.
 
 | Clustering setting | Focused max Δχ² (pass) | Broad max Δχ² (pass) |
 | --- | ---: | ---: |
@@ -1232,18 +1374,19 @@ joins them to the same point’s radial-4 galaxy–shear prediction at 225.
 | SVD rank 2, cap 4000, boost 4 | 0.0054 (25/25) | 0.45 (24/25) |
 | SVD rank 2, cap 4000, boost 8 | 0.0030 (25/25) | 0.047 (25/25) |
 
-Parentheses count draws below 0.2. Both maxima are distances against SVD rank 16 at radial
-boost 16, using the full survey inverse covariance. The command requires both
-SVD rank-2 settings to pass all 25 focused draws. It reports broad draws and
-FKEM comparisons separately. Focused draws set the MCMC accuracy floor;
-broad draws guide the postprocessing check.
-On the same ten saved changing points after warm-up at four OpenMP threads
-and one BLAS thread,
-the cap-4000 complete evaluation was 0.069% slower and its CosmoLike
-component was 2.44% slower than cap 600, with the same rank-2 and
-galaxy–shear controls. The cap-4000 MCMC choice covers all
-measured clustering bands at negligible measured extra cost in this workload,
-providing robustness beyond the focused acceptance floor.
+Parentheses count the draws below 0.2. Both maxima are distances
+against SVD rank 16 at radial boost 16, with the full inverse covariance
+of the survey. The command requires both SVD rank-2 settings to pass at
+all 25 focused draws, and it reports the broad draws and the FKEM
+comparisons separately. The focused draws set the minimum accuracy for
+MCMC; the broad draws guide the postprocessing check.
+
+At the same ten saved points, after a warm-up, with four OpenMP threads
+and one BLAS thread, the complete evaluation at cap 4000 was 0.069%
+slower than at cap 600, and its CosmoLike part was 2.44% slower, with
+the same rank-2 and galaxy–shear settings. So the MCMC choice of cap
+4000 covers all measured clustering bands at a very small extra cost in
+this workload, with a margin beyond the focused minimum.
 [Saved cap timings](figures/nonlimber_bias/rank2_limit_timing_summary.json)
 
 **Step 1:** Evaluate the two FKEM caps and three SVD settings.
@@ -1259,11 +1402,12 @@ python projects/roman_kl/tests/data_vector/nonlimber_settings_scan.py --redraw-e
 ```
 
 **Clustering with quadratic bias.** The [separate bias study](figures/nonlimber_bias/)
-adds one free quadratic density bias in each of ten lens bins, each with a flat
-prior from −3 to 3. Both projection studies use ΛCDM. The 25 focused free-bias
-draws come from a 45-parameter FKEM Fisher forecast at cap 600 and nonzero
-quadratic bias. The 25 broad draws come from the priors. All 45 coordinates
-vary together. The 35-parameter comparison above fixes all quadratic biases to zero.
+adds one free quadratic density bias in each of the ten lens bins, each
+with a flat prior from −3 to 3. Both projection studies use ΛCDM. The
+25 focused draws with free bias come from a 45-parameter FKEM Fisher
+forecast at cap 600 with nonzero quadratic bias, and the 25 broad draws
+come from the priors. All 45 parameters vary together. The
+35-parameter comparison above fixes all quadratic biases at zero.
 
 At matched clustering cap 600, FKEM and rank-16 SVD agree within
 $`\Delta\chi^2<0.2`$ at all 25 focused points (maximum 0.044); eight
@@ -1273,24 +1417,27 @@ is 0.047 and the same eight broad draws pass.
 
 ![Roman KL FKEM versus SVD rank 16 with ten free quadratic biases at matched clustering cap 600](figures/nonlimber_bias/bias_comparison.png)
 
-At clustering cap 4000, galaxy–shear cap 225 and radial boost 4, FKEM and
-two-term SVD agree within $`\Delta\chi^2<0.2`$ at all 25 focused points
-(maximum 0.052). Only five broad draws pass; the median distance is 1.3 and
-the largest is $`1.2\times10^5`$. These distances measure disagreement
-between finite projection calculations on the same inputs. At the worst broad
-draw, both methods give a negative galaxy auto-spectrum in the highest band
-of lens bin 1. Agreement between projections alone cannot establish whether
-the bias model is physically valid there.
+At clustering cap 4000, galaxy–shear cap 225 and radial boost 4, FKEM
+and two-term SVD agree within $`\Delta\chi^2<0.2`$ at all 25 focused
+points (maximum 0.052). Only five broad draws pass; the median distance
+is 1.3 and the largest is $`1.2\times10^5`$. These distances measure
+the disagreement between two finite projection calculations on the same
+inputs. At the worst broad draw, both methods give a negative galaxy
+auto-spectrum in the highest band of lens bin 1. Agreement between the
+projections cannot show whether the bias model is physically valid
+there.
 
 ![Comparison of galaxy-clustering predictions across ten free quadratic biases](figures/nonlimber_bias/all_gg_engines.png)
 
-Within SVD at cap 4000 and rank 2, changing radial boost 4 to 16 gives a
-maximum distance of 0.0016 over the focused draws. Three broad draws exceed
-0.2 and the largest distance is 0.87. Starting at boost 8 puts all 50 below
-0.0029 relative to boost 16. Quadratic bias changes galaxy physics, rank sets
-the number of separable terms and radial boost controls integration resolution.
+For SVD at cap 4000 and rank 2, changing the radial boost from 4 to 16
+gives a maximum distance of 0.0016 over the focused draws. Three broad
+draws exceed 0.2, and the largest distance is 0.87. Starting from boost
+8 instead puts all 50 below 0.0029 relative to boost 16. The three
+settings do different things: quadratic bias changes the galaxy
+physics, the rank sets the number of separable terms, and the radial
+boost sets the resolution of the integration.
 
-**Step 1:** Copy the measured point bank and Fisher contours into a fresh
+**Step 1:** Copy the measured points and the Fisher contours into a new
 working directory.
 
 ```bash
@@ -1319,16 +1466,16 @@ python projects/roman_kl/tests/data_vector/test_nonlimber.py --bias-study redraw
 #### Reweighting a Roman KL joint chain <a name="nonlimber_kl_reweighting"></a>
 
 The joint chain uses two SVD terms per lens bin for galaxy clustering,
-a clustering cap of 4000, a galaxy–shear cap of 225, and radial boost 4.
-To check the sensitivity of the inference to radial integration, evaluate
-the same parameter samples with radial boost 8. Retain the same clustering
-rank, multipole caps, integration level 1, priors, survey inputs and scale cuts.
-The comparison evaluates both clustering and galaxy–shear on the finer
-radial grid.
+a clustering cap of 4000, a galaxy–shear cap of 225 and radial boost 4.
+To check how the inference depends on the radial integration, evaluate
+the same parameter samples with radial boost 8. Keep the same
+clustering rank, multipole caps, integration level 1, priors, survey
+inputs and scale cuts. The comparison evaluates both clustering and
+galaxy–shear on the finer radial grid.
 
-The case 2 and case 3 postprocessing files also replace the EMUL2 matter
-power predictions with CAMB. From the Cocoa directory, run the file
-matching the saved chain.
+The postprocessing files of case 2 and case 3 also replace the EMUL2
+matter power with CAMB. From the Cocoa directory, run the file that
+matches the saved chain.
 
 **Case 2:** Reweight the joint ΛCDM chain.
 
@@ -1342,14 +1489,16 @@ cobaya-run ./projects/roman_kl/post/EXAMPLE_POST2.yaml
 cobaya-run ./projects/roman_kl/post/EXAMPLE_POST3.yaml
 ```
 
-Each file reads the chain named by `output` and writes the reweighted chain
-under `post.suffix`. Its log weights include both the theory switch and the
-change in radial sampling. Compare the effective sample size and parameter
-constraints before and after reweighting.
+Each file reads the chain named by `output` and writes the reweighted
+chain under `post.suffix`. Its log weights include both the change of
+theory code and the change of radial sampling. Compare the effective
+sample size and the parameter constraints before and after
+reweighting.
 
-For a case 2 chain sampled with CAMB, isolate the radial change using the
-following file, `post_radial.yaml`, in the Cocoa directory. With the same
-prior, Cobaya adds the new minus the old log likelihood to each log weight.
+For a case 2 chain sampled with CAMB, isolate the radial change with
+the following file, `post_radial.yaml`, in the Cocoa directory. With the
+same prior, Cobaya adds the new minus the old log-likelihood to each log
+weight.
 
 ```yaml
 output: ./projects/roman_kl/chains/EXAMPLE_MCMC2
@@ -1375,26 +1524,29 @@ cobaya-run post_radial.yaml
 [Mechanism](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_cache_ladder):
 CosmoLike keeps the tables computed for each group of parameters (a
 "sector") and rebuilds a table only when its group changes. The test
-walks a ladder of sectors in one process: three steps each of
-cosmology, intrinsic alignment, source photo-z shifts, lens photo-z
-shifts and shear calibration. Each step must change the prediction.
+walks a "sector ladder" in one process: a sequence of parameter changes
+with three steps in each sector (cosmology, intrinsic alignment, source
+photo-z shifts, lens photo-z shifts and shear calibration). Each step
+must change the prediction.
 
 A second model walks the ladder in reverse order and must reach the
-same final vector bit for bit. Returning to the final point after a
-step that moves every sector at once must reproduce the stored vector
-and $`\chi^2`$. Each shear-calibration step must rescale the
-prediction by the analytic factor $`(1+m_i)(1+m_j)`$ to a relative
-error of $`10^{-12}`$, where $`m_i`$ and $`m_j`$ are the multiplicative
-shear calibrations of source bins $`i`$ and $`j`$. An identical update
-must preserve the vector bit for bit.
+same final vector bit for bit. After a step that changes every sector
+at once, a return to the final point must reproduce the stored vector
+and $`\chi^2`$.
 
-| 3x2pt model | Configuration |
+Each shear-calibration step must rescale the prediction by the factor
+$`(1+m_i)(1+m_j)`$, with a relative error of at most $`10^{-12}`$.
+Here $`m_i`$ and $`m_j`$ are the multiplicative shear calibrations of
+source bins $`i`$ and $`j`$. Setting the parameters to the values they
+already have must keep the vector the same bit for bit.
+
+| 3×2pt model | Configuration |
 | --- | --- |
 | NLA | frozen `example2` (`EXAMPLE_EVALUATE2.yaml`) |
 | TATT | frozen `example2` with the TATT point |
 
-The TATT ladder starts from nonzero tidal amplitudes, so its steps
-exercise the FAST-PT tables that NLA never uses.
+The TATT ladder starts from nonzero tidal amplitudes, so its steps also
+test the FAST-PT tables, which NLA does not use.
 
 Use the activated Cocoa directory and the thread settings in
 [Running the tests](#run_tests).
@@ -1416,18 +1568,19 @@ python -m pytest -s -v \
 ### Setting sequences <a name="setting_sequences"></a>
 
 [Mechanism](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_sequences):
-change settings in an initialized likelihood, as a notebook does
-between evaluations, and compare the prediction bit for bit with a
-fresh process that saw only the final settings. When a change would
-invalidate the loaded data layout, the test instead checks the native
-refusal that names the required reinitialization.
+the test changes settings in an initialized likelihood, as a notebook
+does between evaluations, and compares the prediction bit for bit with
+a new process that saw only the final settings. Some changes would
+break the loaded data layout. For those, the test checks that the
+native code refuses the change with a message that names the required
+reinitialization.
 
 The sequences start from the cosmic-shear example (ten source bins)
-and the 3x2pt example (ten lens bins), in NLA and TATT. They change
-the redshift bin counts, intrinsic alignment, galaxy bias, the linear
-or nonlinear power selection and the `antilles-2` baryonic-feedback
-scenario. They also rebuild the 2x2pt model and check that a second
-model begins from its own settings in the same process.
+and the 3×2pt example (ten lens bins), with NLA and with TATT. They
+change the number of redshift bins, the intrinsic alignment, the galaxy
+bias, the choice of linear or nonlinear power and the `antilles-2`
+baryonic-feedback scenario. They also rebuild the 2×2pt model and check
+that a second model in the same process starts from its own settings.
 
 Use the activated Cocoa directory and the thread settings in
 [Running the tests](#run_tests).
@@ -1439,40 +1592,47 @@ python -m pytest -s -v projects/roman_kl/tests/data_vector/test_cache_consistenc
   -k "TestSettingSequences"
 ```
 
-Read each `change` line for the operation and its arguments. For a
-supported update, the number of entries and `in-process == fresh` compare
-the current vector with an independent process at that setting. A
-rejected change passes only when the child exits with an error and the
-test finds the required diagnostic. The summary prints that message.
+Each `change` line gives the operation and its arguments. For a
+supported change, the line with the number of entries and
+`in-process == fresh` compares the vector with that of a separate
+process at the same setting. A rejected change passes only when the
+child process exits with an error and prints the required message; the
+summary prints that message.
 
 
-To list the exact selectable node IDs without evaluating a model:
+To list the exact pytest node IDs that can be selected, without evaluating a model:
 
 ```bash
 python -m pytest --collect-only -q -o addopts='' \
   projects/roman_kl/tests/data_vector/test_cache_consistency.py
 ```
 
-The empty `addopts` clears this project's verbose default for discovery.
-Copy a printed `file::class::method` after `pytest -s -v`, using the
-project path shown above.
+The empty `addopts` turns off the default verbose options of the
+project for this listing. To run one test, copy a printed
+`file::class::method` after `pytest -s -v`, with the project path shown
+above.
 
 ### The non-Limber early-exit tolerance checks <a name="nonlimber_tolerance"></a>
 
-Fourier band powers evaluate fixed band centers and do not use the real-space
-adaptive multipole-block early exit. Changing only the configured clustering
-and galaxy–shear tolerances (0.002 and 0.01) must leave their predictions
-bitwise unchanged; this checks the implementation state. Accuracy of the
-chosen finite non-Limber cap is assessed by full-covariance $\Delta\chi^2$
-on Fisher-focused points; runtime choices use saved paired timings in the
-[cap comparison](#nonlimber_checks).
-Broad-prior tails guide postprocessing. The derivative tests disable both
-exits. The separate Limber-switch checks in that section score a different
-change to the projection.
+Fourier band powers are evaluated at fixed band centers and do not use
+the early exit of the real-space projects. That exit compares the
+non-Limber result with Limber after each block of multipoles and
+switches to Limber once they agree within a tolerance. Changing only
+the configured clustering and galaxy–shear tolerances (0.002 and 0.01)
+must leave the predictions the same bit for bit; this checks the state
+of the code.
 
-The rank-2 cap-4000 MCMC setting passes all 25 focused points against the
-raised comparison (maximum 0.0054), and its complete-evaluation time is
-0.069% above cap 600 on the saved timed workload.
+The accuracy of the chosen non-Limber cap is measured by the
+full-covariance $`\Delta\chi^2`$ at the focused points; runtime choices
+use the saved paired timings of the [cap comparison](#nonlimber_checks).
+The broad-prior tails guide postprocessing. The derivative tests turn
+both exits off. The separate Limber-switch checks in that section score
+a different change of the projection.
+
+The MCMC setting, rank 2 with cap 4000, passes at all 25 focused
+points against the refined comparison (maximum 0.0054). On the saved
+timed workload, its complete evaluation takes 0.069% longer than at
+cap 600.
 [Saved timing record](figures/nonlimber_bias/rank2_limit_timing_summary.json)
 
 **Step 1:** Run the independent tolerance, stencil and return-to-baseline checks.
@@ -1481,32 +1641,39 @@ raised comparison (maximum 0.0054), and its complete-evaluation time is
 python -m pytest -s -v projects/roman_kl/tests/data_vector/test_nonlimber.py::TestNonLimberTolerance
 ```
 
-The [CPL evaluation](../../EXAMPLE_EVALUATE3.yaml) varies physical $`w_0`$, $`w_a`$
-and the last lens-bin bias separately. At caps 150 and 200 the FKEM
-fourth-difference statistic was $`5.1\times10^{-2}`$ for $`w_0`$ and
-$`1.6\times10^{-2}`$ for $`w_a`$. Both exceed the absolute $`6.0\times10^{-3}`$
-bound, so the FKEM handoff regression fails. The statistic includes physical
-curvature and numerical variation. This check explicitly selects the two FKEM
-caps. The joint MCMC examples use SVD rank 2 and cap 4000 for clustering.
-Rank-5 SVD passed its comparison to FKEM at 150 and 200, and the test restored
-the MCMC configuration bit for bit.
+The [CPL evaluation](../../EXAMPLE_EVALUATE3.yaml) varies the physical
+$`w_0`$, $`w_a`$ and the bias of the last lens bin separately. At caps
+150 and 200, the FKEM fourth-difference statistic (the fourth difference
+of the five predictions of a five-point finite-difference derivative)
+was $`5.1\times10^{-2}`$ for $`w_0`$ and $`1.6\times10^{-2}`$ for
+$`w_a`$. Both exceed the absolute bound $`6.0\times10^{-3}`$, so the
+FKEM test of the switch between caps fails. The statistic contains
+physical curvature as well as numerical noise.
+
+This check selects the two FKEM caps on purpose; the joint MCMC
+examples use SVD rank 2 and cap 4000 for clustering. Rank-5 SVD passed
+its comparison with FKEM at caps 150 and 200, and the test restored the
+MCMC configuration bit for bit.
 
 ## Hybrid-emulator accuracy test <a name="hybrid-emulator-accuracy-test"></a>
 
 **Mechanism.** [The driver](../compare_emulator_camb.py) compares a pure
-EMUL2 prediction with a separate CAMB prediction at 25 broad and 25
-focused joint cosmology–nuisance points per probe. Both use the same
-$H_0$, HMCode2020 prescription, mask and survey precision. EMUL2 supplies
-its own distances, matter power, sound horizon and $\sigma_8$. Differences can arise from the emulated
-physics, wavenumber coverage and extrapolation.
+EMUL2 prediction with a CAMB prediction at 25 broad and 25 focused
+points per probe; each point sets the cosmology and the nuisance
+parameters together. Both predictions use the same $`H_0`$, HMCode2020
+prescription, mask and survey precision. EMUL2 computes its own
+distances, matter power, sound horizon and $`\sigma_8`$. Differences
+come from the emulated physics, the wavenumber range and the
+extrapolation beyond it.
 
 <!-- hybrid-emulator figure -->
 
 ### Analysis and emulator bounds <a name="emulator_training_range"></a>
 
-Each comparison intersects the sampled priors with the analysis limits
-below and the emulator support cuts. Archived points and plots retain the
-ranges recorded when they were generated.
+Each comparison keeps only points that satisfy the sampled priors, the
+analysis limits below and the emulator support cuts (the parameter
+range in which the emulators were trained). Saved points and plots
+keep the ranges recorded when they were made.
 
 | Parameter | Range |
 | --- | --- |
@@ -1518,33 +1685,38 @@ ranges recorded when they were generated.
 | Early-time dark-energy equation of state | w₀ + wₐ < −0.4 |
 | Physical baryon density | Ωb (H₀ / 100)² < 0.035 |
 
-The EMUL2 comparisons also apply the background emulator's support limits
-$`w_0\geq-1.35,\; w_0+w_a\leq-0.7`$ and the matter-power comparison's
-CAMB $`\sigma_8`$ window $`[0.6,1.0]`$. The native forecast uses the
-analysis priors. The emulator-specific focused table preserves the rows
-that meet the extra support cuts and records the weighted replacements.
+The EMUL2 comparisons also apply the support limits of the background
+emulator, $`w_0\geq-1.35,\; w_0+w_a\leq-0.7`$, and the CAMB
+$`\sigma_8`$ window $`[0.6,1.0]`$ of the matter-power comparison. The
+native forecast uses the analysis priors. The focused table of the
+emulator comparison keeps the rows that pass the extra support cuts and
+records the rows that replace the others, drawn from the same weighted
+samples.
 [EMUL2 configuration](../../EXAMPLE_EMUL2_EVALUATE3.yaml)
 
 ### Saved comparison figures <a name="emulator_figures"></a>
 
-Open symbols show broad draws and filled symbols show focused draws.
-Solid and dashed curves show the 68% and 95% nuisance-marginalized Fisher
-regions. Both benchmarks use one massive neutrino with total mass 0.06 eV,
-the MCMC CAMB settings (1.05/10/10) and unit local factors. The 3×2pt
-benchmark uses integration level 1 and SVD rank 2 with a clustering cap
-of 4,000 and a galaxy–shear cap of 225. All 100 coordinate-matched pairs
-were finite and inside the support cuts. Each row contains 25 draws.
+In the figures, open symbols show broad draws and filled symbols show
+focused draws. Solid and dashed curves show the 68% and 95% Fisher
+regions, with the nuisance parameters marginalized.
 
-| Probe and draws | Median Δχ² | Maximum Δχ² | Δχ² < 0.2 | Δχ² < 1 |
+Both benchmarks use one massive neutrino with total mass 0.06 eV, the
+MCMC CAMB settings (1.05/10/10) and unit local multipliers. The 3×2pt
+benchmark uses integration level 1 and SVD rank 2, with a clustering
+cap of 4,000 and a galaxy–shear cap of 225. All 100 pairs of
+predictions at matched coordinates were finite and inside the support
+cuts. Each table row contains 25 draws.
+
+| Probe and draws | Median Δχ² | Maximum Δχ² | Draws with Δχ² < 0.2 | Draws with Δχ² < 1 |
 | --- | ---: | ---: | ---: | ---: |
 | Shear, broad | 0.39 | 12 | 5 | 16 |
 | Shear, focused | 0.21 | 1.4 | 12 | 23 |
 | 3×2pt, broad | 31 | 1.0 × 10³ | 0 | 0 |
 | 3×2pt, focused | 1.2 | 5.4 | 0 | 12 |
 
-With these settings, EMUL2 misses
-the 3×2pt target even inside the sampled forecast region. Reweight
-EMUL2 chains with CAMB before reporting constraints.
+With these settings, EMUL2 misses the 3×2pt target even inside the
+sampled forecast region. Reweight EMUL2 chains with CAMB before
+reporting constraints.
 
 **Cosmic shear**
 
@@ -1558,38 +1730,42 @@ EMUL2 chains with CAMB before reporting constraints.
 
 ### Benchmarks and the physics guard <a name="emulator_benchmarks"></a>
 
-E5, the pytest wrapper of this comparison in `test_emul2.py`, reads the
-saved `benchmark.yaml` for [cosmic shear](../fisher_reference/)
-or [full 3×2pt](../fisher_reference/3x2pt/).
-The benchmark fixes the likelihood, data selection, sampled parameters,
-fiducial and normal numerical controls.
+E5 is the pytest version of this comparison, in `test_emul2.py`. It
+reads the saved `benchmark.yaml` for [cosmic shear](../fisher_reference/)
+or [full 3×2pt](../fisher_reference/3x2pt/). The benchmark fixes the
+likelihood, the data selection, the sampled parameters, the fiducial
+and the MCMC numerical settings.
 
-**Physics guard.** Each benchmark carries the CAMB block of its example:
-plain `mead2020` with `nnu: 3.046` and `standard_neutrino_neff: 3.046`.
-Before any model is built, E5, the [FoM screen](#fom-convergence) and the
+**Physics guard.** Each benchmark contains the CAMB block of its
+example: plain `mead2020` with `nnu: 3.046` and
+`standard_neutrino_neff: 3.046`. Before building any model, E5, the
+[FoM screen](#fom-convergence) and the
 [regeneration](#fisher_reference_regeneration) refuse a benchmark whose
-CAMB block differs. E5 also refuses a saved reference, or a focused
-table taken from one, whose recorded physics differs or is missing. The
-error names the file, each difference and the regeneration command.
+CAMB block is different. E5 also refuses a saved reference, or a
+focused table taken from one, if its recorded physics is different or
+missing. The error message names the file, each difference and the
+regeneration command.
 
-Each CPL probe has 25 broad-prior and
-25 focused draws. All 27 shear or 37 joint cosmology and nuisance coordinates vary
-together. The joint emulator comparison requires draws inside its training
-support. The [25 joint focused draws](../fisher_reference/3x2pt/focused_25_emulator.txt)
-retain 24 rows of the joint native bank and use the next eligible weighted
-Fisher draw for the remaining row. Both routes receive identical coordinates.
+Each CPL probe has 25 broad-prior and 25 focused draws. All 27 shear
+or 37 joint cosmology and nuisance parameters vary together. The joint
+emulator comparison needs draws inside the training range of the
+emulators. The [25 joint focused draws](../fisher_reference/3x2pt/focused_25_emulator.txt)
+keep 24 rows of the joint native point set and use the next weighted
+Fisher draw inside the range for the remaining row. Both predictions
+receive the same coordinates.
 [Draw selection](../fisher_reference/3x2pt/focused_25_emulator_provenance.json)
 records the excluded row and the model limit.
 
 ### Running the comparison <a name="emulator_running"></a>
 
-Run from activated Cocoa. The installed emulator weights are the default.
-To select another candidate, set `EMULATOR_CODE_DIR` and `EMULATOR_DATA_DIR`.
-The model checkout must contain
-`emulmps/w0wa_mead2020/emulator_mead2020.keras` and its `metadata.joblib`.
+Use Bash in the main `Cocoa/` directory with Cocoa activated. By
+default, the comparison uses the installed emulator weights. To test
+other weights, set `EMULATOR_CODE_DIR` and `EMULATOR_DATA_DIR`; that
+checkout must contain `emulmps/w0wa_mead2020/emulator_mead2020.keras`
+and its `metadata.joblib`.
 
 Use the four OpenMP threads and single BLAS thread from
-[Running the tests](#run_tests). Choose one route:
+[Running the tests](#run_tests). Choose one of these commands:
 
 - Pytest
 
@@ -1613,16 +1789,19 @@ Use the four OpenMP threads and single BLAS thread from
       mpirun -n 2 --bind-to none python -m mpi4py \
         projects/roman_kl/tests/compare_emulator_camb.py --mpi --advisory
 
-For full 3×2pt, add `--probe 3x2pt`. In the serial command also change
-the output directory from `emulator_check/shear` to `emulator_check/3x2pt`.
-Omit `--advisory` to enforce the standalone threshold of $`\Delta\chi^2 < 0.2`$.
-Use `--limit` to set another threshold. A custom draw uses `--models`
-and `--seed`.
+- `--probe 3x2pt`: run the full 3×2pt comparison; in the serial
+  command, also change the output directory from `emulator_check/shear`
+  to `emulator_check/3x2pt`.
+- `--advisory`: remove it to enforce the threshold $`\Delta\chi^2 < 0.2`$.
+- `--limit`: set another threshold.
+- `--models` and `--seed`: draw a custom set of points.
 
-The shared plot uses saved 68% and 95% bounded Fisher contours with
-nuisance parameters marginalized. The reference records the matrix, priors,
-fiducial and data selection. Use `--fisher-reference` to select a saved
-reference directory or `--no-fisher` to show only the comparison points.
+The plot shows the saved 68% and 95% bounded Fisher contours, with the
+nuisance parameters marginalized. The saved reference records the
+Fisher matrix, priors, fiducial and data selection.
+
+- `--fisher-reference`: select another saved reference directory.
+- `--no-fisher`: show only the comparison points.
 
 ### Plot a saved comparison <a name="emulator_plot"></a>
 
@@ -1634,10 +1813,10 @@ python projects/roman_kl/tests/compare_emulator_camb.py --plot-only projects/rom
 
 ### Regenerating the saved reference <a name="fisher_reference_regeneration"></a>
 
-`check_fom_convergence.py --save-fisher-contours` prepares a contour
-calibration for one benchmark. It runs the [quick FoM screen](#fom-convergence)
-and draws bounded samples. The native comparison points and the
-emulator-specific supported rows are recorded separately.
+`check_fom_convergence.py --save-fisher-contours` prepares the contour
+calibration of one benchmark. It runs the [quick FoM screen](#fom-convergence)
+and draws bounded Fisher samples. The points of the native comparison
+and the rows of the emulator comparison are recorded separately.
 
 Use the activated `Cocoa/` directory and the thread settings of
 [FoM convergence](#fom-convergence). The commands below use the macOS
@@ -1662,15 +1841,18 @@ launcher; on Linux, use the `mpirun` options of that section.
 The run writes the candidate to `reference/` inside the output folder;
 `tests/fisher_reference/` is not changed.
 
-**Step 2:** Review the candidate calibration against the probe's physics,
-selection and priors before installing its contour files. Preserve the saved
-joint comparison points and their provenance separately.
+**Step 2:** Before installing the contour files, check the candidate
+calibration against the physics, data selection and priors of the
+probe. Keep the saved joint comparison points and their provenance
+records as they are.
 
 ## FoM convergence <a name="fom-convergence"></a>
 
 **Result: which setting Fisher forecasts use.** Every Fisher forecast
-of this project uses the setting in bold in the
-[ladder below](#fom_ladder_results):
+of this project uses the row in bold of the
+[ladder below](#fom_ladder_results). The ladder is a sequence of
+increasingly accurate settings, one per table row, starting from the
+MCMC settings. The bold row gives:
 
 | Control | Examples (MCMC) | Fisher |
 | --- | ---: | ---: |
@@ -1682,43 +1864,45 @@ of this project uses the setting in bold in the
 | Non-Limber early exit (`nonlimber_tolerance_gg`, `_gs`) | 0.002, 0.01 | off (0, 0) |
 
 **How it differs from the examples.** The Fisher setting raises the
-CosmoLike controls and CAMB together (CAMB `AccuracyBoost` 1.05 → 2 and
-`k_per_logint` 10 → 50), and it turns the non-Limber early exit off for
-every derivative, because a switch multipole that moves with the
-parameters puts steps into the finite-difference derivatives
+CosmoLike and CAMB settings together (CAMB `AccuracyBoost` 1.05 → 2 and
+`k_per_logint` 10 → 50). It also turns the non-Limber early exit off
+for every derivative: a switch multipole that moves with the parameters
+puts steps into the finite-difference derivatives
 ([non-Limber early-exit checks](#nonlimber_tolerance)).
 
-The full Fisher baseline starts from the MCMC settings for CosmoLike and CAMB.
-Every derivative disables both early exits. Galaxy–shear uses FKEM to cap 225;
-galaxy clustering uses SVD rank 2 to cap 4000. All local integration multipliers stay at 1.
-The radial boost stays at 1 for shear and 4 for 3×2pt.
+The first row of the ladder, the full Fisher baseline, uses the MCMC
+settings for CosmoLike and CAMB. Every derivative turns both early
+exits off. Galaxy–shear uses FKEM up to cap 225, and galaxy clustering
+uses SVD rank 2 up to cap 4000. All local integration multipliers stay
+at 1. The radial boost stays at 1 for shear and 4 for 3×2pt.
 [FoM driver](../check_fom_convergence.py) · [Non-Limber checks](#nonlimber_tolerance)
 
-### Reading the FoM changes along the ladder <a name="fom_ladder_results"></a>
+### FoM changes along the ladder <a name="fom_ladder_results"></a>
 
-Each probe checks three parameter pairs individually at a 1% tolerance.
-The pairs are $`(w_0,w_a)`$ and $`(A_s,\Omega_{\rm m})`$ with dark energy free, and
-$`(A_s,\Omega_{\rm m})`$ with dark energy fixed to ΛCDM. The fixed case
-removes the dark-energy rows and columns before Fisher inversion.
+Each probe checks three parameter pairs separately, with a 1%
+tolerance: $`(w_0,w_a)`$ and $`(A_s,\Omega_{\rm m})`$ with dark energy
+free, and $`(A_s,\Omega_{\rm m})`$ with dark energy fixed to ΛCDM. The
+ΛCDM case removes the dark-energy rows and columns before inverting the
+Fisher matrix.
 
 The CAMB column gives `AccuracyBoost` / `k_per_logint`. The last two
-columns give the largest absolute estimated FoM change from the
-preceding row across the three parameter pairs.
+columns give the largest absolute estimated FoM change relative to the
+previous row, over the three parameter pairs.
 
-Integration levels are listed as shear / 3×2pt. The local radial
-multiplier stays at 1 for shear and 4 for 3×2pt. The joint stages retain
+The integration levels are listed as shear / 3×2pt. The local radial
+multiplier stays at 1 for shear and 4 for 3×2pt. The joint rows keep
 SVD rank 2 and cap 4000 for clustering, FKEM cap 225 for galaxy–shear,
 and zero for both early-exit tolerances.
 
-| Native global boost | Integration level | CAMB | Shear | 3×2pt |
+| Native global boost | Integration level | CAMB | Shear, largest FoM change | 3×2pt, largest FoM change |
 |---:|---:|---:|---:|---:|
 | 1 | 0 / 1 | 1.05 / 10 | — | — |
 | **2** | **1 / 2** | **2 / 50** | **1.2%** | **2.8%** |
 | 3 | 2 / 3 | 3 / 75 | 0.011% | 0.095% |
 | 4 | 3 / 4 | 4 / 100 | 0.0025% | 0.0077% |
 
-The bold row gives the selected derivative settings. Each of the next two
-refinements changes every estimated figure of merit by less than 1%. [Shear estimates
+The bold row gives the selected derivative settings. Each of the next
+two rows changes every estimated FoM by less than 1%. [Shear estimates
 and settings](../fisher_reference/fom_accuracy.tsv) · [3×2pt estimates and
 settings](../fisher_reference/3x2pt/fom_accuracy.tsv).
 
@@ -1740,26 +1924,29 @@ run reports three targets from the same Fisher matrix:
 
 The sampled pair $`(w_0, w_0+w_a)`$ has the same ellipse area as
 $`(w_0, w_a)`$. The ΛCDM target fixes the dark-energy pair at the
-fiducial, so it needs a fiducial at $`w_0=-1`$, $`w_a=0`$: the standard
-forecast runs at the Evaluate fiducial and removes the dark-energy rows
-and columns before inverting the Fisher matrix. Gaussian prior curvature
-enters the Fisher matrix, and prior bounds limit the stencil positions.
+fiducial, so it needs a fiducial with $`w_0=-1`$, $`w_a=0`$. The
+standard forecast runs at the Evaluate fiducial and removes the
+dark-energy rows and columns before inverting the Fisher matrix.
 
-**Mechanism.** The test computes every derivative at the default
-settings. To estimate numerical noise it takes fourth differences of the
-five predictions used for each derivative. By default, the step is 2.5%
-of a nonzero fiducial magnitude or one tenth of the proposal width at
-zero. All steps fit inside the priors.
+Gaussian priors add their curvature to the Fisher matrix, and prior
+bounds limit where the stencil points can go.
 
-### Why one full Fisher calculation is enough for this estimate <a name="fom_noise_model"></a>
+**Mechanism.** The test computes every derivative at the baseline
+settings, with a five-point stencil. To estimate the numerical noise, it
+takes the fourth difference of the five predictions of each derivative.
+By default, the step is 2.5% of the fiducial value when that value is
+nonzero, and one tenth of the proposal width when it is zero. All steps
+fit inside the priors.
+
+### Why one full Fisher calculation is enough <a name="fom_noise_model"></a>
 
 Numerical noise in a data-vector derivative can look like extra
-information and artificially tighten a forecast. Let $`D`$ contain the derivatives of the
+information and make a forecast too tight. Let $`D`$ contain the derivatives of the
 predicted data vector with respect to all cosmological and nuisance
 parameters. With data covariance $`C`$ and Gaussian-prior precision $`P`$,
-the default calculation gives $`F_0=D^{\mathrm{T}}C^{-1}D+P`$,
+the baseline calculation gives $`F_0=D^{\mathrm{T}}C^{-1}D+P`$,
 $`S=F_0^{-1}`$ and $`\mathrm{FoM}=[\det S_{ww}]^{-1/2}`$. Here $`w`$
-denotes the dark-energy pair; taking its 2×2 block from the **full
+denotes the dark-energy pair. Taking its 2×2 block from the **full
 inverse** $`S`$ includes the marginalization over the other parameters.
 
 The noise model assigns an average diagonal Fisher contribution
@@ -1768,13 +1955,16 @@ $`e_j`$ is the derivative error. To first order the FoM then changes by
 $`\delta\ln\mathrm{FoM}\simeq\frac{1}{2}\sum_j R_j^2\,a_j\,\sigma_j^2`$,
 with $`\sigma_j^2=S_{jj}`$ the marginalized variance of parameter $`j`$ and
 $`R_j^2=S_{j,w}S_{ww}^{-1}S_{w,j}/\sigma_j^2`$ the fraction of that variance
-shared with the dark-energy pair. Noise therefore matters most in the
-derivatives with large weights $`R_j^2\sigma_j^2`$; the test refines only
-those selected derivatives at each higher setting.
+shared with the dark-energy pair.
 
-The estimate treats derivative errors as centered and uncorrelated. At
-each setting $`q`$, add the inverse-covariance-weighted noise estimates
-from the same selected columns to the diagonal of the full baseline:
+Noise therefore matters most in the derivatives with large weights
+$`R_j^2\sigma_j^2`$, and the test refines only those selected
+derivatives at each higher setting.
+
+The estimate assumes that the derivative errors have zero mean and are
+uncorrelated. At each setting $`q`$, it adds the noise estimates of the
+selected columns, weighted by the inverse covariance, to the diagonal
+of the full baseline Fisher matrix:
 
 ```math
 F_q \simeq F_0 + \mathrm{diag}(a_q), \qquad S_q = F_q^{-1}.
@@ -1782,22 +1972,24 @@ F_q \simeq F_0 + \mathrm{diag}(a_q), \qquad S_q = F_q^{-1}.
 
 The reported ratio evaluates
 $`\mathrm{FoM}[F_0+\mathrm{diag}(a_q)]/\mathrm{FoM}[F_0+\mathrm{diag}(a_0)]`$
-directly. Here the numerator uses the noise estimates at the refined
-settings and the denominator uses the same columns at baseline derivative settings.
-Only the baseline needs all derivatives. A small ratio change
-estimates convergence within this noise model; it does not constrain
-smooth shifts or errors in columns left unmeasured.
+directly. The numerator uses the noise estimates at the refined
+settings; the denominator uses the same columns at the baseline
+settings. Only the baseline needs all derivatives. A small change of
+the ratio shows convergence within this noise model; it does not
+constrain smooth shifts or errors in the columns that were not
+refined.
 
 ### Quick screen <a name="fom_quick_screen"></a>
 
-Run the default short global ladder for both probes. The radial boost
-stays fixed and all three targets use the same full baseline Fisher
-matrix. The shear-only calculation can use exact multiplicative-calibration columns.
-The joint calculation also varies the galaxy biases and uses its own Fisher matrix.
+The quick screen runs the default short global ladder for both probes.
+The radial boost stays fixed, and the three targets use the same full
+baseline Fisher matrix. The cosmic-shear calculation can use exact
+columns for the multiplicative shear calibration. The joint calculation
+also varies the galaxy biases and uses its own Fisher matrix.
 
 ### Running the FoM checks <a name="fom_running"></a>
 
-Run from the main `Cocoa/` directory with the Cocoa environment activated.
+Use Bash in the main `Cocoa/` directory with Cocoa activated.
 
 **Step 1:** Set four OpenMP threads and one BLAS thread per rank.
 
@@ -1849,12 +2041,14 @@ Run from the main `Cocoa/` directory with the Cocoa environment activated.
         --probe 3x2pt \
         --output projects/roman_kl/chains/fom_ladder/3x2pt
 
-Each run writes its derivative controls, selected columns and estimates
-to `fisher/fom_accuracy.tsv` and the accompanying settings files.
+Each run writes its derivative settings, selected columns and
+estimates to `fisher/fom_accuracy.tsv` and to the settings files next
+to it.
 
-The [forecast notebook](../../EXAMPLE_EVALUATE1.ipynb) evaluates the 27-parameter
-cosmic-shear case. Its dark-energy columns use physical $`w_0,w_a`$. The 3×2pt command runs the 37-parameter joint forecast, whose sampled dark-energy coordinates
-are $`w_0,w_0+w_a`$.
+The [forecast notebook](../../EXAMPLE_EVALUATE1.ipynb) evaluates the
+27-parameter cosmic-shear case, with dark-energy columns in the
+physical $`w_0,w_a`$. The 3×2pt command runs the 37-parameter joint
+forecast, whose sampled dark-energy coordinates are $`w_0,w_0+w_a`$.
 
 ## Appendix <a name="appendix"></a>
 
@@ -1862,11 +2056,11 @@ are $`w_0,w_0+w_a`$.
 
 ## :interrobang: FAQ: What does this project's snapshot hold? <a name="frozen_copy"></a>
 
-The snapshot-protection mechanism is described in
-[the shared checks](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_frozen).
-Each `frozen_config_*.py` stores a complete resolved Cobaya configuration
-and evaluation point. The YAML copies are for inspecting differences
-from the live examples.
+[The shared checks](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_frozen)
+describe how the snapshot is protected. Each `frozen_config_*.py`
+stores a complete resolved Cobaya configuration and its evaluation
+point. The YAML copies let users compare the snapshot with the live
+examples.
 
 | Saved files under `frozen/` | Purpose |
 | --- | --- |
@@ -1884,9 +2078,9 @@ The TATT shear and joint variants use the synthetic vectors in
 
 ## :interrobang: FAQ: How can maintainers refresh the snapshot? <a name="refreeze"></a>
 
-A deliberate change to the data vectors, n(z), covariance, examples,
-or likelihood defaults requires a re-freeze. The `_meta` block of
-`frozen/reference_chi2.json` records when the current references were
+A deliberate change of the data vectors, n(z), covariance, examples or
+likelihood defaults requires a new snapshot. The `_meta` block of
+`frozen/reference_chi2.json` records when the references were
 generated.
 
 From the [activated Cocoa directory](#run_tests):
@@ -1895,9 +2089,9 @@ From the [activated Cocoa directory](#run_tests):
 
     python ./projects/roman_kl/tests/generate_frozen_reference.py --overwrite
 
-It deletes and rebuilds `frozen/` from the current project, prints one
-reference $\chi^2$ per configuration and variant (eight values), and
-rewrites the manifest. This step does not write the baryonic-feedback
+The command deletes `frozen/` and rebuilds it from the project files, prints one
+reference $`\chi^2`$ per configuration and variant (eight values), and
+rewrites the manifest. It does not write the baryonic-feedback
 vectors of `test_matter_power.py`, and it keeps the stored vectors of the
 [N-random-models check](#nmodels_check). Regenerate the [two reference
 archives](#nmodels_running) when their refined settings or input coordinates change. E5 reads its benchmark and joint point tables
@@ -1907,7 +2101,7 @@ from the separate `tests/fisher_reference/` directories.
 
     python ./projects/roman_kl/tests/generate_frozen_reference.py --baryons
 
-It evaluates each feedback method once, writes its vector and dataset
-file under `frozen/data/`, and re-pins the manifest. Review the
-printed $\chi^2$ values of both steps before committing: they become
-the new references the tests compare against.
+The command evaluates each feedback model once, writes its vector and
+dataset file under `frozen/data/`, and updates the checksums in the
+manifest. Review the printed $`\chi^2`$ values of both steps before
+committing them: they become the references of the tests.
