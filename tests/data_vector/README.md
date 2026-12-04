@@ -1265,6 +1265,14 @@ draws come from a 45-parameter FKEM Fisher forecast at cap 600 and nonzero
 quadratic bias. The 25 broad draws come from the priors. All 45 coordinates
 vary together. The 35-parameter comparison above fixes all quadratic biases to zero.
 
+At matched clustering cap 600, FKEM and rank-16 SVD agree within
+$`\Delta\chi^2<0.2`$ at all 25 focused points (maximum 0.044); eight
+of the 25 broad draws pass. At matched cap 1000, the focused maximum
+is 0.047 and the same eight broad draws pass.
+[Saved scores for both caps](figures/nonlimber_bias/bias_comparison.json)
+
+![Roman KL FKEM versus SVD rank 16 with ten free quadratic biases at matched clustering cap 600](figures/nonlimber_bias/bias_comparison.png)
+
 At clustering cap 4000, galaxy–shear cap 225 and radial boost 4, FKEM and
 two-term SVD agree within $`\Delta\chi^2<0.2`$ at all 25 focused points
 (maximum 0.052). Only five broad draws pass; the median distance is 1.3 and
@@ -1300,6 +1308,12 @@ python projects/roman_kl/tests/data_vector/test_nonlimber.py --bias-study all-gg
 
 ```bash
 python projects/roman_kl/tests/data_vector/test_nonlimber.py --bias-study redraw-all-gg --output /tmp/roman_kl_free_bias
+```
+
+**Step 4:** Redraw the saved matched-cap 600 and 1000 comparisons.
+
+```bash
+python projects/roman_kl/tests/data_vector/test_nonlimber.py --bias-study redraw-comparison --output /tmp/roman_kl_free_bias
 ```
 
 #### Reweighting a Roman KL joint chain <a name="nonlimber_kl_reweighting"></a>
