@@ -452,7 +452,17 @@ multipliers passed all 60 stress comparisons, with a maximum of 0.17.
 This refines the line-of-sight quadrature; radial boost 8 separately
 refines the non-Limber radial grid when reweighting chains.
 
-![Broad-prior prediction distances and native cost for nine quadrature settings](figures/native_integration_candidates.png)
+Each upper-panel marker is the **largest error among ten selected broad-prior
+stress points**, relative to integration level 7. A marker above the dashed
+$`\Delta\chi^2=0.2`$ line means at least one point fails, not that every point
+fails. These are separate from the Fisher-focused MCMC checks.
+
+**Conclusion.** Level 2 with unit local multipliers passes all six probe/alignment
+combinations at all ten stress points; the largest distance is 0.17. The gray
+band marks this passing postprocessing candidate. The separate focused tests
+support the cheaper MCMC baseline; this tail result does not require raising it.
+
+<img src="figures/native_integration_candidates.png" width="900" alt="Roman KL: worst broad-prior integration errors and runtime relative to level 7">
 
 The lower panel shows the percentage change in mean CosmoLike evaluation time from
 each probe and alignment model’s level-7 reference. Zero means equal time and
