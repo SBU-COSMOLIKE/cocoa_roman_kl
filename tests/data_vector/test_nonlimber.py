@@ -460,6 +460,8 @@ def redraw_all_gg(study, output):
         scores = record["scores"]
         rank = int(record["svd_rank"])
         cap = int(record["gg_cap"])
+        gs_cap = int(record["gs_cap"])
+        radial = float(record["radial"])
         point_file = output / "bias_points.npz"
         actual_hash = hashlib.sha256(point_file.read_bytes()).hexdigest()
         if record["point_table_sha256"].item() != actual_hash:
@@ -472,6 +474,8 @@ def redraw_all_gg(study, output):
         score=scores,
         stem="all_gg_engines",
         lower=lower,
+        radial=radial,
+        gs_cap=gs_cap,
         svd_rank=rank,
     )
 
@@ -482,6 +486,7 @@ if "__main__" == __name__:
 
         study = BiasStudy(
             likelihood="roman_kl.combo_3x2pt",
+            survey_name="Roman KL",
             linear_names=tuple(f"ROMAN_KL_B1_{i}" for i in range(1, 11)),
             bias_names=tuple(f"ROMAN_KL_B2_{i}" for i in range(1, 11)),
             dimension=45,
