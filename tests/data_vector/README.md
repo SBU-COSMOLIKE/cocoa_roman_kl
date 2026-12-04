@@ -1004,13 +1004,13 @@ boost 16, using the full survey inverse covariance. The command requires both
 SVD rank-2 settings to pass all 25 focused draws. It reports broad draws and
 FKEM comparisons separately. Focused draws set the MCMC accuracy floor;
 broad draws guide the postprocessing check.
-At four OpenMP threads, ten changing points after warm-up took 1.61376
-seconds each end to end at clustering cap 600 and 1.61487 seconds at cap
-4000, a 0.069% increase with the same rank-2 and galaxy–shear controls.
-The cap-4000 MCMC choice covers all measured clustering bands at this
-negligible measured extra cost, providing robustness beyond the focused
-acceptance floor.
-[Paired cap timings](figures/nonlimber_bias/rank2_limit_timing_summary.json)
+On the same ten saved changing points after warm-up at four OpenMP threads,
+the mean end-to-end times were 1.61376 seconds at clustering cap 600 and
+1.61487 seconds at cap 4000, an observed 0.069% difference with the same
+rank-2 and galaxy–shear controls. The cap-4000 MCMC choice covers all
+measured clustering bands at negligible measured extra cost in this workload,
+providing robustness beyond the focused acceptance floor.
+[Saved cap timings](figures/nonlimber_bias/rank2_limit_timing_summary.json)
 
 **Step 1:** Evaluate the two FKEM caps and three SVD settings.
 
