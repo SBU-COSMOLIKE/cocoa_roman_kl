@@ -10,10 +10,22 @@ The Roman KL tests and optional studies are organized as follows.
   compare n(z) reconstructions and numerical accuracy, with plots and
   $\Delta\chi^2$ results. Run them separately from the routine tests.
 
-The [hybrid accuracy comparison](data_vector/README.md#hybrid-emulator-accuracy-test)
-evaluates full survey band powers with independent CAMB and EMUL2 providers.
-Frozen regressions use stored configurations; other checks build actual Evaluate
-and MCMC inputs. Run each sector in a separate Python process.
+```mermaid
+flowchart TB
+  A["tests/README.md: run both sectors"] --> B["data_vector/README.md"]
+  A --> C["covariance/README.md"]
+  B --> D["frozen/ + manifest_sha256.json: pinned inputs"]
+  D --> E["Asserted checks: Δχ² drift, race conditions, caches"]
+  D --> F["Advisory reports: accuracy, HMCode2020 vs EE2, emulators"]
+  C --> G["Covariance build enabled"]
+  G --> H["Covariance checks: algebra, quadrature, production"]
+```
+
+Frozen regressions read `frozen/`; numerical scans also use saved
+parameter tables and hybrid checks read the production YAMLs. The
+[data-vector guide](data_vector/README.md#cache_ladder) shows how to
+compare cached and fresh predictions. The covariance sector builds
+independent inputs and requires the covariance-enabled project.
 
 # Table of contents
 
@@ -26,6 +38,10 @@ and MCMC inputs. Run each sector in a separate Python process.
 We assume Cocoa and this project are installed, the Cocoa Conda environment
 is active, the shell is Bash, and the current folder is `cocoa/Cocoa/`.
 
+Run the sectors in separate Python invocations: they initialize different
+compiled-library state. Running one project at a time also avoids importing
+another project's same-named test helpers.
+
 The forecast references use Cocoa's CAMB installation. Check the
 `PATCH_CAMB_HALOFIT_TOLERANCE` build option when comparing another installation.
 A change of CAMB build can change the predicted spectra even when an example's
@@ -37,7 +53,7 @@ YAML is identical.
 source start_cocoa.sh
 ```
 
-**Step :two:** Use the [thread setup](data_vector/README.md#run_tests) and run the data-vector sector.
+**Step :two:** run the data-vector sector.
 
 ```bash
 python -m pytest ./projects/roman_kl/tests/data_vector
@@ -94,14 +110,20 @@ python ./projects/roman_kl/min/EXAMPLE_EMUL2_MINIMIZE2.py --check
 python ./projects/roman_kl/min/EXAMPLE_EMUL2_MINIMIZE3.py --check
 ```
 
+The emulator repository tests CMB temperature and polarization spectra against
+CAMB using the cropped Planck likelihood.
+[Run the CMB spectrum comparison](https://github.com/SBU-COSMOLIKE/emulators_code/blob/main/test/README.md).
+
 ## Slower numerical checks <a name="slower_checks"></a>
 
-- [MCMC accuracy](data_vector/README.md#native_integration_accuracy)
-  compares integration controls first, then checks the combined native and
-  CAMB settings at a fiducial and across parameter space.
-- [Non-Limber cap comparison](data_vector/README.md#nonlimber_checks)
-  isolates the multipole handoff in the Fourier galaxy spectra.
-- [Hybrid-emulator accuracy](data_vector/README.md#hybrid-emulator-accuracy-test)
-  measures differences between complete EMUL2 and CAMB survey predictions.
-- [Fisher convergence](data_vector/README.md#fom-convergence) checks
-  derivatives separately using a complete baseline and selected refinements.
+Two slower numerical checks have their own sections in the data-vector guide:
+
+- [Hybrid-emulator accuracy test](data_vector/README.md#hybrid-emulator-accuracy-test)
+  compares EMUL2 and CAMB at 25 broad and 25 focused joint cosmology–nuisance draws per
+  probe. The guide gives the measurements, figures and procedure for
+  [regenerating the Fisher references](data_vector/README.md#fisher_reference_regeneration).
+- [FoM convergence](data_vector/README.md#fom-convergence)
+  explains how the quick screen and short global ladder test finite differences
+  with both early exits disabled. The standard forecast varies CPL at
+  $w_0=-1,w_a=0$. Its full baseline supports three targets, including
+  the amplitude–matter constraint with dark energy fixed.
