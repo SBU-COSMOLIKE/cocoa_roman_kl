@@ -1,0 +1,14 @@
+{
+  "command": "python -m pytest -s -v projects/roman_kl/tests/data_vector/test_photoz_conventions.py::TestPhotozConventions::test_photoz_conventions",
+  "example": "frozen example1, NLA",
+  "openmp_threads": 4,
+  "blas_threads": 1,
+  "frozen_reference_chi2": 6.764700227357627e-11,
+  "printed_default_chi2": 0.0,
+  "delta_chi2": {
+    "linear": 1.89638e-05,
+    "steffen": 1.388677e-06,
+    "Z_MID": 2.16098
+  },
+  "result": "passed"
+}
