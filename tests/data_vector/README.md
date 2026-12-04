@@ -314,6 +314,16 @@ calculation doubles both FAST-PT grid boosts, from 1 to 2.
 | 3×2pt | 0.18 | 0.17 |
 | 2×2pt | 1.2×10⁻⁵ | 1.1×10⁻⁵ |
 
+[Saved 30-point distances at both CAMB and CosmoLike settings](figures/fastpt_grid_comparison.json)
+
+![CFASTPT versus the default and refined FAST-PT grids at 30 TATT points, under the MCMC and raised numerical settings](figures/fastpt_grid_comparison.png)
+
+Every recorded distance is below the 0.2 accuracy threshold. The
+default cosmic-shear maximum is close to it at 0.194; raising CAMB
+and CosmoLike settings lowers that maximum to 0.077, and refining the
+FAST-PT grid lowers it further to 0.051. Values printed as zero are
+shown at $`5\times10^{-7}`$ in the figure.
+
 **Step 1:** Compare the two implementations at the default CAMB and CosmoLike settings.
 
 ```bash
@@ -326,6 +336,14 @@ python -m pytest -s -v projects/roman_kl/tests/data_vector/test_matter_power.py 
 ```bash
 python -m pytest -s -v projects/roman_kl/tests/data_vector/test_matter_power.py \
   -k "TestCfastptVsFastptSweep" --high=1
+```
+
+**Step 3:** Redraw the saved comparison.
+
+```bash
+python external_modules/code/cosmolike_core/shared_test_units/plot_fastpt_sweep.py \
+  projects/roman_kl/tests/data_vector/figures/fastpt_grid_comparison.json \
+  projects/roman_kl/tests/data_vector/figures/fastpt_grid_comparison.png
 ```
 
 ### HMCode2020 and EuclidEmulator2 <a name="halofit_ee2"></a>
