@@ -108,9 +108,10 @@ def configuration(
     # The fiducial cosmology is shared by G, SSC and cNG, so CAMB runs once
     # (get_camb_cosmology reads this mapping: As_1e9 = 10^9 A_s,
     # w0pwa = w0 + wa, so wa = 0 here; AccuracyBoost scales both CAMB and
-    # cosmolike, CAMBAccuracyBoost and CLAccuracyBoost only their own
-    # side; kmax is in 1/Mpc; non_linear_emul = 2 takes the nonlinear power
-    # from CAMB's HMcode, version mead2020)
+    # cosmolike; CLAccuracyBoost scales only cosmolike; CAMBAccuracyBoost
+    # above 1 also raises kmax, k_per_logint, the lensing accuracy and the
+    # distance table; kmax is in 1/Mpc; non_linear_emul = 2 takes the
+    # nonlinear power from CAMB's HMcode, version mead2020)
     settings = {
         "cosmology": {
             "omegam": 0.3,

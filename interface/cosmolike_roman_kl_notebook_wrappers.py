@@ -1020,8 +1020,12 @@ def C_gg_tomo(
 
     Clustering state only. limber = 1 evaluates the Limber
     approximation at every multipole (ci.C_gg_tomo_limber); anything
-    else evaluates ci.C_gg_tomo (non-Limber below the configured multipole
-    cap with adopt_limber_gg = 0), so the two can be compared on the same state.
+    else evaluates ci.C_gg_tomo, which is non-Limber below the cap of the
+    engine in use (lmax_nonlimber for FKEM, nonlimber_lowrank_lmax for
+    the low-rank engine) and does not read adopt_limber_gg. With
+    adopt_limber_gg = 0 it equals the gg block of the data vector at the
+    band centers, before the mask. The two can be compared on the same
+    state.
 
     Arguments:
       ell = 1D array of multipoles, or None for the band centers;
