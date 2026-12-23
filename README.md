@@ -687,8 +687,9 @@ and the stored input snapshots.
 > out, has stock CAMB: the galaxy clustering and
 > galaxy-galaxy lensing references move by $\Delta\chi^2 = 0.76$ (3x2pt)
 > and $0.75$ (2x2pt), beyond the 0.2 limit, and those tests fail; cosmic
-> shear moves by only 0.009. [tests/README.md](tests/README.md) shows how
-> to reinstall CAMB with the patch.
+> shear moves by only 0.009. The end-to-end test run checks the patch
+> first and stops without it. [tests/README.md](tests/README.md#camb_patch)
+> shows how to check the installation and reinstall CAMB with the patch.
 
 # Exploring notebooks <a name="notebooks"></a>
 

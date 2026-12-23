@@ -156,6 +156,11 @@ selects.
 The [N-random-models check](run_nmodels.sh) uses 25 focused and 50 broad
 points. The [quadratic-bias comparison](run_bias_study.sh) checks the
 clustering approximation separately. The additional quadratic-bias coordinates come from their own uniform priors. The focused region applies to the original survey coordinates.
+The comparison runs for each case with galaxy clustering: 2×2pt and
+3×2pt with NLA and with TATT, and w0waCDM 3×2pt. Cosmic shear has no
+clustering block, so it has no quadratic-bias comparison. The comparison
+reads the committed yamls of `tests/baseline_yamls/`, so the settings
+that the run selects later do not change it.
 
 ### How the run works <a name="how-the-run-works"></a>
 
@@ -832,8 +837,12 @@ settings of the next check.
    settings of the [Evaluate YAML](../../EXAMPLE_EVALUATE2.yaml): the
    [native integration settings](#native_integration_accuracy) and the
    [MCMC CAMB settings](#camb_baseline).
-2. The 75-point check reads that **live** Evaluate YAML together with
-   the class defaults. Its refined prediction uses the
+2. The 75-point check reads that Evaluate YAML together with the class
+   defaults. Run on its own, it reads the project's
+   [Evaluate YAML](../../EXAMPLE_EVALUATE2.yaml); in a run of
+   `run_end_to_end.sh`, it reads the run's working copy of that YAML,
+   which holds the settings that Stage 2 of the run selected.
+   Its refined prediction uses the
    [raised settings table](#accuracy_raised_settings), set in
    [the project test settings](../cocoa_test_utils.py) and by the shared
    high-accuracy CAMB settings. Keep these settings
@@ -1031,6 +1040,17 @@ part of this project's tests; the cap scans and the bias study below
 take their place. The end-to-end run adds the joint refinement of the
 shared section "The non-Limber to Limber transition".
 
+The caps of the joint refinement follow the galaxy–shear cap
+`lmax_nonlimber` that the end-to-end run selected; the SVD clustering
+cap `nonlimber_lowrank_lmax` keeps its selected value:
+
+- below 400, its reference uses `lmax_nonlimber: 400`, and it compares
+  the selected cap with caps 400, 500 and 600;
+- from 400 to 799, its reference uses `lmax_nonlimber: 800`, and it
+  compares the selected cap with caps 800, 900 and 1000;
+- at 800 or above, the joint refinement fails, because it has no
+  verified reference above cap 800.
+
 **Why cover all clustering bands?** The cap comparison uses the same
 25 broad prior draws and 25 focused 35-parameter ΛCDM draws in every
 calculation. The focused forecast used FKEM cap 225, radial boost 4 and
@@ -1093,6 +1113,14 @@ Galaxy clustering keeps SVD rank 2 while its cap follows each trial;
 galaxy–shear keeps FKEM while its cap follows the same trial. Production
 uses SVD cap 4000 for clustering and FKEM cap 225 for galaxy–shear.
 All 20 measured band centers are below multipole 4000.
+
+The scan reads the production setting from the 3×2pt Evaluate YAML, as
+the [N-random-models check](#nmodels_check) does: run on its own, from
+the project's `EXAMPLE_EVALUATE2.yaml`; in a run of `run_end_to_end.sh`,
+from the run's working copy. The scan fails unless that YAML holds the
+ordinary settings written in `nonlimber_settings_scan.py`. The
+end-to-end run runs it first in Stage 2, before the selections of that
+stage change the working copy.
 
 The scan includes the fiducial, the first 25 broad rows and 25 focused
 ΛCDM rows from the checksum-pinned
@@ -1672,6 +1700,12 @@ for the steps that scale (90 cores total). The Fourier cap scan uses its own
 6-rank, 15-thread layout.
 Its `#SBATCH` lines pin the example UofA partition, qos and account; pass
 other values as `sbatch` options when the cluster needs them.
+
+The run needs the CAMB of the cluster's Cocoa built with the halofit
+tolerance patch. Stage 0 checks it and stops the run without it; the
+section [Installing CAMB with the halofit tolerance patch](../README.md#camb_patch)
+of the tests guide shows how to check it on the login node before
+submitting, and how to reinstall CAMB.
 
 To use a 6-rank, 15-thread fallback on one node, override all four Slurm
 flags together. From `Cocoa/`:
