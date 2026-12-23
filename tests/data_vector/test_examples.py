@@ -8,6 +8,9 @@ with NLA and with TATT, and runs two checks per model:
   - race test: the fiducial evaluated fresh and as the 10th of 10
     cosmologies in one process must agree within RACE_TOLERANCE (1e-4).
 
+The 3x2pt class also checks two additional frozen points: the strong TATT
+point and the higher-order point (the comment above TestExample2ThreeXTwo).
+
 Why: the chi2 test catches a change of the code or of the inputs that
 moves the likelihood; the race test catches state that one evaluation
 leaves for the next, such as a cache that is not rebuilt or a race
@@ -113,6 +116,25 @@ TestExample1CosmicShear = u.example_suite(
 #      so the NLA tests carry no intrinsic alignment and under TATT only
 #      the tidal-torquing A2 terms contribute (the B_TA terms multiply A1).
 #   8. the same race check as test 6 with the TATT model.
+#
+# The class also checks two additional frozen points of example2, each in
+# a process of its own (cocoa_test_utils describes both points):
+#   - test_strong_tatt_frozen_point: TATT at the strong TATT point, the
+#     DES Y6 cosmic-shear MAP point (tests/frozen/strong_tatt_example2.json);
+#     it sets A1 nonzero, so the B_TA terms that the weak TATT_POINT of
+#     tests 7-8 leaves at zero carry signal;
+#   - test_higher_order_frozen_point: NLA with nonzero b2 and magnification
+#     in the non-Limber galaxy-shear (tests/frozen/higher_order_example2.json);
+#     Fourier-space band powers carry no point-mass term.
+# Each passes when two numbers stay below CHI2_TOLERANCE (0.2):
+#   - |chi2 - reference|, with the reference_chi2.json entry of the point;
+#   - (d - d_ref)^T C^-1 (d - d_ref), with d the full predicted data
+#     vector, d_ref its saved copy (frozen/data/<point>.modelvector) and
+#     C^-1 the masked inverse covariance.
+# The data sets were not generated at these points, so their chi2 is far
+# from zero and responds linearly to small changes. The vector distance
+# measures the change of the prediction itself: it is zero when the code
+# and inputs reproduce the saved vector.
 #
 # To run (from the Cocoa/ folder, cocoa environment active,
 # start_cocoa.sh sourced):

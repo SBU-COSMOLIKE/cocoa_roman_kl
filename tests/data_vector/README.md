@@ -184,7 +184,12 @@ for 2,200 entries.
 Each standard configuration has four tests: the frozen-reference drift
 check and the race-condition check, each with NLA and with TATT
 (mechanism: the CosmoLike core README, section "Frozen references and the race check").
-The TATT variants set the parameters of Table 2.
+The TATT variants set the parameters of Table 2, a weak TATT point: its
+tidal amplitude $`A_2`$ is 0.05, and the frozen configurations fix the
+alignment amplitude $`A_1`$ at zero, which removes every
+$`b_{\rm TA}`$ term. They therefore check the tidal second-order terms
+only weakly. The TATT cases of the accuracy checks start from that
+point too, so it stays unchanged.
 
 **Table 2.** The settings of the TATT variants.
 
@@ -195,6 +200,24 @@ The TATT variants set the parameters of Table 2.
 | `ROMAN_KL_BTA_1` | 0.05 |
 | `ROMAN_KL_A2_2` | -1.51541 |
 
+The 3×2pt configuration also checks two additional points of the
+snapshot, each in a process of its own:
+
+- the strong TATT point ([record](../frozen/strong_tatt_example2.json)),
+  the maximum a posteriori point of a DES Y6 cosmic-shear TATT chain,
+  converted to the CosmoLike pivot redshift $`z = 0.62`$; it also sets
+  $`A_1`$, so the $`b_{\rm TA}`$ terms enter;
+- the higher-order point ([record](../frozen/higher_order_example2.json)),
+  with NLA, a nonzero quadratic bias $`b_2`$ and magnification bias in
+  the non-Limber galaxy–galaxy lensing; the Fourier-space band powers
+  carry no point-mass term.
+
+Each of the two checks passes when its $`\chi^2`$ stays within 0.2 of
+the saved value and the prediction distance $`\Delta\chi^2`$ of the
+full data vector from its saved copy is below 0.2. The comments of
+`tests/cocoa_test_utils.py` give the values of both points and the
+pivot conversion.
+
 Each test file groups related calculations. Table 3 lists the configurations and test numbers.
 
 **Table 3.** The pytest numbers of the regression, FAST-PT and EE2 tests, per configuration.
@@ -203,6 +226,8 @@ Each test file groups related calculations. Table 3 lists the configurations and
 |---|---|---|---|
 | `test_examples.py` | Roman KL | cosmic shear | 1-4 |
 | `test_examples.py` | Roman KL | 3×2pt | 5-8 |
+| `test_examples.py` | Roman KL | 3×2pt, strong TATT point | - |
+| `test_examples.py` | Roman KL | 3×2pt, higher-order point | - |
 | `test_examples.py` | Roman KL | 2×2pt | 11-14 |
 | `test_matter_power.py` | Roman KL | CFASTPT versus FASTPT sweep | 15-17 |
 | `test_matter_power.py` | Roman KL | EE2 race condition | 18 |
@@ -1758,9 +1783,13 @@ source projects/roman_kl/tests/data_vector/run_end_to_end.sh --with-fisher
 
 The shared test units README of Cosmolike Core, FAQ "What does a
 frozen reference contain?", lists the files of a snapshot. The Roman KL
-snapshot holds exactly those files; its `nmodels_*.npz` files hold the
+snapshot holds those files; its `nmodels_*.npz` files hold the
 [50 prior and 25 focused points](#nmodels_check). Its TATT shear and
 joint variants evaluate against `frozen/data/tatt_roman_kl_shear.dataset`
-and `frozen/data/tatt_roman_kl_3x2.dataset`. The
+and `frozen/data/tatt_roman_kl_3x2.dataset`. It also holds the records
+of the two additional 3×2pt points, `strong_tatt_example2.json` and
+`higher_order_example2.json`, with their saved vectors
+`data/strong_tatt_example2.modelvector` and
+`data/higher_order_example2.modelvector`. The
 Cosmolike Core README, section "Frozen references and the race check",
 describes how the snapshot is protected.
