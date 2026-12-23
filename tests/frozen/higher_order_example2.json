@@ -1,0 +1,29 @@
+{
+  "changes": {
+    "ROMAN_KL_B2_1": 0.25,
+    "ROMAN_KL_B2_10": 0.25,
+    "ROMAN_KL_B2_2": 0.25,
+    "ROMAN_KL_B2_3": 0.25,
+    "ROMAN_KL_B2_4": 0.25,
+    "ROMAN_KL_B2_5": 0.25,
+    "ROMAN_KL_B2_6": 0.25,
+    "ROMAN_KL_B2_7": 0.25,
+    "ROMAN_KL_B2_8": 0.25,
+    "ROMAN_KL_B2_9": 0.25,
+    "ROMAN_KL_BMAG_1": 0.07129135555817119,
+    "ROMAN_KL_BMAG_10": 0.07129135555817119,
+    "ROMAN_KL_BMAG_2": 0.07129135555817119,
+    "ROMAN_KL_BMAG_3": 0.07129135555817119,
+    "ROMAN_KL_BMAG_4": 0.07129135555817119,
+    "ROMAN_KL_BMAG_5": 0.07129135555817119,
+    "ROMAN_KL_BMAG_6": 0.07129135555817119,
+    "ROMAN_KL_BMAG_7": 0.07129135555817119,
+    "ROMAN_KL_BMAG_8": 0.07129135555817119,
+    "ROMAN_KL_BMAG_9": 0.07129135555817119
+  },
+  "example": "example2",
+  "kind": "higher_order",
+  "likelihood_overrides": {
+    "adopt_limber_gs": 0
+  }
+}

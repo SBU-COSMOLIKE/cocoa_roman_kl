@@ -24,10 +24,12 @@
     "frozen/data/baryons_logPkR.h5": "1ab5cc0604925089787dd775740b368db2a83a0d10c88af54f3b3f4bfa33570d",
     "frozen/data/calculate_mask.py": "acbee3556ef00ef4d49821bddda0ab97290dba677b1486480c3040f036acc9f6",
     "frozen/data/cut_covmat.py": "743cbd03bfd5d2733265acfca3d909afbaf6a089162353bbe210fa941c3d28bd",
+    "frozen/data/higher_order_example2.modelvector": "abfa2771af2e590c83116692dab05f86403a7a438840a425f7b260e9c85d0663",
     "frozen/data/ones.mask": "b49476a21d48ba8bc025002869e7504364cc499736472dfcad7e8ff610a34e16",
     "frozen/data/roman_kl.mask": "f71a081120a6b347295cc2cef1a362f6b05c40cafbf1d35e809228da5300d118",
     "frozen/data/roman_kl_3x2.dataset": "1361f875e4d94337e54025fa3919b6838d1bcc0419374cc820c18f50f020da20",
     "frozen/data/roman_kl_3x2.modelvector": "4e0008502e0f813c58d83f58d6a11efb70c608ecb78ad05f8a414464999e592c",
+    "frozen/data/strong_tatt_example2.modelvector": "ac2f235b0076c8e05e6556b704e33f80777d280516c2c0c8bf4c9b8a1d5a06ab",
     "frozen/data/synthetic_roman_kl_3x2.dataset": "eaa654ce85a422718371b7a4e2cf0b9520152a3a0985cc3f1fc6c690f38beb45",
     "frozen/data/synthetic_roman_kl_3x2.modelvector": "5d25ddd5e791a862f6f27e79c916ae061427257346b39f688f452cd718b7a7d0",
     "frozen/data/synthetic_roman_kl_shear.dataset": "1e27677f15f8d8e84bb92fe3c542ec9ea44d436b0c73c6e8794a36702299e537",
@@ -43,8 +45,10 @@
     "frozen/frozen_config_example1.py": "8ff270991caf7bccd2a0a0732d5f9108e1904026b5cc7cba0a2ba709acf8f0d8",
     "frozen/frozen_config_example2.py": "da793377fc0a45585ef0bda16feb9a15864f388d139e46b43250bf66923ed68c",
     "frozen/frozen_config_example2_2x2pt.py": "c0f518d393d290fbc71a1a24af42172188dce936fe136737caa5d59c72e4b8fc",
+    "frozen/higher_order_example2.json": "65c9f124cf7e88167d2572e2482a76824ace519af4cbf36be6602f1b3a4d437f",
     "frozen/nmodels_example2.npz": "4ade9f6cae68cb89d0e17bb9d7de1058e48a3e7c8f6faee38ef0dee8fab929f3",
     "frozen/nmodels_focused_example2.npz": "6b36a6193a85dbb0f417ec1d77864def1ded2367300587b8bcef67a34d44b269",
-    "frozen/reference_chi2.json": "256712854e630eaecde2429edd74bdf04a4499e1dca6b5d5df84de4735b29a34"
+    "frozen/reference_chi2.json": "2b7aa9c133c8a28563af2436f229d1be91468e5ee68e6f53bb79abd363bdd828",
+    "frozen/strong_tatt_example2.json": "d791107c97d856579e93130dd58e6baa200b2228b6e73b1957c40fd2fcf2e6a2"
   }
 }
