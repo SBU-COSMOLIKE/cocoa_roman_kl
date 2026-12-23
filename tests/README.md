@@ -145,9 +145,10 @@ end-to-end run and `check_end_to_end.sh` run this check; Stage 0 stops
 the run when it fails.
 
 The examples themselves,
-[EXAMPLE_EVALUATE3.yaml](../EXAMPLE_EVALUATE3.yaml) and
-[mcmc/EXAMPLE_MCMC3.yaml](../mcmc/EXAMPLE_MCMC3.yaml), set the same two
-values as their test copies: `halofit_tol: 1.0e-7` and
+[EXAMPLE_EVALUATE3.yaml](../EXAMPLE_EVALUATE3.yaml),
+[mcmc/EXAMPLE_MCMC3.yaml](../mcmc/EXAMPLE_MCMC3.yaml) and
+[post/EXAMPLE_POST3.yaml](../post/EXAMPLE_POST3.yaml), set the same two
+values as the test copies: `halofit_tol: 1.0e-7` and
 `HMCode_sigma_tol: 1.0e-6`. They therefore need the patched CAMB too.
 
 **Checking the installation.** We assume the Cocoa Conda environment is

@@ -174,10 +174,11 @@ configuration; `EXAMPLE_EVALUATE3.yaml` and `mcmc/EXAMPLE_MCMC3.yaml` add
 w0waCDM dark energy to it (`w` ($`w_0`$) in $`U[-2, -0.01]`$ and `w0pwa`
 ($`w_0+w_a`$) in $`U[-3, -0.4)`$).
 
-These two w0waCDM examples also set two CAMB tolerances, with the values
-of their test copies in `tests/baseline_yamls/`: `halofit_tol: 1.0e-7`
+These two w0waCDM examples and their postprocessing file
+`post/EXAMPLE_POST3.yaml` also set two CAMB tolerances, with the values
+of the test copies in `tests/baseline_yamls/`: `halofit_tol: 1.0e-7`
 and `HMCode_sigma_tol: 1.0e-6`. Both settings exist only in CAMB built
-with the halofit tolerance patch, so these examples need that CAMB
+with the halofit tolerance patch, so these three files need that CAMB
 ([tests/README.md](tests/README.md#camb_patch)).
 
 
