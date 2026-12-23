@@ -145,10 +145,21 @@ REQUIRED_CAMB_PHYSICS = {
     "halofit_version": "mead2020",
     "nnu": 3.046,
     "standard_neutrino_neff": 3.046,
-    "AccuracyBoost": 1.05,
-    "k_per_logint": 10,
-    "kmax": 10,
 }
+CAMB_NUMERICAL_KEYS = ("AccuracyBoost", "k_per_logint", "kmax")
+STRUCTURAL_SETTINGS = {
+    "adopt_limber_gg": 0,
+    "adopt_limber_gs": 0,
+    "IA_model": 0,
+}
+NUMERICAL_KEYS = (
+    "lmax_nonlimber", "accuracyboost", "internal_accuracyboost",
+    "integration_accuracy", "integration_accuracy_ss", "integration_accuracy_gs",
+    "integration_accuracy_gg", "nonlimber_accuracyboost", "nonlimber_zmax",
+    "pk_z_refinement", "kmax_boltzmann", "nonlimber_lowrank_gg",
+    "nonlimber_lowrank_rank", "nonlimber_lowrank_lmax",
+    "nonlimber_tolerance_gg", "nonlimber_tolerance_gs",
+)
 
 # The likelihood keys the selection compares with the class yaml.
 SHIPPED_KEYS = (
@@ -157,23 +168,25 @@ SHIPPED_KEYS = (
     "nonlimber_tolerance_gg",
 )
 
-# The likelihood settings printed in the record, read back from the
-# initialized likelihood (the values the example runs with).
-RECORDED_LIKELIHOOD_KEYS = (
-    "accuracyboost",
-    "integration_accuracy",
-    "integration_accuracy_ss",
-    "integration_accuracy_gs",
-    "integration_accuracy_gg",
-    "nonlimber_zmax",
-    "nonlimber_accuracyboost",
-    "adopt_limber_gg",
-    "adopt_limber_gs",
-    "nonlimber_lowrank_gg",
-    "lmax_nonlimber",
-    "nonlimber_tolerance_gs",
-    "nonlimber_tolerance_gg",
-)
+# Read back every selectable numerical control and the fixed structural
+# settings from the initialized likelihood for the record.
+RECORDED_LIKELIHOOD_KEYS = (*NUMERICAL_KEYS, *STRUCTURAL_SETTINGS)
+
+
+def check_model_controls(info, likelihood_name):
+    """Check fixed structure and zero quadratic bias; read numerical defaults."""
+    like = info["likelihood"][likelihood_name]
+    missing = sorted((set(NUMERICAL_KEYS) | set(STRUCTURAL_SETTINGS)) - like.keys())
+    if missing:
+        raise ValueError(f"Missing resolved likelihood controls: {missing}")
+    for key, expected in STRUCTURAL_SETTINGS.items():
+        if like[key] != expected:
+            raise ValueError(f"Expected {key}={expected}, got {like[key]}.")
+    for index in range(1, 11):
+        if info["params"][f"ROMAN_KL_B2_{index}"]["value"] != 0:
+            raise ValueError("The fixed-bias cap study requires zero quadratic bias.")
+    return like
+
 
 # The default record is rewritten by every complete direct scan.
 RECORD_FILE = os.path.join(
@@ -383,7 +396,7 @@ def check_camb_physics(
       ValueError naming the key, its value and the required value.
     """
     extra_args = info["theory"]["camb"]["extra_args"]
-    needed = set(_CAMB_FREEZE_PINS) | REQUIRED_CAMB_PHYSICS.keys() | {
+    needed = set(_CAMB_FREEZE_PINS) | REQUIRED_CAMB_PHYSICS.keys() | set(CAMB_NUMERICAL_KEYS) | {
         "num_massive_neutrinos",
         "dark_energy_model",
         "accurate_massive_neutrino_transfers",
@@ -850,6 +863,7 @@ def scan_local_points(
     rank,  # this process's MPI rank (0 without MPI)
     size,  # number of MPI processes (1 without MPI)
     camb_physics,  # dict of checked CAMB settings, completed here
+    likelihood_controls,  # numerical settings of the resolved likelihood
 ):
     """Scan this process's share of the points: rank, rank + size, ...
 
@@ -875,6 +889,7 @@ def scan_local_points(
 
       camb_physics    = dict of source CAMB settings; the applied transfer
                         settings and N_eff are added under "runtime".
+      likelihood_controls = resolved numerical settings that may raise CAMB kmax.
 
     Returns:
       {point index: (deltas, seconds, predictions)} for this process's points.
@@ -924,11 +939,16 @@ def scan_local_points(
                 "k_per_logint": int(params.Transfer.k_per_logint),
                 "kmax": float(params.Transfer.kmax),
             }
+            expected_applied = {key: camb_physics[key] for key in applied}
+            expected_applied["kmax"] = max(
+                camb_physics["kmax"],
+                likelihood_controls["kmax_boltzmann"] * likelihood_controls["accuracyboost"],
+            )
             for key, value in applied.items():
-                if not np.isclose(value, camb_physics[key], rtol=0, atol=1e-6):
+                if not np.isclose(value, expected_applied[key], rtol=0, atol=1e-6):
                     raise ValueError(
                         f"rank {rank}: CAMB applied {key}={value}; "
-                        f"expected {camb_physics[key]}"
+                        f"expected {expected_applied[key]}"
                     )
             camb_physics["runtime"] = applied
             print(
@@ -1194,24 +1214,7 @@ def cap_engine_inputs(archived_points=None):
     info, center = nmodels_current_info(u=u, example=inputs["example"])
     if info != inputs["info"]:
         raise ValueError("The scan and the fiducial use different model settings.")
-    like = info["likelihood"][inputs["likelihood"]]
-    ordinary = {
-        "integration_accuracy": 1,
-        "accuracyboost": 1.,
-        "internal_accuracyboost": 1.,
-        "nonlimber_zmax": 4.5,
-        "adopt_limber_gs": 0,
-        "adopt_limber_gg": 0,
-        "IA_model": 0,
-    }
-    for key in ("integration_accuracy_ss", "integration_accuracy_gs", "integration_accuracy_gg"):
-        ordinary[key] = 1.
-    for key, expected in ordinary.items():
-        if expected != like[key]:
-            raise ValueError(f"Expected {key}={expected}, got {like[key]}.")
-    for i in range(1, 11):
-        if 0 != info["params"][f"ROMAN_KL_B2_{i}"]["value"]:
-            raise ValueError("The fixed-bias cap study requires zero quadratic bias.")
+    check_model_controls(info, inputs["likelihood"])
     project = Path(TESTS_DIR).parent
     with np.load(project / inputs["archive"]) as broad:
         seeds = broad["seeds"][:25]
@@ -1621,7 +1624,7 @@ def main():
                 "focused": inputs["focused_sha256"],
             },
             "likelihood": inputs["likelihood"],
-            "engine": 1,
+            "engine": inputs["info"]["likelihood"][inputs["likelihood"]]["nonlimber_lowrank_gg"],
             "sizes": (1100, 900, 200),
             "bands": 20,
         }
@@ -1729,6 +1732,7 @@ def _run_legacy_scan(
         info=inputs["info"],
         configuration=inputs["configuration"],
     )
+    resolved_controls = check_model_controls(inputs["info"], inputs["likelihood"])
     (
         shipped,
         class_yaml,
@@ -1761,6 +1765,8 @@ def _run_legacy_scan(
                     f"declare it in {class_yaml}",
                 )
             recorded[key] = getattr(like, key)
+            if recorded[key] != resolved_controls[key]:
+                raise ValueError(f"Runtime {key} differs from the resolved configuration.")
         production = {
             "cap": int(recorded["lmax_nonlimber"]),
             "gs_tol": float(recorded["nonlimber_tolerance_gs"]),
@@ -1848,6 +1854,7 @@ def _run_legacy_scan(
                 rank=rank,
                 size=size,
                 camb_physics=camb_physics,
+                likelihood_controls=resolved_controls,
             )
         except Exception as error:
             if communicator is None:
