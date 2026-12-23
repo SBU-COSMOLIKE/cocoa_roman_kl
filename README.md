@@ -1,23 +1,55 @@
 # Table of contents <a name="table_of_contents"></a>
 
-1. [Running Cosmolike projects (Basic instructions)](#roman_kl_running_cosmolike_projects)
+1. [Reading path through the examples](#reading_path)
+2. [Running Cosmolike projects (Basic instructions)](#roman_kl_running_cosmolike_projects)
     1. [Running the examples](#running_examples)
     2. [Non-Limber galaxy clustering](#non-limber-galaxy-clustering)
-2. [Baryonic feedback on EXAMPLE_EVALUATE1](#roman_kl_baryonic_feedback)
-3. [Running Hybrid Cosmolike-ML emulators](#roman_kl_examples_emul2)
+3. [Baryonic feedback on EXAMPLE_EVALUATE1](#roman_kl_baryonic_feedback)
+4. [Running Hybrid Cosmolike-ML emulators](#roman_kl_examples_emul2)
     1. [Hybrid example files](#emul2_example_files)
     2. [Cobaya MCMC](#emul2_mcmc)
     3. [Minimization and profiles](#emul2_min_profiles)
     4. [Nautilus](#emul2_nautilus)
     5. [MPI across nodes](#mpi_across_nodes)
-4. [Unit tests](#unit_tests)
-5. [Computing covariances](#computing_covariances)
-6. [Exploring notebooks](#notebooks)
-7. [Appendices about accuracy settings and priors](#appendix_accuracy)
+5. [Unit tests](#unit_tests)
+6. [Computing covariances](#computing_covariances)
+7. [Exploring notebooks](#notebooks)
+8. [Appendices about accuracy settings and priors](#appendix_accuracy)
     1. [FAQ: Which accuracy settings are available?](#accuracy)
     2. [FAQ: Which accuracy settings should I choose?](#accuracy_choice)
     3. [FAQ: Which prior cuts do the examples apply?](#accuracy_prior_cuts)
     4. [FAQ: Which priors does EuclidEmulator2 need?](#ee2_priors)
+
+# Reading path through the examples <a name="reading_path"></a>
+
+roman_kl is a synthetic forecast for a Roman Space Telescope survey with
+kinematic lensing (KL). KL combines each galaxy's image with its
+spectroscopically measured rotation, which fixes the galaxy's own
+orientation. The lensing shear is then the remaining distortion, so the
+shape noise drops ([Xu et al.](https://arxiv.org/abs/2201.00739)). KL here
+means kinematic lensing, not a Karhunen–Loève compression.
+
+Start with one evaluation of `EXAMPLE_EVALUATE1.yaml`
+([basic instructions](#roman_kl_running_cosmolike_projects)): it checks the
+installation that every later example uses.
+
+```mermaid
+flowchart TB
+  A["EXAMPLE_EVALUATE1.yaml: first evaluation"] --> B["EXAMPLE_EVALUATE1.ipynb: KL cosmic shear"]
+  B --> C["EXAMPLE_EVALUATE_COVARIANCE.ipynb: covariance terms"]
+  C --> D["compute_covariance.py: production covariance"]
+  A --> E["mcmc/EXAMPLE_MCMC*.yaml: CAMB chains"]
+  A --> F["EXAMPLE_EMUL2_*: hybrid examples"]
+  F --> G["post/EXAMPLE_POST*.yaml: CAMB reweighting"]
+```
+
+- `EXAMPLE_EVALUATE1.yaml` evaluates KL cosmic shear,
+  `EXAMPLE_EVALUATE2.yaml` the 3×2pt combination and
+  `EXAMPLE_EVALUATE3.yaml` the same 3×2pt with w0waCDM dark energy.
+- Every example fixes the intrinsic-alignment amplitudes at 0: KL measures
+  each galaxy's own orientation, so its alignment drops out of the shear.
+- Reweight every hybrid (EMUL2) chain with `post/` before quoting
+  constraints ([hybrid emulators](#roman_kl_examples_emul2)).
 
 ## Running Cosmolike projects (Basic instructions) <a name="roman_kl_running_cosmolike_projects"></a> 
 

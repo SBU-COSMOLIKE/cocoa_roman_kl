@@ -263,8 +263,10 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     self.len_z_interp_1D = len(self.z_interp_1D)
 
     # CosmoLike interpolates ln P linearly in z. Keep dz = 1/(35 m)
-    # through the galaxy kernels up to z = 5. The second block covers
-    # the high-redshift tail up to 49.99, inside the emulator range.
+    # up to z = 5, the endpoint the shared grid test checks. This
+    # survey's n(z) is zero above z = 2.62, so the nodes above it serve
+    # no galaxy kernel. The second block covers the high-redshift tail
+    # up to 49.99, inside the emulator range.
     #
     # Each doubling of m retains every old node. The dyadic boost
     # (capped at 16) and pk_z_refinement multiply the interval counts

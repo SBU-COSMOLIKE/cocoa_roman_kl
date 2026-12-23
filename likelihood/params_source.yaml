@@ -111,7 +111,8 @@
   # ------------------------------------------------------------------------
   # ------------------------------------------------------------------------
   # ------------------------------------------------------------------------
-  # Intrinsic alignment
+  # Intrinsic alignment, fixed at 0: kinematic lensing measures each
+  # galaxy's own orientation, so its alignment drops out of the shear.
   ROMAN_KL_A1_1:
     value: 0.0
     latex: A_\mathrm{1-IA,ROMAN_KL}^1
