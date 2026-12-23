@@ -173,6 +173,35 @@ run. The run changes no yaml of the repository: its
 `recommended_settings.tsv` lists the selected settings, and users copy
 them into their own yamls, or ask an AI assistant to do the transfer.
 
+**The Fisher folders of a run.** Stage 1 keeps two separate Fisher
+folders for a case label `<label>` (for example `3x2pt` or
+`shear_tatt`) under the run's `survey_fisher/<label>/`:
+
+- `point_reference/`: the joint Fisher forecast that the step
+  `survey_draws` writes for every case. The case's point bank,
+  `tests/data_vector/survey_accuracy/<label>/points.json`, is drawn
+  from it.
+- `fom_summary/`: the FoM check of
+  [run_fisher_summaries.sh](run_fisher_summaries.sh), only with
+  `--with-fisher` and only for `shear`, `shear_tatt`, `3x2pt` and
+  `3x2pt_tatt`.
+
+The FoM check fails when the estimated change of a figure of merit (FoM)
+on the last step of its accuracy ladder is 1% or more. A failed check
+whose folder holds every file (`fisher/fisher.npz`,
+`fisher/fom_accuracy.tsv`, `wall_time.txt` and the three files of
+`reference/`, none empty) is a test failure:
+
+- `summary.txt` lists it, the later steps still run, and the run ends
+  with status 1;
+- a resume keeps that folder where it is: it does not move it to
+  `incomplete/` and does not compute it again.
+
+On a resume, any other `fom_summary/` folder of an unfinished step, for
+example one that misses a file, still moves to
+`incomplete/<step>_<YYYYMMDDTHHMMSS>/`, and the step runs again.
+Neither case moves or changes `point_reference/`.
+
 ## The tests <a name="the_tests"></a>
 
 The frozen examples cover cosmic shear, galaxy clustering and
@@ -255,7 +284,7 @@ shared list or that it does not hold.
 | [accuracy_run.py](accuracy_run.py) | Bind the survey inputs of the shared MPI accuracy tests to this project. |
 | [run_nmodels.sh](run_nmodels.sh) | Compute the reference vectors of the 50 broad and 25 focused draws and run the N-random-models check; stage 4 sources it. |
 | [run_bias_study.sh](run_bias_study.sh) | Run the quadratic-bias comparison; stage 2 sources it. |
-| [run_fisher_summaries.sh](run_fisher_summaries.sh) | Compute the run's ΛCDM Fisher references for shear and 3×2pt. |
+| [run_fisher_summaries.sh](run_fisher_summaries.sh) | Compute the run's ΛCDM Fisher references and FoM checks for shear and 3×2pt into `survey_fisher/<label>/fom_summary/` ([the Fisher folders of a run](#how-the-run-works)). |
 | [test_logp_buffers.py](test_logp_buffers.py) | Check that strided and read-only input arrays give the same masked likelihood, on a small synthetic measurement. |
 | [print_fastpt_kernels.py](print_fastpt_kernels.py) | Print matched C and Python FAST-PT spectra at this survey's fiducial point. |
 | [apply_selected_settings.py](apply_selected_settings.py) | Write the settings in which a run's working yamls differ from `tests/baseline_yamls/` into a report, or write a reviewed report into the project's yamls. |
@@ -1134,18 +1163,30 @@ python projects/roman_kl/tests/data_vector/nonlimber_settings_scan.py --engine-c
 The [separate Fourier cap scan](nonlimber_settings_scan.py) compares the
 ordinary 3×2pt prediction with caps 800, 1200, …, 4800 against an
 independent cap-5000 reference. It also scores the production setting.
-Galaxy clustering keeps SVD rank 2 while its cap follows each trial;
-galaxy–shear keeps FKEM while its cap follows the same trial. Production
-uses SVD cap 4000 for clustering and FKEM cap 225 for galaxy–shear.
-All 20 measured band centers are below multipole 4000.
+Galaxy clustering keeps its SVD rank (2 in the class yaml) while its cap
+follows each trial; galaxy–shear keeps FKEM while its cap follows the
+same trial. In the class yaml, production uses SVD cap 4000 for
+clustering and FKEM cap 225 for galaxy–shear. All 20 measured band
+centers are below multipole 4000.
 
 The scan reads the production setting from the 3×2pt Evaluate YAML, as
 the [N-random-models check](#nmodels_check) does: run on its own, from
 the project's `EXAMPLE_EVALUATE2.yaml`; in a run of `run_end_to_end.sh`,
-from the run's working copy. The scan fails unless that YAML holds the
-ordinary settings written in `nonlimber_settings_scan.py`. The
-end-to-end run runs it first in Stage 2, before the selections of that
-stage change the working copy.
+from the run's working copy. Every numerical control comes from that
+YAML: the caps, boosts, integration levels, low-rank settings and
+early-exit tolerances of the likelihood, and the CAMB `AccuracyBoost`,
+`k_per_logint` and `kmax`. The scan stops when the YAML lacks one of
+these controls or changes a fixed choice of the model:
+
+- in CAMB, HMCode2020 (`halofit_version: mead2020`) and the effective
+  number of neutrino species $`N_{\rm eff}=3.046`$ (`nnu` and
+  `standard_neutrino_neff`);
+- non-Limber clustering and galaxy–shear (`adopt_limber_gg` and
+  `adopt_limber_gs` at 0);
+- NLA intrinsic alignment (`IA_model: 0`) and zero quadratic bias.
+
+The end-to-end run runs the scan first in Stage 2, before the
+selections of that stage change the working copy.
 
 The scan includes the fiducial, the first 25 broad rows and 25 focused
 ΛCDM rows from the checksum-pinned

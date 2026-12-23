@@ -9,6 +9,13 @@ For a separate study of the SVD rank or of clustering alone, follow
 _run_legacy_scan to save_engine_caps. These studies vary different
 settings and write their own results.
 
+Every mode that builds a model reads the example's resolved
+configuration (the run's working copy inside a test run) and runs its
+numerical controls as they are (NUMERICAL_KEYS, CAMB_NUMERICAL_KEYS).
+Only the CAMB physics of REQUIRED_CAMB_PHYSICS, the STRUCTURAL_SETTINGS
+and zero quadratic bias are fixed. The caps and engines a study
+compares are its own.
+
 The default run compares FKEM multipole caps on the named 50-row bank.
 With --focused it evaluates the 25 conditional Fisher draws instead.
 Roman KL measures Fourier band powers and its Fourier computations do
@@ -146,12 +153,18 @@ REQUIRED_CAMB_PHYSICS = {
     "nnu": 3.046,
     "standard_neutrino_neff": 3.046,
 }
+# CAMB numerical controls the YAML must state; the scan runs their values
+# from the resolved configuration.
 CAMB_NUMERICAL_KEYS = ("AccuracyBoost", "k_per_logint", "kmax")
+# Fixed model choices of the cap studies: non-Limber clustering (gg) and
+# galaxy-shear (gs), and NLA intrinsic alignment (IA_model 0).
 STRUCTURAL_SETTINGS = {
     "adopt_limber_gg": 0,
     "adopt_limber_gs": 0,
     "IA_model": 0,
 }
+# Likelihood numerical controls, all read from the resolved configuration
+# (the run's working copy inside a test run) and never fixed here.
 NUMERICAL_KEYS = (
     "lmax_nonlimber", "accuracyboost", "internal_accuracyboost",
     "integration_accuracy", "integration_accuracy_ss", "integration_accuracy_gs",
@@ -174,7 +187,20 @@ RECORDED_LIKELIHOOD_KEYS = (*NUMERICAL_KEYS, *STRUCTURAL_SETTINGS)
 
 
 def check_model_controls(info, likelihood_name):
-    """Check fixed structure and zero quadratic bias; read numerical defaults."""
+    """Check fixed structure and zero quadratic bias; return the numerical controls.
+
+    Arguments:
+      info            = resolved Cobaya input of the scanned example.
+      likelihood_name = its likelihood, e.g. "roman_kl.combo_3x2pt".
+
+    Returns:
+      the resolved likelihood block; its NUMERICAL_KEYS values are the
+      settings the scan runs.
+
+    Raises:
+      ValueError when a key of NUMERICAL_KEYS or STRUCTURAL_SETTINGS is
+      missing, a structural setting differs, or a ROMAN_KL_B2_i is nonzero.
+    """
     like = info["likelihood"][likelihood_name]
     missing = sorted((set(NUMERICAL_KEYS) | set(STRUCTURAL_SETTINGS)) - like.keys())
     if missing:
@@ -384,6 +410,9 @@ def check_camb_physics(
     Golden rule 13: every configuration a long run reads is checked before
     the run starts. The CAMB block must state HMCode2020 and N_eff = 3.046
     explicitly; a missing key is an error, never replaced by CAMB's default.
+    The numerical controls of CAMB_NUMERICAL_KEYS (AccuracyBoost,
+    k_per_logint, kmax) must be stated too. Their values are not fixed
+    here: the scan runs the values of the resolved configuration.
 
     Arguments:
       info          = the Cobaya input dictionary the model is built from.
@@ -1192,9 +1221,13 @@ def summarize_scan(
 def cap_engine_inputs(archived_points=None):
     """Read the 25 broad draws, 25 conditional Fisher draws and ordinary fiducial.
 
-    The model must run the ordinary (MCMC) numerical settings with zero
-    quadratic bias. Without archived_points the points are the fiducial,
-    the first 25 rows of the broad bank and the 25 focused draws; with
+    The numerical settings are those of the resolved configuration (the
+    run's working copy inside a test run). check_model_controls requires
+    only that every numerical control is present, that the structural
+    settings hold and that the quadratic bias is zero.
+
+    Without archived_points the points are the fiducial, the first 25
+    rows of the broad bank and the 25 focused draws; with
     it, the 51 rows saved in that file, which must hold the same fiducial
     and broad rows and lie inside the current prior.
 

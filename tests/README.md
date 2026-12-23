@@ -144,6 +144,12 @@ yamls name and fails when it lacks either setting. Stage 0 of the
 end-to-end run and `check_end_to_end.sh` run this check; Stage 0 stops
 the run when it fails.
 
+The examples themselves,
+[EXAMPLE_EVALUATE3.yaml](../EXAMPLE_EVALUATE3.yaml) and
+[mcmc/EXAMPLE_MCMC3.yaml](../mcmc/EXAMPLE_MCMC3.yaml), set the same two
+values as their test copies: `halofit_tol: 1.0e-7` and
+`HMCode_sigma_tol: 1.0e-6`. They therefore need the patched CAMB too.
+
 **Checking the installation.** We assume the Cocoa Conda environment is
 active, the shell is Bash, and the current folder is `cocoa/Cocoa/`. On
 a cluster, run these steps on the login node before submitting the run.
