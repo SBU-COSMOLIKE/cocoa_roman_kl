@@ -495,7 +495,7 @@ def build_settings(space):
 
     Returns:
       (settings, reference_index): a list of dictionaries {"cap", "gs_tol",
-      "gg_tol"} in construction-cost order (cap ascending, then the
+      "gg_tol", "ss_tol"} in construction-cost order (cap ascending, then the
       TOLERANCE_PAIRS order), and the position of the reference.
     """
     if "fourier" == space:
@@ -513,6 +513,7 @@ def build_settings(space):
                     "cap": cap,
                     "gs_tol": pair[0],
                     "gg_tol": pair[1],
+                    "ss_tol": 0.0,
                 },
             )
     return settings, reference_index
@@ -520,9 +521,9 @@ def build_settings(space):
 
 def apply_setting(
     ci,  # the project's compiled interface
-    setting,  # {"cap", "gs_tol", "gg_tol"}
+    setting,  # {"cap", "gs_tol", "gg_tol", "ss_tol"}
 ):
-    """Send one cap and one tolerance pair to cosmolike.
+    """Send one cap and the three early-exit tolerances to cosmolike.
 
     The cap goes last on purpose: init_lmax_nonlimber draws a new table
     nonce (Ntable.random), so every cosmolike table rebuilds at the next
@@ -532,8 +533,8 @@ def apply_setting(
 
     Arguments:
       ci      = the project's compiled interface.
-      setting = {"cap": lmax_nonlimber, "gs_tol": gamma_t tolerance, "gg_tol": w(theta)
-                tolerance}.
+      setting = {"cap": lmax_nonlimber, "gs_tol": gamma_t tolerance,
+                 "gg_tol": w(theta) tolerance, "ss_tol": xi tolerance}.
 
     Returns:
       nothing; cosmolike's global settings change.
@@ -549,6 +550,9 @@ def apply_setting(
         gg_tol=setting["gg_tol"],
         gs_tol=setting["gs_tol"],
     )
+    ci.init_nonlimber_tolerance_ss(ss_tol=setting.get("ss_tol", 0.0))
+    if setting.get("ss_tol", 0.0) == 0.0 and ci.get_nonlimber_tolerance_ss() != 0.0:
+        raise ValueError("Shear early exit remained enabled")
     ci.init_lmax_nonlimber(lmax=setting["cap"])
     if "lowrank" in setting:
         expected = (setting["cap"], setting["gg_cap"], setting["lowrank"], setting["rank"])
@@ -564,7 +568,7 @@ def scan_point(
     point,  # {sampled name: value}
     settings,  # the list of build_settings
     reference_index,  # position of the reference in settings
-    production,  # the likelihood's own setting, {"cap", "gs_tol", "gg_tol"}
+    production,  # the likelihood's own cap and three tolerances
     rotation,  # position of the first timed setting
     threads,  # OpenMP threads of the timed calls
     warm_up,  # True runs one untimed pass over the settings first
@@ -621,7 +625,7 @@ def scan_point(
         if len({s["radial"] for s in gg_only}) != 1:
             raise ValueError("A common non-clustering prefix requires one radial grid.")
         prefix_setting = dict(production, cap=225, gg_cap=225, radial=gg_only[0]["radial"],
-                              lowrank=0, rank=5, gg_tol=0., gs_tol=0.)
+                              lowrank=0, rank=5, gg_tol=0., gs_tol=0., ss_tol=0.)
         apply_setting(ci=ci, setting=prefix_setting)
         ci.set_omp_threads(n=threads)
         survey_225 = np.asarray(read_vector()).copy()
@@ -1804,6 +1808,7 @@ def _run_legacy_scan(
             "cap": int(recorded["lmax_nonlimber"]),
             "gs_tol": float(recorded["nonlimber_tolerance_gs"]),
             "gg_tol": float(recorded["nonlimber_tolerance_gg"]),
+            "ss_tol": float(getattr(like, "nonlimber_tolerance_ss", 0.0002)),
         }
         (
             ci,
