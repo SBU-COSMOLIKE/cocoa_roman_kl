@@ -251,11 +251,27 @@ ACCURACY_KNOBS = [
 # The N-random-models check (test_ax99_nmodels in data_vector/
 # test_accuracy.py) compares default and high-accuracy predictions at 50
 # points drawn from a prior. NMODELS_CURRENT_PRIOR = True draws them from
-# the current evaluation yaml of the listed example (its "provenance"
-# below, the 3x2pt NLA analysis EXAMPLE_EVALUATE2.yaml), with every sampled
-# prior and joint prior cut of that yaml. NMODELS_EXAMPLES pairs the
-# EXAMPLES key with the label printed on the report and the figure. No
-# NMODELS_LIMIT is set, so the check reports its deltas without a bound.
+# the current evaluation yaml of the listed example (the 3x2pt NLA
+# analysis EXAMPLE_EVALUATE2.yaml), with every sampled prior and joint
+# prior cut of that yaml.
+#
+# The "provenance" entry below names that example; it does not by itself
+# say which copy of the yaml the check reads. example_yaml_path in
+# shared_test_units/baseline_yamls.py chooses the copy:
+#   - in a test run, COCOA_TEST_YAMLS names the folder of the run's working
+#     copies (tests/data_vector/run_end_to_end.sh exports it). An example
+#     with a committed baseline in tests/baseline_yamls/ and a working copy
+#     is read from the working copy, which can hold settings chosen earlier
+#     in this run. Any other example keeps the named path;
+#   - outside a run, the check reads the named path, here the example at
+#     the project root;
+#   - a caller that requires a baseline (require_baseline, as in
+#     nonlimber_joint_refinement.py) reads the committed baseline outside
+#     a run and requires the working copy in a run.
+#
+# NMODELS_EXAMPLES pairs the EXAMPLES key with the label printed on the
+# report and the figure. No NMODELS_LIMIT is set, so the check reports its
+# deltas without a bound.
 NMODELS_CURRENT_PRIOR = True
 NMODELS_EXAMPLES = (("example2", "Roman kinematic lensing - 3×2pt"),)
 # The fixed table retains 31 prior-valid rows and replaces the other 19
@@ -291,8 +307,12 @@ NATIVE_SCAN_CAMB = {
 
 # Keys of each EXAMPLES entry:
 #   "frozen_module"     = the configuration's file in tests/frozen/;
-#   "provenance"        = the current evaluation YAML for the random-model
-#                         test. frozen/ retains a snapshot for reference.
+#   "provenance"        = the example's evaluation yaml, relative to the
+#                         project. The N-random-models comment above says
+#                         which copy of it that check reads.
+#                         freeze_example (shared_test_units/freeze.py)
+#                         writes the "frozen_module" snapshot from this
+#                         named path itself;
 #   "likelihood"        = the cobaya likelihood component name, needed to
 #                         reach that block inside the loaded configuration;
 #   "source_likelihood" = (2x2pt only) the likelihood name in the
