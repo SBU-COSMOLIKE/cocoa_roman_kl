@@ -54,8 +54,14 @@ notebooks.
   Compare predictions with SVD rank 16 and boost 16 using the full survey
   precision on 25 broad and 25 joint Fisher-focused draws before changing
   these settings. See [the non-Limber checks](../../../tests/data_vector/README.md#nonlimber_checks).
-- `nonlimber_zmax: 4.5`, matching the other Roman projects and sitting above
-  this sample's n(z), which ends at z = 3 (combo yaml headers).
+- The source and lens table `Roman_tomo_Ntomo10_src.nz` has 1,000 rows
+  from z = 0 to 3. The last positive entry at z = 2.5526 sets the upper
+  support used by the core. A tiny negative tail ends at z = 2.6156.
+  All entries from z = 2.6186 onward are zero. The radial grid extends
+  to `nonlimber_zmax: 4.5`.
+- The kinematic lensing model uses each galaxy's measured orientation.
+  Its shear estimate therefore omits intrinsic alignment, and
+  `likelihood/params_source.yaml` fixes the alignment amplitudes to zero.
 - The frozen test snapshot assumes CAMB with the halofit tolerance patch
   (bisection stop at 1e-7 instead of 1e-3): on stock CAMB the 3x2pt and
   2x2pt references move by delta chi2 = 0.76 and 0.75 (measured 2026-11-04),
