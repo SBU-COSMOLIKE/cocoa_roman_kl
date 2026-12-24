@@ -106,7 +106,7 @@ photoz_zmid_convention: 0
 # below lmax_nonlimber
 adopt_limber_gs: 0
 # adopt_limber_ss: cosmic shear: 1 = Limber, 0 = FKEM below lmax_nonlimber
-adopt_limber_ss: 1
+adopt_limber_ss: 0
 # Galaxy clustering: 0 uses the selected non-Limber engine, 1 uses Limber throughout.
 adopt_limber_gg: 0
 # include_HOD_GX: galaxy probes: 0 = perturbative bias, 1 = halo-model (HOD) galaxy
