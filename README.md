@@ -188,7 +188,7 @@ The Roman KL forecast uses 20 clustering bands in each of ten narrow
 spectroscopic lens bins. The Limber approximation can miss appreciable clustering even
 at multipoles where it works well for galaxy–shear. The joint likelihood
 therefore uses non-Limber projection for all measured clustering bands.
-Galaxy–shear keeps its FKEM handoff at multipole 225.
+Cosmic shear and galaxy–shear keep their FKEM handoff at multipole 225.
 
 FKEM projects a separable linear matter spectrum and adds the nonlinear
 correction using Limber. The Roman KL clustering calculation instead uses
@@ -812,7 +812,7 @@ them, and each use takes its values from one place:
   [native integration check](tests/data_vector/README.md#native_integration_results).
 - **Fisher derivatives:** the Fisher setting of the
   [FoM convergence check](tests/data_vector/README.md#fom-convergence),
-  with both non-Limber early exits off.
+  with every non-Limber early exit off.
 - **Covariance:** the [covariance test guide](tests/covariance/README.md#convergence)
   compares the forecast for covariances computed at more accurate
   settings.

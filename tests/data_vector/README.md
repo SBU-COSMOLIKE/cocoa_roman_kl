@@ -122,7 +122,7 @@ the covariance.
 
 The checks use **kinematic shear, 2×2pt and 3×2pt band powers**.
 The production galaxy clustering calculation uses SVD rank 2 through
-multipole 4000. Galaxy–shear uses FKEM through multipole 225. The
+multipole 4000. Cosmic shear and galaxy–shear use FKEM through multipole 225. The
 diagnostic matches the multipole limits of the two clustering methods
 when measuring the SVD approximation. It preserves the production limits
 for the ordinary prediction.
@@ -147,7 +147,7 @@ selects.
 | Question | What changes | Where to read the result |
 | --- | --- | --- |
 | Which observable is sensitive to integration? | One local multiplier changes at a time. Other blocks must keep their original predictions in the block check. | `blocks.json` and `grid_selection.json` |
-| Is Limber accurate enough? | Compare Limber with a low-multipole non-Limber calculation for galaxy clustering and galaxy–shear where present. Only galaxy clustering uses the SVD comparison. | `projection_checks.json` |
+| Is Limber accurate enough? | Compare Limber with a low-multipole non-Limber calculation for cosmic shear, galaxy clustering and galaxy–shear where present. Only galaxy clustering uses the SVD comparison. | `projection_checks.json` |
 | Is the target accurate enough? | Compare the reference prediction with a second, more finely sampled prediction at the same physical point. This measures how much the target itself moved. | `distances.json`, `reference_to_finer` |
 | Is the MCMC setting accurate enough? | Compare each candidate with the more finely sampled prediction. Report focused and broad errors separately. | `results.json` and `accuracy.png` |
 | What does the improvement cost? | Pair the baseline and candidate on the same MPI rank for each timing point. Measure CosmoLike and CAMB separately. | `table1_paired.md` in the run's `tests/data_vector/survey_accuracy/` folder |
@@ -372,7 +372,7 @@ sets the effective CAMB transfer cutoff.
 The shear class uses integration level 0 and radial multiplier 1. The
 joint examples with galaxies override the class with level 1 and radial
 multiplier 4. Galaxy clustering uses SVD rank 2 up to cap 4000, and
-galaxy–shear uses FKEM up to cap 225. The radial integrals extend to
+cosmic shear and galaxy–shear use FKEM up to cap 225. The radial integrals extend to
 redshift 4.5.
 [Shear settings](../../EXAMPLE_EVALUATE1.yaml) · [Joint settings](../../EXAMPLE_EVALUATE2.yaml)
 
@@ -1091,13 +1091,14 @@ check; its Step :four: runs it.
 
 The shared test units README of Cosmolike Core, section "The non-Limber
 checks", explains the projections, FKEM and the low-rank engine. For
-either switch of Table 15, `1` uses Limber at every multipole and `0`
+each switch of Table 15, `1` uses Limber at every multipole and `0`
 uses the non-Limber engine of the table below its cap.
 
 **Table 15.** The projection settings of the non-Limber checks and their values in this project.
 
 | Observable | Setting | Roman KL default |
 | --- | --- | --- |
+| Cosmic shear | `adopt_limber_ss` | `0` |
 | Galaxy–galaxy lensing | `adopt_limber_gs` | `0` |
 | Galaxy clustering | `adopt_limber_gg` | `0` |
 | FKEM cap | `lmax_nonlimber` | `225` |
@@ -1204,9 +1205,9 @@ The [separate Fourier cap scan](nonlimber_settings_scan.py) compares the
 ordinary 3×2pt prediction with caps 800, 1200, …, 4800 against an
 independent cap-5000 reference. It also scores the production setting.
 Galaxy clustering keeps its SVD rank (2 in the class yaml) while its cap
-follows each trial; galaxy–shear keeps FKEM while its cap follows the
-same trial. In the class yaml, production uses SVD cap 4000 for
-clustering and FKEM cap 225 for galaxy–shear. All 20 measured band
+follows each trial; cosmic shear and galaxy–shear keep FKEM while their
+cap follows the same trial. In the class yaml, production uses SVD cap
+4000 for clustering and FKEM cap 225 for cosmic shear and galaxy–shear. All 20 measured band
 centers are below multipole 4000.
 
 The scan reads the production setting from the 3×2pt Evaluate YAML, as
@@ -1233,13 +1234,15 @@ The scan includes the fiducial, the first 25 broad rows and 25 focused
 [`nmodels_points_example2.npz`](../nmodels_points_example2.npz) and
 [`nmodels_focused_example2.npz`](../nmodels_focused_example2.npz) banks.
 Cosmology, nuisance parameters, CAMB spectra and ordinary native accuracy
-stay fixed at each point; both non-Limber early exits are zero for the cap
+stay fixed at each point; every non-Limber early exit is zero for the cap
 comparisons. CAMB runs once per point.
 
 The full retained 3×2pt precision
 gives joint $`\Delta\chi^2`$, separate galaxy-clustering (gg) and
-galaxy–shear (gs) terms, and their **signed covariance cross term**. These
-terms sum to the joint distance. Cosmic shear must stay unchanged. The run
+galaxy–shear (gs) terms, a cosmic-shear (ss) term when cosmic shear
+uses FKEM, and their **signed covariance cross term**. These terms sum
+to the joint distance. With `adopt_limber_ss: 1`, cosmic shear must
+stay unchanged. The run
 checks native cap and tolerance readbacks and restores the production
 prediction exactly.
 
@@ -1287,7 +1290,8 @@ mpirun -n 6 --bind-to none python -m mpi4py projects/roman_kl/tests/data_vector/
 ```
 
 Read `fourier_cap_scan.npz` for the vectors, precision, point coordinates,
-settings and four score terms. `fourier_cap_scan.json` gives group maxima
+settings and score terms; its `score_names` array names the terms, with
+the cosmic-shear term `ss` when cosmic shear uses FKEM. `fourier_cap_scan.json` gives group maxima
 and medians against cap 5000, plus the 4800-to-5000 comparison. An
 end-to-end run writes both under `tests/data_vector/figures/fourier_cap_scan/` in its run folder.
 
