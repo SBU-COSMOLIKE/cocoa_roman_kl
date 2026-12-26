@@ -464,9 +464,13 @@ class _cosmolike_prototype_base(DataSetLikelihood):
             4.0,
         )))
 
-    # 0 = exact (non-Limber) projection below l = 150 for galaxy-galaxy
+    # 0 = exact (non-Limber) projection below a multipole cap for galaxy-galaxy
     # lensing (gs) and clustering (gg), Limber above it; 1 = Limber at
-    # every multipole (tests/data_vector/test_nonlimber.py measures the difference)
+    # every multipole (tests/data_vector/test_nonlimber.py measures the difference).
+    # The FKEM cap is lmax_nonlimber: 225 in every class yaml; without the
+    # key, init_lmax_nonlimber below uses 150. With nonlimber_lowrank_gg: 1,
+    # as in the class yamls with galaxy clustering, gg uses the low-rank
+    # SVD projection below its own cap nonlimber_lowrank_lmax (4000 there).
     ci.init_adopt_limber_gs(
         adopt_limber_gs=int(getattr(
             self,
@@ -474,6 +478,8 @@ class _cosmolike_prototype_base(DataSetLikelihood):
             0,
         )))
 
+    # Cosmic shear (ss): 1 = Limber (used when the key is missing), 0 = FKEM
+    # below lmax_nonlimber.
     ci.init_adopt_limber_ss(
         adopt_limber_ss=int(getattr(self, "adopt_limber_ss", 1)))
 
@@ -613,9 +619,11 @@ class _cosmolike_prototype_base(DataSetLikelihood):
       # is_linear=False: cosmolike uses the nonlinear P(k) it is handed
       # (True would force the linear spectrum everywhere)
       ci.init_cosmo_runmode(is_linear=False)
-      # the FKEM non-Limber cap (Ntable.LMAX_NOLIMBER): C_gg and C_gs
-      # are non-Limber below it and Limber above; set at every
-      # initialize so no previous likelihood's cap survives
+      # the FKEM non-Limber cap (Ntable.LMAX_NOLIMBER): C_gs, C_ss with
+      # adopt_limber_ss: 0 and the FKEM C_gg (nonlimber_lowrank_gg: 0)
+      # are non-Limber below it and Limber above; the SVD C_gg uses
+      # nonlimber_lowrank_lmax instead. Set at every initialize so no
+      # previous likelihood's cap survives
       ci.init_lmax_nonlimber(lmax=int(getattr(
           self,
           "lmax_nonlimber",
