@@ -24,7 +24,7 @@
     "frozen/data/baryons_logPkR.h5": "1ab5cc0604925089787dd775740b368db2a83a0d10c88af54f3b3f4bfa33570d",
     "frozen/data/calculate_mask.py": "d9be33bbd4cc8426652fe1fd1f4273c820158fe48f7081f1138b6f0e8017da6a",
     "frozen/data/cut_covmat.py": "354c30fde504841e5c359aefa416aec1503ca889485bcb34d371f14dbe84b88d",
-    "frozen/data/higher_order_example2.modelvector": "31eecf1fdd63b4f31515d2f4cc0c60751c2c2c0c8958248397674c3bfbfd7589",
+    "frozen/data/higher_order_example2.modelvector": "37bd1bc096f46175cdeca3750e7593c2455a967cbdf95c2f4528e9e578a3edd3",
     "frozen/data/ones.mask": "b49476a21d48ba8bc025002869e7504364cc499736472dfcad7e8ff610a34e16",
     "frozen/data/roman_kl.mask": "f71a081120a6b347295cc2cef1a362f6b05c40cafbf1d35e809228da5300d118",
     "frozen/data/roman_kl_3x2.dataset": "1361f875e4d94337e54025fa3919b6838d1bcc0419374cc820c18f50f020da20",
@@ -48,7 +48,7 @@
     "frozen/higher_order_example2.json": "65c9f124cf7e88167d2572e2482a76824ace519af4cbf36be6602f1b3a4d437f",
     "frozen/nmodels_example2.npz": "4ade9f6cae68cb89d0e17bb9d7de1058e48a3e7c8f6faee38ef0dee8fab929f3",
     "frozen/nmodels_focused_example2.npz": "6b36a6193a85dbb0f417ec1d77864def1ded2367300587b8bcef67a34d44b269",
-    "frozen/reference_chi2.json": "de30d3f81e757977b6007ce36370d712e082a53a8ba215c65f1bd51968a16da7",
+    "frozen/reference_chi2.json": "6779249eb900f35b42d206cde3ff20edb0889c95cf1e7de5c0f355c4806f9c9e",
     "frozen/strong_tatt_example2.json": "d791107c97d856579e93130dd58e6baa200b2228b6e73b1957c40fd2fcf2e6a2"
   }
 }
