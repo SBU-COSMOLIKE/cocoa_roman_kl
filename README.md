@@ -821,6 +821,16 @@ The [data-vector test guide](tests/data_vector/README.md) defines the $`\Delta\c
 choices. A larger setting is not a general claim of convergence:
 the test guides state what each check verifies.
 
+**Nonzero intrinsic alignment.** The examples fix the intrinsic-alignment
+amplitudes at zero: kinematic lensing measures the orientation of each
+galaxy, so its alignment drops out of the shear. If you turn on a
+realistic nonzero alignment amplitude, start cosmic shear with at least
+512 quadrature nodes, for example `integration_accuracy: 1` with
+`integration_accuracy_ss: 4.0` (128 × 4), and run a convergence check
+for that model. The
+[native integration check](tests/data_vector/README.md#native_integration_accuracy)
+explains why the shipped checks do not cover this case.
+
 ## FAQ: Which prior cuts do the examples apply? <a name="accuracy_prior_cuts"></a>
 
 Every example keeps its priors inside the box of Table 3, which the unit tests

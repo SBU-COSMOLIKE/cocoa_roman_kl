@@ -588,6 +588,20 @@ The MCMC global levels are 0 for cosmic shear and 1 for the joint
 boost and the SVD rank are separate settings, described in the
 [non-Limber checks](#nonlimber_checks).
 
+**Nonzero intrinsic alignment.** The examples fix the intrinsic-alignment
+amplitudes at zero, and these checks test that choice. Even the TATT
+variant of the shear check keeps the linear amplitude $`A_1 = 0`$. It
+sets only the tidal-torquing amplitude $`A_2 = 0.05`$, its redshift
+slope $`-1.51541`$ and $`b_\mathrm{TA} = 0.05`$, and $`b_\mathrm{TA}`$
+multiplies $`A_1`$. The strong TATT regression point is a separate test.
+
+If you turn on a realistic nonzero alignment amplitude, start cosmic
+shear with at least 512 quadrature nodes, for example
+`integration_accuracy: 1` with `integration_accuracy_ss: 4.0`
+(128 × 4), and check convergence for that model. The value 512 is a
+starting point for that configuration, not a limit that these checks
+establish.
+
 #### Cosmologies and nuisance parameters <a name="native_integration_points"></a>
 
 The MCMC settings must give $`\Delta\chi^2<0.2`$ at every focused
